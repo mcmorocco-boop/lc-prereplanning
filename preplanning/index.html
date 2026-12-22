@@ -372,8 +372,7 @@ const BD_STAGES = ['Prospecting','Qualifying','Pitched','Proposal sent','Negotia
 
 const ROLES = [
   {id:'lcp', name:'LCP', emoji:'🧭', desc:'Dream · Lead · Build · Scale — your solo draft before the second O2O.'},
-  {id:'ogv', name:'LCVP oGV', emoji:'🌍', desc:'Outgoing Global Volunteer — funnel, strategy, SWOT, call to actions.'},
-  {id:'ogt', name:'LCVP oGT', emoji:'🎓', desc:'Outgoing Global Talent (oGTa + oGTe) — funnel, strategy, SWOT, CTAs.'},
+  {id:'ogx', name:'LCVP oGX', emoji:'🌍', desc:'Outgoing exchange (oGV + oGTa + oGTe) — one LCVP, one combined funnel, strategy, SWOT, CTAs.'},
   {id:'igv', name:'LCVP iGV (iCX)', emoji:'🤝', desc:'Incoming Global Volunteer — the original handover, kept simple.'},
   {id:'mkt', name:'LCVP MKT', emoji:'📣', desc:'Funnel + strategy, plus a UR market read and uni → SDG assignment.'},
   {id:'tm', name:'LCVP TM', emoji:'👥', desc:'Members by semester and experience length, OC/LST intake, ADVs.'},
@@ -418,14 +417,14 @@ function load(r){
 
 function blankState(r){
   const base = { journal:{}, misc:{} };
-  if(r==='ogv' || r==='ogt' || r==='igv' || r==='mkt'){
+  if(r==='ogx' || r==='igv' || r==='mkt'){
     base.actuals = {};
     base.tactics = {};
     base.bottleneck = {where:'',cause:'',what:''};
     base.capacity = {start:'',now:'',active:''};
     base.handover = {first:'',learned:'',drive:'',date:''};
   }
-  if(r==='ogv' || r==='ogt'){
+  if(r==='ogx'){
     base.swot = {s:'',w:'',o:'',t:''};
     base.ctas = [{action:'',why:''},{action:'',why:''},{action:'',why:''}];
   }
@@ -526,7 +525,7 @@ function strategyTable(key, title){
     <td><button type="button" class="row-del" data-remove-tactic="${key}:${i}">✕</button></td>
   </tr>`).join('');
   return `<div class="block">
-    <div class="block-title">Execution audit — did the August strategies happen?</div>
+    <div class="block-title">${esc(title)}</div>
     <div class="block-sub">Rows come from your August planning tool. Edit, remove, or add your real strategies and tactics.</div>
     <div class="mini-table-wrap">
       <table class="mini-table">
@@ -696,7 +695,7 @@ function buildStepsForRole(r){
     {id:'scale', emoji:'📐', label:'Scale'},
     {id:'wrapup', emoji:'🎯', label:'Debrief & export'},
   ];
-  if(r==='ogv'||r==='ogt') return [
+  if(r==='ogx') return [
     {id:'funnel', emoji:'📊', label:'Funnel'},
     {id:'strategy', emoji:'🧩', label:'Strategy audit'},
     {id:'bottleneck', emoji:'🧱', label:'Bottleneck'},
@@ -1043,10 +1042,11 @@ function renderPanel(){
   const panel = document.getElementById('panel');
   let html = '';
   if(role==='lcp') html = viewLCP();
-  else if(role==='ogv') html = viewExchangeRole('ogv',[{key:'ogv',title:'oGV funnel'}]);
-  else if(role==='ogt') html = viewExchangeRole('ogt',[{key:'ogta',title:'oGTa funnel'},{key:'ogte',title:'oGTe funnel'}],[{key:'ogt',title:'oGT strategy audit (oGTa + oGTe)'}]);
-  else if(role==='igv') html = viewExchangeRole('igv',[{key:'igv',title:'iGV funnel'}]);
-  else if(role==='mkt') html = viewExchangeRole('mkt',[{key:'mkt',title:'MKT funnel'}]);
+  else if(role==='ogx') html = viewExchangeRole('ogx',
+    [{key:'ogv',title:'oGV funnel'},{key:'ogta',title:'oGTa funnel'},{key:'ogte',title:'oGTe funnel'}],
+    [{key:'ogv',title:'oGV strategy audit'},{key:'ogt',title:'oGT strategy audit (oGTa + oGTe)'}]);
+  else if(role==='igv') html = viewExchangeRole('igv',[{key:'igv',title:'iGV funnel'}],[{key:'igv',title:'iGV strategy audit'}]);
+  else if(role==='mkt') html = viewExchangeRole('mkt',[{key:'mkt',title:'MKT funnel'}],[{key:'mkt',title:'MKT strategy audit'}]);
   else if(role==='tm'){
     const s = STEPS[stepIndex].id;
     html = s==='members' ? viewTmMembers() : s==='recruit' ? viewTmRecruit() : s==='bottleneck' ? `<div class="eyebrow">🧱 LCVP TM</div><h2>The biggest bottleneck this semester.</h2>${bottleneckBlock()}${navRow()}` : wrapupTmFnlBd();
