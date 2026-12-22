@@ -202,7 +202,8 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 .mode-wrap img{width:84px; height:84px; border-radius:50%; margin-bottom:20px; box-shadow:0 0 0 2px rgba(255,45,45,0.5), 0 0 36px rgba(255,30,30,0.4);}
 .mode-wrap h1{font-size:28px; font-weight:800; line-height:1.15;}
 .mode-wrap .tag{color:var(--paper-dim); font-size:14.5px; margin-top:10px; line-height:1.55; max-width:52ch; margin-left:auto; margin-right:auto;}
-.path-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:34px; text-align:left;}
+.path-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin-top:34px; text-align:left;}
+@media (max-width:860px){ .path-grid{grid-template-columns:1fr 1fr;} }
 .path-card{
   display:block; background:var(--ink-1); border:1.5px solid rgba(255,255,255,0.1); border-radius:var(--radius-lg,18px);
   padding:26px 24px; text-decoration:none; color:inherit; cursor:pointer; transition:border-color .2s ease, transform .2s ease;
@@ -277,6 +278,12 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
         <p>Already across the fundamentals? Go straight to your last-term debrief (The Compass) or your 27.28 Pre-Planning workspace.</p>
         <span class="path-go">Go to pre-planning →</span>
       </div>
+      <a class="path-card" href="semester-planning/">
+        <div class="path-emoji">🏹</div>
+        <h2>Semester Planning Tool</h2>
+        <p>The full From Reality to Growth process — Pre-Planning, NLC and MC Feedback. Every function plans alone, product by product: oGV, oGTa and oGTe are separate seats, not a merged oGX.</p>
+        <span class="path-go">Open the planning tool →</span>
+      </a>
     </div>
   </div>
 </div>

@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Semester Planning Tool — NLC</title>
+<meta name="description" content="Full semester planning workspace for AIESEC in Morocco LC Executive Boards — Pre-Planning, NLC and MC Feedback, function by function, product by product.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0808">
+<style>
+:root{
+  --ink-0:#0b0808; --ink-1:#140e0e; --ink-2:#1e1414; --ink-3:#2b1b1b;
+  --paper:#f6f1f1; --paper-dim:#cdb9b9; --paper-faint:#8b7474;
+  --red:#ff2d2d; --red-bright:#ff5a52; --red-dim:#a10d14; --red-line:rgba(255,60,60,0.22);
+  --good:#2ee6a6; --warn:#ffb020;
+  --radius-lg:22px; --radius-md:14px; --radius-sm:9px;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ink-0);
+  background-image:
+    radial-gradient(ellipse 700px 560px at -8% 0%, rgba(161,13,20,0.35), transparent 60%),
+    radial-gradient(ellipse 620px 520px at 108% 10%, rgba(161,13,20,0.22), transparent 62%);
+  background-attachment:fixed;
+  color:var(--paper);
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif; letter-spacing:-0.01em; margin:0;}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+input,textarea,select{font-family:inherit;}
+a{color:inherit;}
+::selection{background:rgba(255,45,45,0.35);}
+
+.shell{display:flex; min-height:100vh;}
+.rail{
+  width:270px; flex:none; padding:28px 18px; border-right:1px solid rgba(255,60,60,0.12);
+  display:flex; flex-direction:column; gap:18px; position:sticky; top:0; height:100vh;
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.brand img{width:40px; height:40px; border-radius:50%; box-shadow:0 0 0 1px rgba(255,45,45,0.5), 0 0 18px rgba(255,30,30,0.4); object-fit:cover;}
+.brand .name{font-weight:800; font-size:14.5px; letter-spacing:0.01em;}
+.brand .sub{font-size:11px; color:var(--paper-faint); margin-top:1px;}
+.back-link{font-size:11.5px; color:var(--paper-faint); text-decoration:none; display:inline-flex; align-items:center; gap:5px;}
+.back-link:hover{color:var(--paper-dim);}
+
+.role-pill{
+  font-size:12px; font-weight:700; padding:8px 12px; border-radius:999px;
+  background:rgba(255,45,45,0.08); border:1px solid var(--red-line); color:var(--paper-dim);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.role-pill button{background:none; border:none; color:var(--red-bright); font-size:11px; font-weight:800; padding:0;}
+
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; flex:1; overflow-y:auto;}
+.step{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:var(--radius-sm); font-size:12.5px; font-weight:600; color:var(--paper-dim); cursor:pointer;}
+.step:hover{background:rgba(255,255,255,0.03);}
+.step .n{width:21px; height:21px; border-radius:50%; background:var(--ink-2); border:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:800; color:var(--paper-faint); flex:none;}
+.step.active{background:rgba(255,45,45,0.12); color:#fff;}
+.step.active .n{background:var(--red); border-color:var(--red); color:#fff;}
+.step.done .n{background:var(--good); border-color:var(--good); color:#06261c;}
+.step .emoji{font-size:13px;}
+
+.progress-wrap{margin-top:auto;}
+.progress-label{font-size:11px; color:var(--paper-faint); margin-bottom:6px;}
+.progress-bar{height:5px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;}
+.progress-fill{height:100%; background:linear-gradient(90deg,var(--red-dim),var(--red)); border-radius:999px; transition:width .3s ease;}
+
+main{flex:1; min-width:0; display:flex; justify-content:center; padding:52px 30px 100px;}
+.panel{width:100%; max-width:700px;}
+.eyebrow{font-size:12px; font-weight:700; color:var(--red-bright); margin-bottom:8px; display:flex; align-items:center; gap:6px;}
+h2{font-size:25px; font-weight:800; margin-bottom:22px; max-width:540px; line-height:1.25;}
+.intro{font-size:13.5px; color:var(--paper-dim); line-height:1.6; margin-bottom:22px;}
+
+.block{margin-bottom:32px;}
+.block-title{font-size:13.5px; font-weight:800; margin-bottom:6px;}
+.block-sub{font-size:12.5px; color:var(--paper-faint); margin-bottom:14px;}
+
+.num-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.num-field{background:var(--ink-1); border:1px solid rgba(255,255,255,0.07); border-radius:var(--radius-md); padding:13px 15px;}
+.num-field label{display:block; font-size:11.5px; color:var(--paper-faint); margin-bottom:6px; line-height:1.3;}
+.num-field input{width:100%; background:none; border:none; outline:none; color:#fff; font-size:18px; font-weight:800; font-family:'Bricolage Grotesque',sans-serif;}
+.num-field input::placeholder{color:var(--paper-faint); opacity:.5;}
+
+.journal{border-bottom:1px solid rgba(255,255,255,0.14); padding:10px 2px; margin-bottom:18px;}
+.journal label{display:block; font-size:13px; font-weight:600; color:var(--paper); margin-bottom:8px; line-height:1.4;}
+.journal textarea{width:100%; background:none; border:none; outline:none; color:var(--paper-dim); font-size:13.5px; resize:vertical; min-height:42px; line-height:1.5;}
+.journal textarea::placeholder{color:var(--paper-faint);}
+
+.mini-table-wrap{overflow-x:auto; border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); -webkit-overflow-scrolling:touch;}
+table.mini-table{border-collapse:collapse; width:100%; min-width:620px; font-size:12.5px;}
+.mini-table thead th{text-align:left; font-weight:700; color:var(--paper-faint); padding:10px 9px; font-size:11px; border-bottom:1px solid rgba(255,255,255,0.1); white-space:nowrap; background:rgba(255,255,255,0.02);}
+.mini-table tbody td, .mini-table tfoot td{padding:6px 7px; border-bottom:1px solid rgba(255,255,255,0.05); vertical-align:middle;}
+.mini-table tbody tr:last-child td{border-bottom:none;}
+.mini-table .t-name{font-weight:600; color:#fff; white-space:nowrap;}
+.mini-table .t-calc{color:var(--red-bright); font-weight:700; white-space:nowrap;}
+.mini-table .t-total{color:#fff; font-weight:800;}
+.mini-table tfoot td{color:var(--paper-dim); font-weight:700; font-size:12px;}
+.t-input{width:70px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:7px; color:#fff; font-size:12.5px; padding:6px 7px; outline:none; font-family:inherit;}
+.t-input:focus{border-color:var(--red);}
+.t-input.t-wide{width:170px;}
+.t-input.t-num{width:60px;}
+.t-select{background:var(--ink-2); border:1px solid rgba(255,255,255,0.1); border-radius:7px; color:var(--paper-dim); font-size:12px; padding:6px 6px; outline:none; font-family:inherit;}
+.row-del{background:none; border:none; color:var(--paper-faint); font-size:13px; padding:4px 6px; border-radius:6px;}
+.row-del:hover{color:var(--red-bright); background:rgba(255,45,45,0.1);}
+.add-row{padding:9px 16px; font-size:12.5px; margin-top:12px;}
+
+.btn{border-radius:999px; padding:12px 22px; font-size:13.5px; font-weight:800; border:none; display:inline-flex; align-items:center; gap:8px;}
+.btn-primary{background:var(--red); color:#fff; box-shadow:0 8px 22px -8px rgba(255,30,30,0.6);}
+.btn-primary:hover{background:var(--red-bright);}
+.btn-ghost{background:rgba(255,255,255,0.05); color:var(--paper-dim); border:1px solid rgba(255,255,255,0.1);}
+.btn-ghost:hover{background:rgba(255,255,255,0.09);}
+.nav-btns{display:flex; justify-content:space-between; gap:12px; margin-top:38px;}
+
+.swot-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.swot-cell{border-radius:var(--radius-md); padding:15px; border:1px solid rgba(255,255,255,0.08);}
+.swot-cell.s{background:rgba(46,230,166,0.06); border-color:rgba(46,230,166,0.22);}
+.swot-cell.w{background:rgba(255,176,32,0.06); border-color:rgba(255,176,32,0.22);}
+.swot-cell.o{background:rgba(90,160,255,0.06); border-color:rgba(90,160,255,0.22);}
+.swot-cell.t{background:rgba(255,45,45,0.06); border-color:var(--red-line);}
+.swot-cell .sw-label{font-size:11px; font-weight:800; margin-bottom:8px; display:block;}
+.swot-cell.s .sw-label{color:var(--good);} .swot-cell.w .sw-label{color:var(--warn);}
+.swot-cell.o .sw-label{color:#7fb2ff;} .swot-cell.t .sw-label{color:var(--red-bright);}
+.swot-cell textarea{width:100%; background:none; border:none; outline:none; color:var(--paper); font-size:12.5px; resize:vertical; min-height:70px; line-height:1.5;}
+.swot-cell textarea::placeholder{color:var(--paper-faint);}
+
+.okr-card{border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); padding:18px; margin-bottom:16px; background:var(--ink-1);}
+.okr-card .o-head{font-size:12px; font-weight:800; color:var(--red-bright); margin-bottom:10px;}
+.okr-card label{display:block; font-size:11.5px; color:var(--paper-faint); margin:10px 0 4px;}
+.okr-card label:first-of-type{margin-top:0;}
+.okr-card input, .okr-card textarea{width:100%; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:9px; color:#fff; font-size:13px; padding:9px 11px; outline:none; resize:vertical;}
+
+.status-pill{font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; border:1px solid rgba(255,255,255,0.15);}
+.status-pill.done{background:rgba(46,230,166,0.14); border-color:rgba(46,230,166,0.4); color:#bdf5e3;}
+.status-pill.prog{background:rgba(255,176,32,0.14); border-color:rgba(255,176,32,0.4); color:#ffe2b0;}
+.status-pill.not{background:rgba(255,255,255,0.06); color:var(--paper-faint);}
+
+.recap-card{background:var(--ink-1); border:1px solid var(--red-line); border-radius:var(--radius-lg); padding:24px; margin-top:8px;}
+.recap-card h3{font-size:14.5px; margin-bottom:4px;}
+.recap-card .r-section{margin-top:16px;}
+.recap-card .r-k{font-size:11px; color:var(--paper-faint); margin-bottom:3px;}
+.recap-card .r-v{font-size:13px; color:var(--paper); white-space:pre-wrap; line-height:1.5;}
+.export-row{display:flex; gap:10px; margin-top:22px; flex-wrap:wrap;}
+
+.start-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:48px 24px;}
+.start-card{max-width:760px; width:100%; text-align:center;}
+.start-card img{width:70px; height:70px; border-radius:50%; margin-bottom:20px; box-shadow:0 0 0 1px rgba(255,45,45,0.5), 0 0 30px rgba(255,30,30,0.35);}
+.start-card h1{font-size:32px; font-weight:800; margin-bottom:10px; line-height:1.15;}
+.start-card .lede{font-size:14px; color:var(--paper-dim); line-height:1.6; max-width:520px; margin:0 auto 28px;}
+.start-card select{width:100%; max-width:480px; margin:0 auto 20px; display:block; padding:14px 16px; border-radius:var(--radius-md); background:var(--ink-2); border:1.5px solid rgba(255,255,255,0.14); color:#fff; font-size:15px; font-weight:600; outline:none;}
+.role-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:11px; text-align:left; margin-bottom:10px;}
+.role-card{background:var(--ink-1); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); padding:14px 15px; cursor:pointer; transition:border-color .15s, background .15s;}
+.role-card:hover{border-color:var(--red-line); background:var(--ink-2);}
+.role-card.sel{border-color:var(--red); background:rgba(255,45,45,0.08);}
+.role-card .r-emoji{font-size:18px; margin-bottom:7px; display:block;}
+.role-card .r-name{font-weight:800; font-size:13.5px; margin-bottom:2px;}
+.role-card .r-desc{font-size:11px; color:var(--paper-faint); line-height:1.35;}
+
+.menu-toggle{display:none; background:none; border:1px solid rgba(255,255,255,0.14); color:var(--paper-dim); border-radius:999px; padding:7px 13px; font-size:12px; font-weight:700; align-items:center; gap:6px;}
+.matrix-wrap{overflow-x:auto;}
+table.matrix{border-collapse:collapse; font-size:11.5px;}
+table.matrix th, table.matrix td{border:1px solid rgba(255,255,255,0.08); padding:5px; text-align:center;}
+table.matrix th{background:rgba(255,255,255,0.03); color:var(--paper-faint); font-weight:700;}
+table.matrix .t-input{width:40px; padding:5px;}
+
+@media (max-width:980px){ .role-grid{grid-template-columns:1fr 1fr;} }
+@media (max-width:880px){
+  .shell{flex-direction:column;}
+  .rail{width:100%; height:auto; position:sticky; top:0; z-index:20; flex-direction:row; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 16px; background:var(--ink-0); border-right:none; border-bottom:1px solid rgba(255,60,60,0.12);}
+  .rail .brand{flex:none;} .rail .back-link{display:none;}
+  .steps{display:none;} .steps.open{display:flex; width:100%; order:4; max-height:50vh;}
+  .role-pill{flex:1 1 auto;} .progress-wrap{flex:1 1 100%; order:3; margin-top:0;} .progress-label{display:none;}
+  main{padding:26px 16px 80px;} h2{font-size:20px;}
+  .num-grid{grid-template-columns:1fr;} .swot-grid{grid-template-columns:1fr;}
+  .role-grid{grid-template-columns:1fr;}
+  .menu-toggle{display:inline-flex;}
+}
+@media print{
+  .rail, .nav-btns, .export-row, .menu-toggle{display:none !important;}
+  body{background:#fff; color:#111;}
+  .recap-card{border-color:#ccc;}
+}
+</style>
+</head>
+<body>
+
+<div id="startScreen" class="start-screen">
+  <div class="start-card">
+    <img src="../mc-logo.jpg" alt="MC HAKI">
+    <div class="eyebrow" style="justify-content:center; display:flex;">🏹 AIESEC in Morocco · Semester Planning Tool</div>
+    <h1>From Reality to Growth</h1>
+    <p class="lede">Pre-Planning → NLC → MC Feedback, in one workspace. Every function plans alone, product by product — no merged oGX. Pick your LC, then your own seat.</p>
+    <select id="lcSelectSem">
+      <option value="">Choose your LC…</option>
+      <option>Agadir</option><option>Ben Guerir</option><option>Casablanca</option>
+      <option>El Jadida</option><option>Marrakech</option><option>Meknes</option>
+      <option>Oujda</option><option>Rabat</option><option>Tangier</option>
+    </select>
+    <div class="role-grid" id="roleGrid"></div>
+    <button class="btn btn-primary" id="startBtn" style="margin:22px auto 0; display:block;" disabled></button>
+    <p class="note" style="font-size:11.5px; color:var(--paper-faint); margin-top:16px;">Saved automatically on this device as you go.</p>
+    <p class="note" style="font-size:11.5px; margin-top:6px;"><a href="../" style="color:var(--paper-faint);">← Back to the hub</a></p>
+  </div>
+</div>
+
+<div class="shell" id="appShell" style="display:none;">
+  <aside class="rail">
+    <div class="brand">
+      <img src="../mc-logo.jpg" alt="MC HAKI">
+      <div><div class="name">Semester Planning</div><div class="sub">From Reality to Growth</div></div>
+    </div>
+    <a class="back-link" href="../">← Hub</a>
+    <div class="role-pill"><span id="rolePillLabel"></span><button id="switchRole">Switch</button></div>
+    <button class="menu-toggle" id="railToggle">☰ Sections</button>
+    <ul class="steps" id="stepsList"></ul>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </aside>
+  <main><div class="panel" id="panel"></div></main>
+</div>
+
+<script>
+/* ================= config ================= */
+const LC_LIST = ['Agadir','Ben Guerir','Casablanca','El Jadida','Marrakech','Meknes','Oujda','Rabat','Tangier'];
+
+const FUNNEL_6 = ['Applicants','Accepted','Approved (APD)','Realized','Finished','Complete'];
+const FUNNEL_HR = ['Leads','Applicants','Accepted','Approvals','Realized','Finished','Complete','Advanced','Alumni'];
+const FUNNEL_BD = ['Suspect','First Contact','Lead','Proposal sent','Contract signed'];
+const MONTHS6 = ['Aug','Sep','Oct','Nov','Dec','Jan'];
+
+/* Real last-term EXPA data for Casablanca, carried over from the existing tool as the
+   worked example — every other LC starts blank, same structure. */
+const LAST_TERM_CASABLANCA = {
+  ogv:{Applicants:667,Accepted:167,'Approved (APD)':150,Realized:62,Finished:63,Complete:57},
+  ogta:{Applicants:311,Accepted:31,'Approved (APD)':28,Realized:3,Finished:0,Complete:0},
+  ogte:{Applicants:429,Accepted:30,'Approved (APD)':27,Realized:0,Finished:0,Complete:0},
+  icx:{'Slots opened':1097,Applicants:246,Accepted:132,'Approved (APD)':110,Realized:31,Finished:29,Complete:9},
+};
+
+const ROLE_CONFIG = {
+  lcp:  {name:'LCP', emoji:'🧭', color:'#ff2d2d', desc:"Owns the LC's direction — diagnosis, vision, battles, culture, timeline."},
+  ogv:  {name:'LCVP oGV', emoji:'🌍', color:'#F85A40', desc:'Outgoing Global Volunteer — its own funnel, strategy, KPIs.', funnel:FUNNEL_6, lastTermKey:'ogv'},
+  ogta: {name:'LCVP oGTa', emoji:'🎓', color:'#0CB9C1', desc:'Outgoing Global Talent (academic) — standalone from oGTe.', funnel:FUNNEL_6, lastTermKey:'ogta'},
+  ogte: {name:'LCVP oGTe', emoji:'🧑‍💼', color:'#F48924', desc:'Outgoing Global Talent (entrepreneurship) — standalone from oGTa.', funnel:FUNNEL_6, lastTermKey:'ogte'},
+  icx:  {name:'LCVP iCX', emoji:'🤝', color:'#7A5CFA', desc:'Incoming Customer Experience — funnel, IR/partner management, CXP.', funnel:FUNNEL_6, lastTermKey:'icx', extra:'icx'},
+  mkt:  {name:'LCVP MKT', emoji:'📣', color:'#037EF3', desc:'Sign-ups, UR penetration, campaigns mapping.', extra:'mkt'},
+  tm:   {name:'LCVP TM', emoji:'👥', color:'#7552CC', desc:'HR funnel, departmental distribution, experience mapping.', funnel:FUNNEL_HR, extra:'tm'},
+  fnl:  {name:'LCVP FnL', emoji:'💰', color:'#2E9E5B', desc:'Investment plan, events budgets, legal & compliance.', extra:'fnl'},
+  bd:   {name:'LCVP BD', emoji:'🤝', color:'#C0392B', desc:'Sales funnel, portfolio & revenue, partner NPS.', funnel:FUNNEL_BD, extra:'bd'},
+};
+const ROLE_ORDER = ['lcp','ogv','ogta','ogte','icx','mkt','tm','fnl','bd'];
+
+/* ================= helpers ================= */
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function num(v){ const n=parseFloat(v); return isNaN(n)?0:n; }
+function hasContent(o){
+  if(o==null) return false;
+  if(typeof o==='string') return o.trim().length>0;
+  if(typeof o==='number') return o!==0;
+  if(typeof o==='boolean') return o===true;
+  if(Array.isArray(o)) return o.some(hasContent);
+  if(typeof o==='object') return Object.values(o).some(hasContent);
+  return false;
+}
+function getPath(obj,path){ return path.split('.').reduce((o,k)=> (o==null?undefined:o[k]), obj); }
+function setPath(obj,path,value){
+  const keys = path.split('.'); let cur=obj;
+  for(let i=0;i<keys.length-1;i++){ if(cur[keys[i]]==null) cur[keys[i]]={}; cur=cur[keys[i]]; }
+  cur[keys[keys.length-1]] = value;
+}
+
+let role=null, state=null, stepIndex=0, lc=null, STEPS=[];
+function lcSlug(){ return (lc||'lc').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+function storageKey(r){ return 'semplan:'+lcSlug()+':'+r; }
+function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){} }
+function load(r){
+  let s=null;
+  try{ const raw = localStorage.getItem(storageKey(r)); if(raw) s = JSON.parse(raw); }catch(e){}
+  return s || blankState(r);
+}
+function blankState(r){
+  const cfg = ROLE_CONFIG[r];
+  const base = { journal:{}, targets:{}, lastTerm:{}, okr:[{},{},{}], tactics:{0:[],1:[],2:[]}, capacity:[], synergy:[], misc:{} };
+  if(cfg.funnel){ base.plan = {}; base.actual = {}; cfg.funnel.forEach(st=>{ base.plan[st]=Array(6).fill(''); base.actual[st]=''; }); }
+  if(r==='mkt'){ base.suPlan={}; base.urRows=[]; base.campaignRows=[]; }
+  if(r==='icx'){ base.irRows=[]; base.cxp={}; }
+  if(r==='tm'){ base.deptRows=[]; }
+  if(r==='fnl'){ base.invRows=[]; base.eventRows=[]; base.legalRows=[]; }
+  if(r==='bd'){ base.goals={}; base.partner={}; base.portfolio=[]; base.irSupply=[]; base.valueDelivery=[]; }
+  if(r==='lcp'){
+    base.swot={}; base.battles=[]; base.dream={}; base.statements={}; base.culture={}; base.structure=[]; base.routines={};
+  }
+  return base;
+}
+
+/* ================= step configs ================= */
+function buildStepsForRole(r){
+  if(r==='lcp') return [
+    {id:'overview', emoji:'🧾', label:'LC Overview'},
+    {id:'diagnosis', emoji:'🔎', label:'LC Diagnosis'},
+    {id:'numerical', emoji:'📊', label:'Numerical Diagnosis'},
+    {id:'market', emoji:'🏫', label:'Market & Context'},
+    {id:'vision', emoji:'✨', label:'Vision & Dream State'},
+    {id:'battles', emoji:'🏹', label:'Strategic Battles'},
+    {id:'culture', emoji:'🎭', label:'Culture & Org Design'},
+    {id:'timeline', emoji:'🗓️', label:'Routines & Timeline'},
+    {id:'export', emoji:'📄', label:'Blueprint & Export'},
+  ];
+  const cfg = ROLE_CONFIG[r];
+  const steps = [{id:'context', emoji:'🧩', label:'Functional Context'}];
+  if(cfg.funnel){
+    steps.push({id:'targets', emoji:'🎯', label:'Numbers & Targets'});
+    steps.push({id:'funnel', emoji:'📊', label:'Monthly Funnel'});
+    steps.push({id:'pva', emoji:'📐', label:'Planned vs. Actual'});
+  } else if(r==='mkt'){
+    steps.push({id:'targets', emoji:'🎯', label:'Numbers & Targets'});
+    steps.push({id:'suplan', emoji:'📊', label:'SU Planning'});
+    steps.push({id:'market', emoji:'🏫', label:'UR Penetration & Campaigns'});
+  } else if(r==='fnl'){
+    steps.push({id:'invest', emoji:'💸', label:'Investment Plan'});
+    steps.push({id:'events', emoji:'🏟️', label:'Events & Legal'});
+  }
+  if(r==='icx') steps.push({id:'irpartners', emoji:'🤝', label:'IR / Partners & CXP'});
+  if(r==='tm') steps.push({id:'dept', emoji:'👥', label:'HR Distribution'});
+  if(r==='bd') steps.push({id:'portfolio', emoji:'💼', label:'Portfolio & Revenue'});
+  steps.push({id:'strategy', emoji:'🧠', label:'Strategy & OKR'});
+  steps.push({id:'capacity', emoji:'🔗', label:'Capacity & Synergies'});
+  steps.push({id:'export', emoji:'📄', label:'Export'});
+  return steps;
+}
+
+/* ================= generic field builders ================= */
+function journalField(label, path, ph){
+  const v = getPath(state, path) || '';
+  return `<div class="journal"><label>${esc(label)}</label><textarea data-path="${path}" placeholder="${esc(ph||'')}">${esc(v)}</textarea></div>`;
+}
+function numField(label, path){
+  const v = getPath(state, path);
+  return `<div class="num-field"><label>${esc(label)}</label><input type="number" data-path="${path}" value="${v==null?'':v}" placeholder="0"></div>`;
+}
+
+function funnelTable(cfg){
+  const stages = cfg.funnel;
+  let rows = stages.map(st=>{
+    const vals = state.plan[st] || Array(6).fill('');
+    const tds = MONTHS6.map((m,i)=>`<td><input class="t-input t-num" type="number" data-funnel="${esc(st)}" data-mi="${i}" value="${vals[i]==null?'':vals[i]}"></td>`).join('');
+    return `<tr><td class="t-name">${esc(st)}</td>${tds}<td class="t-total" data-total="${esc(st)}">0</td><td class="t-calc" data-cr="${esc(st)}">—</td></tr>`;
+  }).join('');
+  return `<div class="mini-table-wrap"><table class="mini-table">
+    <thead><tr><th>Funnel stage</th>${MONTHS6.map(m=>`<th>${m}</th>`).join('')}<th>TOTAL</th><th>CR to next</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function recomputeFunnel(panel, cfg){
+  const stages = cfg.funnel;
+  const totals = {};
+  stages.forEach(st=>{
+    const vals = state.plan[st] || [];
+    const tot = vals.reduce((a,b)=>a+num(b),0);
+    totals[st]=tot;
+    const td = panel.querySelector(`[data-total="${CSS.escape(st)}"]`);
+    if(td) td.textContent = tot.toLocaleString();
+  });
+  stages.forEach((st,i)=>{
+    const td = panel.querySelector(`[data-cr="${CSS.escape(st)}"]`);
+    if(!td) return;
+    if(i<stages.length-1){
+      const next = totals[stages[i+1]];
+      td.textContent = totals[st] ? Math.round(next/totals[st]*1000)/10+'%' : '—';
+    } else td.textContent='—';
+  });
+}
+function pvaTable(cfg){
+  const stages = cfg.funnel;
+  let rows = stages.map(st=>{
+    const planned = (state.plan[st]||[]).reduce((a,b)=>a+num(b),0);
+    const actual = state.actual[st]||'';
+    const pct = planned ? Math.round(num(actual)/planned*1000)/10+'%' : '—';
+    return `<tr><td class="t-name">${esc(st)}</td><td class="t-total">${planned.toLocaleString()}</td>
+      <td><input class="t-input t-num" type="number" data-actual="${esc(st)}" value="${actual}"></td>
+      <td class="t-calc" data-pvapct="${esc(st)}">${pct}</td></tr>`;
+  }).join('');
+  return `<div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Funnel stage</th><th>Planned</th><th>Actual</th><th>PvA %</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function recomputePva(panel, cfg){
+  cfg.funnel.forEach(st=>{
+    const planned = (state.plan[st]||[]).reduce((a,b)=>a+num(b),0);
+    const actual = num(state.actual[st]);
+    const td = panel.querySelector(`[data-pvapct="${CSS.escape(st)}"]`);
+    if(td) td.textContent = planned ? Math.round(actual/planned*1000)/10+'%' : '—';
+  });
+}
+
+function lastTermStrip(cfg){
+  if(!cfg.lastTermKey) return '';
+  const lt = (lc==='Casablanca') ? LAST_TERM_CASABLANCA[cfg.lastTermKey] : null;
+  if(!lt) return `<p class="block-sub">No last-term reference loaded for ${esc(lc)} — fill the numbers you have below.</p>`;
+  const chips = Object.entries(lt).map(([k,v])=>`<span class="status-pill not" style="margin:3px 6px 3px 0;">${esc(k)}: ${v}</span>`).join('');
+  return `<div class="block"><div class="block-title">Last term actual (Casablanca, 26.27 S1 — reference only)</div><div>${chips}</div></div>`;
+}
+
+function okrBlock(prefix){
+  let html='';
+  for(let i=0;i<3;i++){
+    const o = state.okr[i] || {};
+    const tactics = state.tactics[i] || [];
+    let tRows = tactics.map((t,ti)=>`<tr>
+      <td><input class="t-input t-wide" data-okract="${i}.${ti}.activity" value="${esc(t.activity||'')}" placeholder="Activity"></td>
+      <td><input class="t-input" data-okract="${i}.${ti}.owner" value="${esc(t.owner||'')}" placeholder="Owner"></td>
+      <td><input class="t-input" data-okract="${i}.${ti}.ddl" value="${esc(t.ddl||'')}" placeholder="DDL"></td>
+      <td><input class="t-input t-wide" data-okract="${i}.${ti}.kpi" value="${esc(t.kpi||'')}" placeholder="KPI"></td>
+      <td><select class="t-select" data-okract="${i}.${ti}.status">
+        <option ${!t.status||t.status==='Not started'?'selected':''}>Not started</option>
+        <option ${t.status==='In progress'?'selected':''}>In progress</option>
+        <option ${t.status==='Done'?'selected':''}>Done</option></select></td>
+      <td><button class="row-del" data-delokract="${i}.${ti}">✕</button></td></tr>`).join('');
+    html += `<div class="okr-card">
+      <div class="o-head">Objective ${i+1}</div>
+      <label>Objective</label><input data-path="okr.${i}.objective" value="${esc(o.objective||'')}">
+      <label>Measure of Success</label><input data-path="okr.${i}.mos" value="${esc(o.mos||'')}">
+      <label>KPI list</label><input data-path="okr.${i}.kpis" value="${esc(o.kpis||'')}">
+      <label>Tactics</label>
+      <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Activity</th><th>Owner</th><th>DDL</th><th>KPI</th><th>Status</th><th></th></tr></thead>
+      <tbody>${tRows}</tbody></table></div>
+      <button class="btn btn-ghost add-row" data-addokract="${i}">+ Add tactic</button>
+    </div>`;
+  }
+  return html;
+}
+
+function capacitySynergyBlock(){
+  let capRows = (state.capacity||[]).map((c,i)=>`<tr>
+    <td><input class="t-input t-wide" data-caprow="${i}.need" value="${esc(c.need||'')}" placeholder="Need"></td>
+    <td><select class="t-select" data-caprow="${i}.type"><option ${c.type==='Human'||!c.type?'selected':''}>Human</option><option ${c.type==='Financial'?'selected':''}>Financial</option><option ${c.type==='Other'?'selected':''}>Other</option></select></td>
+    <td><input class="t-input" data-caprow="${i}.by" value="${esc(c.by||'')}" placeholder="By when"></td>
+    <td><button class="row-del" data-delcaprow="${i}">✕</button></td></tr>`).join('');
+  let synRows = (state.synergy||[]).map((s,i)=>`<tr>
+    <td><input class="t-input" data-synrow="${i}.fn" value="${esc(s.fn||'')}" placeholder="Function"></td>
+    <td><input class="t-input t-wide" data-synrow="${i}.need" value="${esc(s.need||'')}" placeholder="What's needed"></td>
+    <td><input class="t-input" data-synrow="${i}.by" value="${esc(s.by||'')}" placeholder="By when"></td>
+    <td><button class="row-del" data-delsynrow="${i}">✕</button></td></tr>`).join('');
+  return `
+  <div class="block"><div class="block-title">Capacity & Resource Requirements</div>
+    <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Need</th><th>Type</th><th>By when</th><th></th></tr></thead><tbody>${capRows}</tbody></table></div>
+    <button class="btn btn-ghost add-row" id="addCapRow">+ Add need</button>
+  </div>
+  <div class="block"><div class="block-title">Cross-Functional Dependencies</div>
+    <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Depends on</th><th>What's needed</th><th>By when</th><th></th></tr></thead><tbody>${synRows}</tbody></table></div>
+    <button class="btn btn-ghost add-row" id="addSynRow">+ Add dependency</button>
+  </div>`;
+}
+
+/* ================= role-specific extra blocks ================= */
+function mktExtras(step){
+  if(step==='targets'){
+    return `<div class="num-grid">
+      ${numField('#SUs (sign-ups) target','targets.sus')}
+      ${numField('#SU→APL target','targets.suapl')}
+      ${numField('#Universities penetrated','targets.unis')}
+      ${numField('#Partner URs','targets.urs')}
+    </div>`;
+  }
+  if(step==='suplan'){
+    const rows = ['GV','GTa','GTe','iGV'].map(p=>{
+      const on = (state.suPlan[p+'_on']||Array(6).fill(''));
+      const off = (state.suPlan[p+'_off']||Array(6).fill(''));
+      return `<tr><td class="t-name">${p} — Online</td>${MONTHS6.map((m,i)=>`<td><input class="t-input t-num" data-suplan="${p}_on.${i}" value="${on[i]||''}"></td>`).join('')}</tr>
+      <tr><td class="t-name">${p} — Offline</td>${MONTHS6.map((m,i)=>`<td><input class="t-input t-num" data-suplan="${p}_off.${i}" value="${off[i]||''}"></td>`).join('')}</tr>`;
+    }).join('');
+    return `<div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>SU nature</th>${MONTHS6.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  if(step==='market'){
+    let urRows=(state.urRows||[]).map((u,i)=>`<tr><td><input class="t-input t-wide" data-urrow="${i}.name" value="${esc(u.name||'')}" placeholder="University"></td>
+      <td><select class="t-select" data-urrow="${i}.tier"><option ${u.tier==='1'||!u.tier?'selected':''}>1</option><option ${u.tier==='2'?'selected':''}>2</option><option ${u.tier==='3'?'selected':''}>3</option></select></td>
+      <td><input class="t-input t-wide" data-urrow="${i}.action" value="${esc(u.action||'')}" placeholder="Action"></td>
+      <td><input class="t-input" data-urrow="${i}.owner" value="${esc(u.owner||'')}" placeholder="Owner"></td>
+      <td><button class="row-del" data-delurrow="${i}">✕</button></td></tr>`).join('');
+    let campRows=(state.campaignRows||[]).map((c,i)=>`<tr><td><input class="t-input t-wide" data-camprow="${i}.name" value="${esc(c.name||'')}" placeholder="Campaign"></td>
+      <td><input class="t-input" data-camprow="${i}.month" value="${esc(c.month||'')}" placeholder="Month"></td>
+      <td><input class="t-input t-num" data-camprow="${i}.target" value="${esc(c.target||'')}" placeholder="#SUs"></td>
+      <td><input class="t-input" data-camprow="${i}.owner" value="${esc(c.owner||'')}" placeholder="Owner"></td>
+      <td><button class="row-del" data-delcamprow="${i}">✕</button></td></tr>`).join('');
+    return `<div class="block"><div class="block-title">UR Penetration Plan</div>
+      <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>University/UR</th><th>Tier</th><th>Action</th><th>Owner</th><th></th></tr></thead><tbody>${urRows}</tbody></table></div>
+      <button class="btn btn-ghost add-row" id="addUrRow">+ Add university</button></div>
+      <div class="block"><div class="block-title">Campaigns & Events Mapping</div>
+      <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Campaign/Event</th><th>Month</th><th>Target #SUs</th><th>Owner</th><th></th></tr></thead><tbody>${campRows}</tbody></table></div>
+      <button class="btn btn-ghost add-row" id="addCampRow">+ Add campaign</button></div>`;
+  }
+  return '';
+}
+function icxExtras(){
+  let rows=(state.irRows||[]).map((r,i)=>`<tr><td><input class="t-input t-wide" data-irrow="${i}.name" value="${esc(r.name||'')}" placeholder="IR / Partner"></td>
+    <td><input class="t-input" data-irrow="${i}.country" value="${esc(r.country||'')}" placeholder="Country"></td>
+    <td><input class="t-input t-num" data-irrow="${i}.supply" value="${esc(r.supply||'')}" placeholder="#EP supply"></td>
+    <td><input class="t-input" data-irrow="${i}.status" value="${esc(r.status||'')}" placeholder="Status"></td>
+    <td><button class="row-del" data-delirrow="${i}">✕</button></td></tr>`).join('');
+  return `<div class="block"><div class="block-title">IR / Partner Management</div>
+    <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>IR / Partner</th><th>Country</th><th>#EP supply</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <button class="btn btn-ghost add-row" id="addIrRow">+ Add IR</button></div>
+    <div class="block"><div class="block-title">Customer Experience (CXP)</div>
+    ${['preArrival','duringExchange','postExchange','partnerNps'].map((k,i)=>`<div class="journal"><label>${['EP pre-arrival experience','EP during-exchange experience','EP post-exchange / alumni','Partner NPS notes'][i]}</label><textarea data-path="cxp.${k}">${esc(state.cxp[k]||'')}</textarea></div>`).join('')}
+    </div>`;
+}
+function tmExtras(){
+  const depts = ['oGV','oGTa','oGTe','iCX','MKT','TM','FnL','BD','LCP/EB support'];
+  if(!state.deptRows || state.deptRows.length===0) state.deptRows = depts.map(d=>({dept:d,count:''}));
+  let total = state.deptRows.reduce((a,r)=>a+num(r.count),0);
+  let rows = state.deptRows.map((r,i)=>`<tr><td class="t-name">${esc(r.dept)}</td>
+    <td><input class="t-input t-num" data-deptrow="${i}.count" value="${esc(r.count||'')}"></td>
+    <td class="t-calc" data-deptpct="${i}">${total? Math.round(num(r.count)/total*1000)/10+'%':'—'}</td></tr>`).join('');
+  return `<div class="block"><div class="block-title">Departmental HR Distribution (this term)</div>
+    <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Department</th><th>#Members</th><th>% of total</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function fnlStep(step){
+  if(step==='invest'){
+    let rows=(state.invRows||[]).map((r,i)=>`<tr>
+      <td><input class="t-input t-wide" data-invrow="${i}.diag" value="${esc(r.diag||'')}" placeholder="Diagnostic"></td>
+      <td><input class="t-input t-wide" data-invrow="${i}.inv" value="${esc(r.inv||'')}" placeholder="Investment"></td>
+      <td><select class="t-select" data-invrow="${i}.dir"><option ${r.dir==='DIRECT'||!r.dir?'selected':''}>DIRECT</option><option ${r.dir==='INDIRECT'?'selected':''}>INDIRECT</option></select></td>
+      <td><input class="t-input t-num" data-invrow="${i}.cost" value="${esc(r.cost||'')}" placeholder="Cost MAD"></td>
+      <td><input class="t-input t-num" data-invrow="${i}.rev" value="${esc(r.rev||'')}" placeholder="Exp. revenue"></td>
+      <td class="t-calc" data-roi="${i}">${r.cost&&num(r.cost)? Math.round((num(r.rev)-num(r.cost))/num(r.cost)*1000)/10+'%':'—'}</td>
+      <td><button class="row-del" data-delinvrow="${i}">✕</button></td></tr>`).join('');
+    return `<div class="block"><div class="block-title">Investment Plan</div>
+      <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Diagnostic</th><th>Investment</th><th>Direct/Indirect</th><th>Cost (MAD)</th><th>Exp. revenue</th><th>ROI</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <button class="btn btn-ghost add-row" id="addInvRow">+ Add investment</button></div>`;
+  }
+  if(step==='events'){
+    let ev=(state.eventRows||[]).map((r,i)=>`<tr>
+      <td><input class="t-input t-wide" data-evrow="${i}.name" value="${esc(r.name||'')}" placeholder="Event/Project"></td>
+      <td><input class="t-input t-num" data-evrow="${i}.cost" value="${esc(r.cost||'')}" placeholder="Cost"></td>
+      <td><input class="t-input t-num" data-evrow="${i}.rev" value="${esc(r.rev||'')}" placeholder="Revenue"></td>
+      <td class="t-calc" data-evnet="${i}">${(num(r.rev)-num(r.cost)).toLocaleString()}</td>
+      <td><button class="row-del" data-delevrow="${i}">✕</button></td></tr>`).join('');
+    let lg=(state.legalRows||[]).map((r,i)=>`<tr><td><input class="t-input t-wide" data-lgrow="${i}.item" value="${esc(r.item||'')}" placeholder="Item"></td>
+      <td><input class="t-input" data-lgrow="${i}.status" value="${esc(r.status||'')}" placeholder="Status"></td>
+      <td><input class="t-input" data-lgrow="${i}.ddl" value="${esc(r.ddl||'')}" placeholder="Deadline"></td>
+      <td><button class="row-del" data-dellgrow="${i}">✕</button></td></tr>`).join('');
+    return `<div class="block"><div class="block-title">Events & Projects Budgets</div>
+      <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Event/Project</th><th>Cost</th><th>Revenue</th><th>Net</th><th></th></tr></thead><tbody>${ev}</tbody></table></div>
+      <button class="btn btn-ghost add-row" id="addEvRow">+ Add event</button></div>
+      <div class="block"><div class="block-title">Legal & Compliance</div>
+      <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Item</th><th>Status</th><th>Deadline</th><th></th></tr></thead><tbody>${lg}</tbody></table></div>
+      <button class="btn btn-ghost add-row" id="addLgRow">+ Add item</button></div>`;
+  }
+}
+function bdExtras(step){
+  if(step==='targets'){
+    return `<div class="num-grid">
+      ${numField('$Revenues received (MAD)','goals.rev')}
+      ${numField('#Contracts signed','goals.contracts')}
+      ${numField('#Partners','goals.partners')}
+      ${numField('NPS (Partners)','goals.nps')}
+    </div>`;
+  }
+  if(step==='portfolio'){
+    let rows=(state.portfolio||[]).map((p,i)=>`<tr>
+      <td><input class="t-input t-wide" data-portrow="${i}.name" value="${esc(p.name||'')}" placeholder="Component"></td>
+      <td><input class="t-input t-num" data-portrow="${i}.sponsor" value="${esc(p.sponsor||'')}" placeholder="Sponsors MAD"></td>
+      <td><input class="t-input t-num" data-portrow="${i}.partner" value="${esc(p.partner||'')}" placeholder="Partners MAD"></td>
+      <td class="t-total" data-porttotal="${i}">${(num(p.sponsor)+num(p.partner)).toLocaleString()}</td>
+      <td><button class="row-del" data-delportrow="${i}">✕</button></td></tr>`).join('');
+    let irs=(state.irSupply||[]).map((p,i)=>`<tr>
+      <td><input class="t-input t-wide" data-irsrow="${i}.name" value="${esc(p.name||'')}" placeholder="IR / Partner"></td>
+      <td><input class="t-input t-num" data-irsrow="${i}.gv" value="${esc(p.gv||'')}" placeholder="GV"></td>
+      <td><input class="t-input t-num" data-irsrow="${i}.gta" value="${esc(p.gta||'')}" placeholder="GTa"></td>
+      <td><input class="t-input t-num" data-irsrow="${i}.gte" value="${esc(p.gte||'')}" placeholder="GTe"></td>
+      <td><button class="row-del" data-delirsrow="${i}">✕</button></td></tr>`).join('');
+    return `<div class="block"><div class="block-title">Portfolio & Revenue Resources</div>
+      <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>Component</th><th>Sponsors (MAD)</th><th>Partners (MAD)</th><th>Total</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <button class="btn btn-ghost add-row" id="addPortRow">+ Add component</button></div>
+      <div class="block"><div class="block-title">BD Contributing in iCX Opens — IR Supply (in EPs)</div>
+      <div class="mini-table-wrap"><table class="mini-table"><thead><tr><th>IR / Partner</th><th>GV</th><th>GTa</th><th>GTe</th><th></th></tr></thead><tbody>${irs}</tbody></table></div>
+      <button class="btn btn-ghost add-row" id="addIrsRow">+ Add partner</button></div>
+      <div class="block"><div class="block-title">Partner Experience</div>
+      ${numField('Average NPS target','partner.nps')}</div>`;
+  }
+}
+
+/* ================= LCP views ================= */
+const SWOT_QUADRANTS = ['Products','Internal context & Membership','Processes','External context & Brand'];
+function lcpView(step){
+  if(step==='overview'){
+    return `<div class="eyebrow">🧭 LCP</div><h2>LC Overview</h2>
+    <p class="intro">Identity, EB and the numerical ambition for the term — pulled together as you fill each function.</p>
+    <div class="block"><div class="block-title">Identity</div>
+      ${journalField('LC name','misc.lcname')}
+      ${journalField('Term (e.g. 26.2)','misc.term')}
+      ${journalField('Vision for the next 6 months','misc.vision')}
+    </div>
+    <div class="block"><div class="block-title">Numerical Ambition (headline)</div>
+    <div class="num-grid">
+      ${numField('#Members','misc.ambMembers')}
+      ${numField('#Approved (oGX+iCX)','misc.ambApproved')}
+      ${numField('#Realized (oGX+iCX)','misc.ambRealized')}
+      ${numField('Revenues (MAD)','misc.ambRevenue')}
+    </div></div>${navRow()}`;
+  }
+  if(step==='diagnosis'){
+    const roleLabels = ['LCP','LCVP oGV','LCVP oGT','LCVP iCX','LCVP MKT'];
+    let html = `<div class="eyebrow">🔎 LCP</div><h2>LC Diagnosis</h2><p class="intro">People / Strategy / Execution / Resources. Update last term's SWOT per pillar — keep what's still true.</p>`;
+    SWOT_QUADRANTS.forEach(q=>{
+      html += `<div class="block"><div class="block-title">${esc(q)}</div>`;
+      const s = state.swot[q] || {};
+      html += `<div class="swot-grid">
+        <div class="swot-cell s"><span class="sw-label">STRENGTHS</span><textarea data-path="swot.${q}.s">${esc(s.s||'')}</textarea></div>
+        <div class="swot-cell w"><span class="sw-label">WEAKNESSES</span><textarea data-path="swot.${q}.w">${esc(s.w||'')}</textarea></div>
+        <div class="swot-cell o"><span class="sw-label">OPPORTUNITIES</span><textarea data-path="swot.${q}.o">${esc(s.o||'')}</textarea></div>
+        <div class="swot-cell t"><span class="sw-label">THREATS</span><textarea data-path="swot.${q}.t">${esc(s.t||'')}</textarea></div>
+      </div></div>`;
+    });
+    return html + navRow();
+  }
+  if(step==='numerical'){
+    return `<div class="eyebrow">📊 LCP</div><h2>Numerical Diagnosis</h2><p class="intro">Historical performance and capacity — only what you have, nothing guessed.</p>
+    <div class="num-grid">
+      ${numField('#Total members','misc.totMembers')}
+      ${numField('#TLs','misc.totTls')}
+      ${numField('Member retention rate (%)','misc.retention')}
+      ${numField('Total revenue last term (MAD)','misc.lastRevenue')}
+    </div>${journalField('Growth analysis — what changed vs. last term?','misc.growthNotes')}${navRow()}`;
+  }
+  if(step==='market'){
+    return `<div class="eyebrow">🏫 LCP</div><h2>Market & Context</h2>
+    ${journalField('Who is our target market?','misc.market1')}
+    ${journalField('What is changing in this market this term?','misc.market2')}
+    ${journalField('Where is the untapped opportunity?','misc.market3')}
+    ${journalField('Competitor / alternative analysis','misc.competitors')}${navRow()}`;
+  }
+  if(step==='vision'){
+    const d = state.dream;
+    return `<div class="eyebrow">✨ LCP</div><h2>Vision & Dream State</h2><p class="intro">Day 1 of NLC. These numbers seed last term's dream state as a worked example — update for this term.</p>
+    <div class="num-grid">
+      ${numField('#Members','dream.members')}
+      ${numField('#ELD APD','dream.eldApd')}
+      ${numField('#Events & Projects','dream.events')}
+      ${numField('#Revenues (MAD)','dream.revenue')}
+      ${numField('#ELD REA','dream.eldRea')}
+      ${numField('#Partners','dream.partners')}
+    </div>
+    ${journalField('Capacity Statement','statements.capacity')}
+    ${journalField('Impact Statement','statements.impact')}
+    ${journalField('Brand Statement','statements.brand')}
+    ${journalField('Culture Statement','statements.culture')}${navRow()}`;
+  }
+  if(step==='battles'){
+    if(!state.battles || state.battles.length===0){
+      state.battles = ['Finance','Data','Membership','Processes','Exchange','Brand'].map(c=>({cat:c,desc:'',lcp:'',avg:''}));
+    }
+    let rows = state.battles.map((b,i)=>`<div class="okr-card"><div class="o-head">${esc(b.cat)}</div>
+      <label>Main battle</label><input data-path="battles.${i}.desc" value="${esc(b.desc||'')}">
+      <label>LCP score (1-5)</label><input type="number" data-path="battles.${i}.lcp" value="${esc(b.lcp||'')}">
+      <label>Avg LCVP score (1-5)</label><input type="number" data-path="battles.${i}.avg" value="${esc(b.avg||'')}">
+      </div>`).join('');
+    return `<div class="eyebrow">🏹 LCP</div><h2>Strategic Battles</h2><p class="intro">Top 3-5 priorities, ranked. These feed the Overview and Blueprint.</p>${rows}${navRow()}`;
+  }
+  if(step==='culture'){
+    return `<div class="eyebrow">🎭 LCP</div><h2>Culture & Organizational Design</h2>
+    ${journalField('Values & behaviours (top 3-5)','culture.values')}
+    ${journalField('EB / TL / MM structure — layers & responsibilities','culture.structure')}
+    ${journalField('Accountability & escalation path','culture.accountability')}
+    ${journalField('Leadership pipeline plan (successors)','culture.pipeline')}${navRow()}`;
+  }
+  if(step==='timeline'){
+    return `<div class="eyebrow">🗓️ LCP</div><h2>Routines & Timeline</h2>
+    ${journalField('Network routines (LCMs, LC Days, Calibration, LBM, Core Meeting, Local Conference)','routines.network')}
+    ${journalField('EB routines (EBM, Working Hours, Quarter Review, EB Days)','routines.eb')}
+    ${journalField('Semester timeline — major milestones month by month','routines.timeline')}${navRow()}`;
+  }
+  if(step==='export') return exportView('LCP');
+}
+
+/* ================= generic function role view ================= */
+function functionView(step){
+  const cfg = ROLE_CONFIG[role];
+  if(step==='context'){
+    return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>Functional Context</h2>
+    ${journalField('Current situation','journal.situation')}
+    ${journalField('Historical performance (summary)','journal.history')}
+    ${journalField('Root causes behind performance','journal.causes')}
+    ${journalField('Previous strategies and their effectiveness','journal.prevStrategy')}
+    ${journalField('Major bottlenecks','journal.bottleneck')}
+    ${journalField('Growth opportunities','journal.opportunity')}${navRow()}`;
+  }
+  if(step==='targets'){
+    let extra = (role==='mkt'||role==='bd') ? mktOrBdTargets() : '';
+    return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>Numbers & Targets</h2>
+    ${lastTermStrip(cfg)}
+    <div class="num-grid">
+      ${numField('Preliminary ambition (headline metric)','targets.ambition')}
+      ${numField('Final target (headline metric)','targets.final')}
+    </div>${extra}${navRow()}`;
+  }
+  if(step==='funnel'){
+    return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>Monthly Funnel Goal-Setting</h2>
+    <p class="intro">Plan each stage Aug–Jan. Totals and stage conversion rates update as you type.</p>
+    ${funnelTable(cfg)}${navRow()}`;
+  }
+  if(step==='pva'){
+    return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>Planned vs. Actual</h2>
+    ${pvaTable(cfg)}${navRow()}`;
+  }
+  if(step==='suplan' || step==='market') return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>${step==='suplan'?'SU Planning':'UR Penetration & Campaigns'}</h2>${mktExtras(step)}${navRow()}`;
+  if(step==='invest' || step==='events') return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>${step==='invest'?'Investment Plan':'Events & Legal'}</h2>${fnlStep(step)}${navRow()}`;
+  if(step==='irpartners') return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>IR / Partners & CXP</h2>${icxExtras()}${navRow()}`;
+  if(step==='dept') return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>HR Distribution</h2>${tmExtras()}${navRow()}`;
+  if(step==='portfolio') return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>Portfolio & Revenue</h2>${bdExtras('portfolio')}${navRow()}`;
+  if(step==='strategy'){
+    return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>Strategy & OKR</h2>
+    ${journalField("What worked last term?",'journal.worked')}
+    ${journalField("What didn't work?",'journal.notWorked')}
+    ${journalField("What's changing this term?",'journal.changing')}
+    ${okrBlock()}${navRow()}`;
+  }
+  if(step==='capacity'){
+    return `<div class="eyebrow" style="color:${cfg.color}">${cfg.emoji} ${esc(cfg.name)}</div><h2>Capacity & Synergies</h2>${capacitySynergyBlock()}${navRow()}`;
+  }
+  if(step==='export') return exportView(cfg.name);
+}
+function mktOrBdTargets(){
+  if(role==='mkt') return mktExtras('targets');
+  if(role==='bd') return bdExtras('targets');
+  return '';
+}
+
+/* ================= export / recap ================= */
+function exportView(label){
+  let body = '';
+  if(role==='lcp'){
+    body = `<div class="r-section"><div class="r-k">Vision</div><div class="r-v">${esc(state.misc.vision||'—')}</div></div>
+    <div class="r-section"><div class="r-k">Strategic Battles</div><div class="r-v">${(state.battles||[]).map(b=>b.desc).filter(Boolean).join('\n')||'—'}</div></div>
+    <div class="r-section"><div class="r-k">Culture Statement</div><div class="r-v">${esc(state.statements.culture||'—')}</div></div>`;
+  } else {
+    body = `<div class="r-section"><div class="r-k">Current situation</div><div class="r-v">${esc(state.journal.situation||'—')}</div></div>
+    <div class="r-section"><div class="r-k">Objectives</div><div class="r-v">${(state.okr||[]).map(o=>o.objective).filter(Boolean).join('\n')||'—'}</div></div>`;
+  }
+  return `<div class="eyebrow">📄 ${esc(label)}</div><h2>Export</h2>
+  <p class="intro">Everything here is saved automatically on this device. Print to PDF, or export the raw data as JSON to send to your LCP / MC reviewer.</p>
+  <div class="recap-card"><h3>${esc(label)} — ${esc(lc||'')}</h3>${body}</div>
+  <div class="export-row">
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="btn btn-ghost" id="exportJsonBtn">⬇️ Export JSON</button>
+  </div>`;
+}
+
+/* ================= nav / binding ================= */
+function navRow(){
+  return `<div class="nav-btns">
+    <button class="btn btn-ghost" id="prevBtn" ${stepIndex===0?'disabled style="opacity:.3"':''}>← Back</button>
+    <button class="btn btn-primary" id="nextBtn">${stepIndex===STEPS.length-1?'Finish':'Continue →'}</button>
+  </div>`;
+}
+function bindNav(panel){
+  const p = panel.querySelector('#prevBtn'); if(p) p.addEventListener('click', ()=>{ if(stepIndex>0){stepIndex--; renderPanel(); renderSteps();} });
+  const n = panel.querySelector('#nextBtn'); if(n) n.addEventListener('click', ()=>{ if(stepIndex<STEPS.length-1){stepIndex++; renderPanel(); renderSteps();} });
+  const ej = panel.querySelector('#exportJsonBtn'); if(ej) ej.addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify({lc,role,state},null,2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${lcSlug()}-${role}-semester-plan.json`; a.click();
+  });
+}
+function bindInputs(panel){
+  panel.querySelectorAll('[data-path]').forEach(el=>{
+    el.addEventListener('input', ()=>{ setPath(state, el.dataset.path, el.type==='number'? (el.value===''?'':num(el.value)) : el.value); save(); renderSteps(); });
+  });
+  panel.querySelectorAll('[data-funnel]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const st = el.dataset.funnel, mi = +el.dataset.mi;
+      if(!state.plan[st]) state.plan[st]=Array(6).fill('');
+      state.plan[st][mi] = el.value===''?'':num(el.value);
+      save(); recomputeFunnel(panel, ROLE_CONFIG[role]); recomputePva(panel, ROLE_CONFIG[role]); renderSteps();
+    });
+  });
+  panel.querySelectorAll('[data-actual]').forEach(el=>{
+    el.addEventListener('input', ()=>{ state.actual[el.dataset.actual] = el.value===''?'':num(el.value); save(); recomputePva(panel, ROLE_CONFIG[role]); renderSteps(); });
+  });
+  panel.querySelectorAll('[data-okract]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const [oi,ti,field] = el.dataset.okract.split('.');
+      if(!state.tactics[oi]) state.tactics[oi]=[];
+      if(!state.tactics[oi][ti]) state.tactics[oi][ti]={};
+      state.tactics[oi][ti][field] = el.value; save(); renderSteps();
+    });
+  });
+  bindDynamicRow(panel,'caprow','capacity',['need','type','by']);
+  bindDynamicRow(panel,'synrow','synergy',['fn','need','by']);
+  bindDynamicRow(panel,'urrow','urRows',['name','tier','action','owner']);
+  bindDynamicRow(panel,'camprow','campaignRows',['name','month','target','owner']);
+  bindDynamicRow(panel,'irrow','irRows',['name','country','supply','status']);
+  bindDynamicRow(panel,'invrow','invRows',['diag','inv','dir','cost','rev']);
+  bindDynamicRow(panel,'evrow','eventRows',['name','cost','rev']);
+  bindDynamicRow(panel,'lgrow','legalRows',['item','status','ddl']);
+  bindDynamicRow(panel,'portrow','portfolio',['name','sponsor','partner']);
+  bindDynamicRow(panel,'irsrow','irSupply',['name','gv','gta','gte']);
+  bindDynamicRow(panel,'deptrow','deptRows',['dept','count']);
+  bindDynamicRow(panel,'suplan','suPlan',null,true);
+
+  ['addCapRow','addSynRow','addUrRow','addCampRow','addIrRow','addInvRow','addEvRow','addLgRow','addPortRow','addIrsRow'].forEach(id=>{
+    const btn = panel.querySelector('#'+id); if(!btn) return;
+    const map = {addCapRow:'capacity',addSynRow:'synergy',addUrRow:'urRows',addCampRow:'campaignRows',addIrRow:'irRows',addInvRow:'invRows',addEvRow:'eventRows',addLgRow:'legalRows',addPortRow:'portfolio',addIrsRow:'irSupply'};
+    btn.addEventListener('click', ()=>{ if(!state[map[id]]) state[map[id]]=[]; state[map[id]].push({}); save(); renderPanel(); });
+  });
+  panel.querySelectorAll('[data-addokract]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ const oi = btn.dataset.addokract; if(!state.tactics[oi]) state.tactics[oi]=[]; state.tactics[oi].push({}); save(); renderPanel(); });
+  });
+  panel.querySelectorAll('[data-delokract]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ const [oi,ti]=btn.dataset.delokract.split('.'); state.tactics[oi].splice(ti,1); save(); renderPanel(); });
+  });
+}
+function bindDynamicRow(panel, attr, arrKey, fields, isMap){
+  panel.querySelectorAll(`[data-${attr}]`).forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const parts = el.dataset[attr].split('.');
+      if(isMap){
+        if(!state[arrKey]) state[arrKey]={};
+        const [k,idx] = parts;
+        if(!state[arrKey][k]) state[arrKey][k]=Array(6).fill('');
+        state[arrKey][k][idx] = el.value===''?'':num(el.value);
+      } else {
+        const [i,field] = parts;
+        if(!state[arrKey]) state[arrKey]=[];
+        if(!state[arrKey][i]) state[arrKey][i]={};
+        state[arrKey][i][field] = el.type==='number'? (el.value===''?'':num(el.value)) : el.value;
+      }
+      save();
+      if(arrKey==='portfolio'){
+        const idx = parts[0];
+        const row = state.portfolio[idx];
+        const td = panel.querySelector(`[data-porttotal="${idx}"]`);
+        if(td) td.textContent = (num(row.sponsor)+num(row.partner)).toLocaleString();
+      }
+      if(arrKey==='invRows'){
+        const idx = parts[0]; const row = state.invRows[idx];
+        const td = panel.querySelector(`[data-roi="${idx}"]`);
+        if(td) td.textContent = row.cost && num(row.cost) ? Math.round((num(row.rev)-num(row.cost))/num(row.cost)*1000)/10+'%' : '—';
+      }
+      if(arrKey==='eventRows'){
+        const idx = parts[0]; const row = state.eventRows[idx];
+        const td = panel.querySelector(`[data-evnet="${idx}"]`);
+        if(td) td.textContent = (num(row.rev)-num(row.cost)).toLocaleString();
+      }
+      if(arrKey==='deptRows'){
+        const total = state.deptRows.reduce((a,r)=>a+num(r.count),0);
+        state.deptRows.forEach((r,i)=>{ const td=panel.querySelector(`[data-deptpct="${i}"]`); if(td) td.textContent = total? Math.round(num(r.count)/total*1000)/10+'%':'—'; });
+      }
+    });
+  });
+  panel.querySelectorAll(`[data-del${attr}]`).forEach(btn=>{
+    btn.addEventListener('click', ()=>{ const idx = btn.dataset['del'+attr]; state[arrKey].splice(idx,1); save(); renderPanel(); });
+  });
+}
+
+/* ================= render / progress ================= */
+function renderPanel(){
+  const panel = document.getElementById('panel');
+  panel.innerHTML = role==='lcp' ? lcpView(STEPS[stepIndex].id) : functionView(STEPS[stepIndex].id);
+  bindInputs(panel); bindNav(panel);
+  if(ROLE_CONFIG[role] && ROLE_CONFIG[role].funnel){
+    if(STEPS[stepIndex].id==='funnel') recomputeFunnel(panel, ROLE_CONFIG[role]);
+    if(STEPS[stepIndex].id==='pva') recomputePva(panel, ROLE_CONFIG[role]);
+  }
+}
+function isStepDone(id){
+  if(role==='lcp'){
+    const map = {overview:'misc', diagnosis:'swot', numerical:'misc', market:'misc', vision:'dream', battles:'battles', culture:'culture', timeline:'routines'};
+    if(map[id]) return hasContent(state[map[id]]);
+    return false;
+  }
+  const map = {context:'journal', targets:'targets', funnel:'plan', pva:'actual', suplan:'suPlan', market:'urRows',
+    invest:'invRows', events:'eventRows', irpartners:'irRows', dept:'deptRows', portfolio:'portfolio', strategy:'okr', capacity:'capacity'};
+  if(map[id]) return hasContent(state[map[id]]);
+  return false;
+}
+function renderSteps(){
+  const list = document.getElementById('stepsList');
+  list.innerHTML = STEPS.map((s,i)=>`<li class="step ${i===stepIndex?'active':''} ${isStepDone(s.id)?'done':''}" data-step="${i}">
+    <span class="n">${i+1}</span><span class="emoji">${s.emoji}</span><span>${esc(s.label)}</span></li>`).join('');
+  list.querySelectorAll('.step').forEach(el=>{ el.addEventListener('click', ()=>{ stepIndex=+el.dataset.step; renderPanel(); renderSteps(); }); });
+  const doneCount = STEPS.filter(s=>isStepDone(s.id)).length;
+  document.getElementById('progressLabel').textContent = `${doneCount} of ${STEPS.length} sections filled`;
+  document.getElementById('progressFill').style.width = (doneCount/STEPS.length*100)+'%';
+}
+
+/* ================= start screen & boot ================= */
+let selectedRole = null;
+function renderRoleGrid(){
+  const grid = document.getElementById('roleGrid');
+  grid.innerHTML = ROLE_ORDER.map(id=>{
+    const r = ROLE_CONFIG[id];
+    return `<div class="role-card ${selectedRole===id?'sel':''}" data-role="${id}" style="${selectedRole===id?`border-color:${r.color}`:''}">
+      <span class="r-emoji">${r.emoji}</span><div class="r-name">${esc(r.name)}</div><div class="r-desc">${esc(r.desc)}</div></div>`;
+  }).join('');
+  grid.querySelectorAll('.role-card').forEach(el=>{
+    el.addEventListener('click', ()=>{ selectedRole = el.dataset.role; renderRoleGrid(); updateStartBtn(); });
+  });
+}
+function updateStartBtn(){
+  const btn = document.getElementById('startBtn');
+  if(lc && selectedRole){ btn.disabled=false; btn.textContent = `Start as ${ROLE_CONFIG[selectedRole].name} in ${lc} →`; }
+  else if(lc){ btn.disabled=true; btn.textContent='Pick your seat to start'; }
+  else { btn.disabled=true; btn.textContent='Choose your LC and seat to start'; }
+}
+function startRole(r){
+  role = r; state = load(r); STEPS = buildStepsForRole(r); stepIndex = 0;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('appShell').style.display='flex';
+  document.getElementById('rolePillLabel').textContent = ROLE_CONFIG[r].name + ' · ' + lc;
+  renderPanel(); renderSteps();
+}
+document.getElementById('lcSelectSem').addEventListener('change', e=>{ lc = e.target.value || null; updateStartBtn(); });
+document.getElementById('startBtn').addEventListener('click', ()=>{ if(lc && selectedRole) startRole(selectedRole); });
+document.getElementById('switchRole').addEventListener('click', ()=>{
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('startScreen').style.display='flex';
+  selectedRole = role; document.getElementById('lcSelectSem').value = lc||'';
+  renderRoleGrid(); updateStartBtn();
+});
+document.getElementById('railToggle').addEventListener('click', ()=>{ document.getElementById('stepsList').classList.toggle('open'); });
+renderRoleGrid(); updateStartBtn();
+</script>
+</body>
+</html>
