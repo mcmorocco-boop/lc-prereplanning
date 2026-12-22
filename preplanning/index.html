@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pre-Planning 27.28 — AIESEC in Casablanca</title>
+<meta name="description" content="Independent per-LCVP pre-planning workspace for AIESEC in Casablanca ahead of the 27.28 term.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0808">
+<style>
+:root{
+  --ink-0:#0b0808; --ink-1:#140e0e; --ink-2:#1e1414; --ink-3:#2b1b1b;
+  --paper:#f6f1f1; --paper-dim:#cdb9b9; --paper-faint:#8b7474;
+  --red:#ff2d2d; --red-bright:#ff5a52; --red-dim:#a10d14; --red-line:rgba(255,60,60,0.22);
+  --good:#2ee6a6; --warn:#ffb020;
+  --radius-lg:22px; --radius-md:14px; --radius-sm:9px;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ink-0);
+  background-image:
+    radial-gradient(ellipse 700px 560px at -8% 0%, rgba(161,13,20,0.35), transparent 60%),
+    radial-gradient(ellipse 620px 520px at 108% 10%, rgba(161,13,20,0.22), transparent 62%);
+  background-attachment:fixed;
+  color:var(--paper);
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif; letter-spacing:-0.01em; margin:0;}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+input,textarea,select{font-family:inherit;}
+a{color:inherit;}
+::selection{background:rgba(255,45,45,0.35);}
+
+.shell{display:flex; min-height:100vh;}
+.rail{
+  width:260px; flex:none; padding:28px 18px; border-right:1px solid rgba(255,60,60,0.12);
+  display:flex; flex-direction:column; gap:22px; position:sticky; top:0; height:100vh;
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.brand img{width:40px; height:40px; border-radius:50%; box-shadow:0 0 0 1px rgba(255,45,45,0.5), 0 0 18px rgba(255,30,30,0.4); object-fit:cover;}
+.brand .name{font-weight:800; font-size:15px; letter-spacing:0.01em;}
+.brand .sub{font-size:11px; color:var(--paper-faint); margin-top:1px;}
+.back-link{font-size:11.5px; color:var(--paper-faint); text-decoration:none; display:inline-flex; align-items:center; gap:5px;}
+.back-link:hover{color:var(--paper-dim);}
+
+.role-pill{
+  font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:999px;
+  background:rgba(255,45,45,0.08); border:1px solid var(--red-line); color:var(--paper-dim);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.role-pill button{background:none; border:none; color:var(--red-bright); font-size:11px; font-weight:800; padding:0;}
+
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; flex:1; overflow-y:auto;}
+.step{
+  display:flex; align-items:center; gap:11px; padding:10px 10px; border-radius:var(--radius-sm);
+  font-size:13px; font-weight:600; color:var(--paper-dim); cursor:pointer;
+}
+.step:hover{background:rgba(255,255,255,0.03);}
+.step .n{
+  width:22px; height:22px; border-radius:50%; background:var(--ink-2); border:1px solid rgba(255,255,255,0.12);
+  display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:var(--paper-faint); flex:none;
+}
+.step.active{background:rgba(255,45,45,0.12); color:#fff;}
+.step.active .n{background:var(--red); border-color:var(--red); color:#fff;}
+.step.done .n{background:var(--good); border-color:var(--good); color:#06261c;}
+.step .emoji{font-size:14px;}
+
+.progress-wrap{margin-top:auto;}
+.progress-label{font-size:11px; color:var(--paper-faint); margin-bottom:6px;}
+.progress-bar{height:5px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;}
+.progress-fill{height:100%; background:linear-gradient(90deg,var(--red-dim),var(--red)); border-radius:999px; transition:width .3s ease;}
+
+main{flex:1; min-width:0; display:flex; justify-content:center; padding:56px 32px 100px;}
+.panel{width:100%; max-width:660px;}
+.eyebrow{font-size:12.5px; font-weight:700; color:var(--red-bright); margin-bottom:8px;}
+h2{font-size:26px; font-weight:800; margin-bottom:28px; max-width:520px; line-height:1.25;}
+.intro{font-size:13.5px; color:var(--paper-dim); line-height:1.6; margin-bottom:20px;}
+
+.block{margin-bottom:34px;}
+.block-title{font-size:14px; font-weight:800; margin-bottom:6px;}
+.block-sub{font-size:12.5px; color:var(--paper-faint); margin-bottom:14px;}
+
+.num-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.num-field{
+  background:var(--ink-1); border:1px solid rgba(255,255,255,0.07); border-radius:var(--radius-md);
+  padding:14px 16px;
+}
+.num-field label{display:block; font-size:12px; color:var(--paper-faint); margin-bottom:6px;}
+.num-field input{
+  width:100%; background:none; border:none; outline:none; color:#fff; font-size:19px; font-weight:800;
+  font-family:'Bricolage Grotesque',sans-serif;
+}
+.num-field input::placeholder{color:var(--paper-faint); opacity:.5;}
+.num-field.ro input{color:var(--paper-dim); font-weight:700;}
+
+.journal{
+  border-bottom:1px solid rgba(255,255,255,0.14); padding:10px 2px; margin-bottom:20px;
+}
+.journal label{display:block; font-size:13.5px; font-weight:600; color:var(--paper); margin-bottom:8px;}
+.journal textarea{
+  width:100%; background:none; border:none; outline:none; color:var(--paper-dim); font-size:14px;
+  resize:vertical; min-height:46px; line-height:1.5;
+}
+.journal textarea::placeholder{color:var(--paper-faint);}
+
+/* fillable mini-tables */
+.mini-table-wrap{overflow-x:auto; border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); -webkit-overflow-scrolling:touch;}
+table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-size:12.5px;}
+.mini-table thead th{
+  text-align:left; font-weight:700; color:var(--paper-faint); padding:10px 10px; font-size:11.5px;
+  border-bottom:1px solid rgba(255,255,255,0.1); white-space:nowrap; background:rgba(255,255,255,0.02);
+}
+.mini-table tbody td, .mini-table tfoot td{padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.05); vertical-align:middle;}
+.mini-table tbody tr:last-child td{border-bottom:none;}
+.mini-table .t-name{font-weight:600; color:#fff; white-space:nowrap;}
+.mini-table .t-calc{color:var(--red-bright); font-weight:700; white-space:nowrap;}
+.mini-table .t-total{color:#fff; font-weight:800;}
+.mini-table tfoot td{color:var(--paper-dim); font-weight:700; font-size:12px;}
+.t-input{
+  width:84px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:7px;
+  color:#fff; font-size:12.5px; padding:6px 8px; outline:none; font-family:inherit;
+}
+.t-input:focus{border-color:var(--red);}
+.t-input.t-wide{width:150px;}
+.t-input.t-num{width:66px;}
+.t-select{
+  background:var(--ink-2); border:1px solid rgba(255,255,255,0.1); border-radius:7px; color:var(--paper-dim);
+  font-size:12px; padding:6px 6px; outline:none; font-family:inherit;
+}
+.row-del{background:none; border:none; color:var(--paper-faint); font-size:13px; padding:4px 6px; border-radius:6px;}
+.row-del:hover{color:var(--red-bright); background:rgba(255,45,45,0.1);}
+.add-row{padding:9px 16px; font-size:12.5px; margin-top:12px;}
+
+.btn{
+  border-radius:999px; padding:13px 24px; font-size:14px; font-weight:800; border:none;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-primary{background:var(--red); color:#fff; box-shadow:0 8px 22px -8px rgba(255,30,30,0.6);}
+.btn-primary:hover{background:var(--red-bright);}
+.btn-ghost{background:rgba(255,255,255,0.05); color:var(--paper-dim); border:1px solid rgba(255,255,255,0.1);}
+.btn-ghost:hover{background:rgba(255,255,255,0.09);}
+.nav-btns{display:flex; justify-content:space-between; gap:12px; margin-top:40px;}
+
+/* SWOT */
+.swot-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.swot-cell{border-radius:var(--radius-md); padding:16px; border:1px solid rgba(255,255,255,0.08);}
+.swot-cell.s{background:rgba(46,230,166,0.06); border-color:rgba(46,230,166,0.22);}
+.swot-cell.w{background:rgba(255,176,32,0.06); border-color:rgba(255,176,32,0.22);}
+.swot-cell.o{background:rgba(90,160,255,0.06); border-color:rgba(90,160,255,0.22);}
+.swot-cell.t{background:rgba(255,45,45,0.06); border-color:var(--red-line);}
+.swot-cell .sw-label{font-size:11.5px; font-weight:800; margin-bottom:8px; display:block;}
+.swot-cell.s .sw-label{color:var(--good);}
+.swot-cell.w .sw-label{color:var(--warn);}
+.swot-cell.o .sw-label{color:#7fb2ff;}
+.swot-cell.t .sw-label{color:var(--red-bright);}
+.swot-cell textarea{width:100%; background:none; border:none; outline:none; color:var(--paper); font-size:13px; resize:vertical; min-height:70px; line-height:1.5;}
+.swot-cell textarea::placeholder{color:var(--paper-faint);}
+
+/* CTA rows */
+.cta-row{display:flex; gap:14px; align-items:flex-start; padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.08);}
+.cta-num{width:26px; height:26px; border-radius:50%; background:var(--red); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; margin-top:2px;}
+.cta-fields{flex:1; display:flex; flex-direction:column; gap:8px;}
+.cta-fields input, .cta-fields textarea{width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:9px; color:#fff; font-size:13.5px; padding:9px 12px; outline:none; resize:vertical;}
+.cta-fields input::placeholder, .cta-fields textarea::placeholder{color:var(--paper-faint);}
+.cta-fields .cta-action{font-weight:700;}
+
+/* Battles */
+.battle-card{border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); padding:16px; margin-bottom:14px; background:var(--ink-1);}
+.battle-card .b-head{font-size:11.5px; font-weight:800; color:var(--red-bright); margin-bottom:10px;}
+.battle-card label{display:block; font-size:12px; color:var(--paper-faint); margin:10px 0 4px;}
+.battle-card label:first-of-type{margin-top:0;}
+.battle-card input, .battle-card textarea{width:100%; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:9px; color:#fff; font-size:13.5px; padding:9px 11px; outline:none; resize:vertical;}
+
+.recap-card{background:var(--ink-1); border:1px solid var(--red-line); border-radius:var(--radius-lg); padding:26px; margin-top:8px;}
+.recap-card h3{font-size:15px; margin-bottom:4px;}
+.recap-card .r-section{margin-top:18px;}
+.recap-card .r-k{font-size:11.5px; color:var(--paper-faint); margin-bottom:3px;}
+.recap-card .r-v{font-size:13.5px; color:var(--paper); white-space:pre-wrap; line-height:1.5;}
+.export-row{display:flex; gap:10px; margin-top:24px; flex-wrap:wrap;}
+
+.start-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:48px 24px;}
+.start-card{max-width:680px; width:100%; text-align:center;}
+.start-card img{width:74px; height:74px; border-radius:50%; margin-bottom:22px; box-shadow:0 0 0 1px rgba(255,45,45,0.5), 0 0 30px rgba(255,30,30,0.35);}
+.start-card h1{font-size:34px; font-weight:800; margin-bottom:10px; line-height:1.15;}
+.start-card .lede{font-size:14.5px; color:var(--paper-dim); line-height:1.6; max-width:480px; margin:0 auto 32px;}
+.role-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; text-align:left; margin-bottom:10px;}
+.role-card{
+  background:var(--ink-1); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md);
+  padding:16px 18px; cursor:pointer; transition:border-color .15s, background .15s;
+}
+.role-card:hover{border-color:var(--red-line); background:var(--ink-2);}
+.role-card.sel{border-color:var(--red); background:rgba(255,45,45,0.08);}
+.role-card .r-emoji{font-size:20px; margin-bottom:8px; display:block;}
+.role-card .r-name{font-weight:800; font-size:14.5px; margin-bottom:3px;}
+.role-card .r-desc{font-size:12px; color:var(--paper-faint); line-height:1.4;}
+
+.menu-toggle{display:none; background:none; border:1px solid rgba(255,255,255,0.14); color:var(--paper-dim); border-radius:999px; padding:7px 13px; font-size:12px; font-weight:700; align-items:center; gap:6px;}
+
+@media (max-width:880px){
+  .shell{flex-direction:column;}
+  .rail{
+    width:100%; height:auto; position:sticky; top:0; z-index:20; flex-direction:row; flex-wrap:wrap;
+    align-items:center; gap:12px; padding:14px 16px; background:var(--ink-0);
+    border-right:none; border-bottom:1px solid rgba(255,60,60,0.12);
+  }
+  .rail .brand{flex:none;}
+  .rail .back-link{display:none;}
+  .steps{display:none;}
+  .steps.open{display:flex; width:100%; order:4; max-height:50vh;}
+  .role-pill{flex:1 1 auto;}
+  .progress-wrap{flex:1 1 100%; order:3; margin-top:0;}
+  .progress-label{display:none;}
+  main{padding:28px 18px 80px;}
+  h2{font-size:21px;}
+  .num-grid{grid-template-columns:1fr;}
+  .swot-grid{grid-template-columns:1fr;}
+  .menu-toggle{display:inline-flex;}
+}
+
+@media print{
+  .rail, .nav-btns, .export-row, .menu-toggle{display:none !important;}
+  body{background:#fff; color:#111;}
+  .recap-card{border-color:#ccc;}
+}
+</style>
+</head>
+<body>
+
+<div id="startScreen" class="start-screen">
+  <div class="start-card">
+    <img src="../mc-logo.jpg" alt="MC HAKI">
+    <div class="eyebrow" style="justify-content:center; display:flex;">🧭 AIESEC in Casablanca · term Feb–Jul 2027</div>
+    <h1>Pre-Planning 27.28</h1>
+    <p class="lede">Each EB member plans alone here. Read your outgoing handover first, then pick your own seat — you'll only see your own section, and you land on your own conclusion, not a group one.</p>
+    <div class="role-grid" id="roleGrid"></div>
+    <button class="btn btn-primary" id="startBtn" style="margin-top:14px; width:100%; justify-content:center;" disabled>Pick a role to start</button>
+    <p style="margin-top:18px;"><a class="back-link" href="../index.html">← Back to The Compass</a></p>
+  </div>
+</div>
+
+<div id="appShell" class="shell" style="display:none;">
+  <nav class="rail" id="rail">
+    <div class="brand">
+      <img src="../mc-logo.jpg" alt="MC HAKI">
+      <div>
+        <div class="name">Pre-Planning 27.28</div>
+        <div class="sub">AIESEC in Casablanca</div>
+      </div>
+    </div>
+    <button class="menu-toggle" id="railToggle">Menu ▾</button>
+    <div class="role-pill"><span id="rolePillLabel">—</span><button id="switchRole">switch</button></div>
+    <ul class="steps" id="stepsList"></ul>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </nav>
+  <main><div class="panel" id="panel"></div></main>
+</div>
+
+<script>
+/* ================= data ================= */
+const FUNNELS = {
+  ogv: { rows:[
+    {label:'Applied',goal:667,actual:1720,proj:1373},
+    {label:'Accepted',goal:167,actual:30,proj:58},
+    {label:'Approved',goal:150,actual:27,proj:34},
+    {label:'Realized',goal:62,actual:24,proj:19},
+    {label:'Finished',goal:63,actual:38,proj:5},
+    {label:'Completed',goal:57,actual:12,proj:3},
+  ]},
+  ogta: { rows:[
+    {label:'Applied',goal:311,actual:659,proj:518},
+    {label:'Accepted',goal:31,actual:7,proj:6},
+    {label:'Approved',goal:28,actual:6,proj:5},
+    {label:'Realized',goal:3,actual:2,proj:7},
+    {label:'Finished',goal:0,actual:4,proj:3},
+    {label:'Completed',goal:0,actual:1,proj:1},
+  ]},
+  ogte: { rows:[
+    {label:'Applied',goal:429,actual:96,proj:298},
+    {label:'Accepted',goal:30,actual:2,proj:4},
+    {label:'Approved',goal:27,actual:0,proj:2},
+    {label:'Realized',goal:0,actual:1,proj:2},
+    {label:'Finished',goal:0,actual:4,proj:1},
+    {label:'Completed',goal:0,actual:1,proj:1},
+  ]},
+  igv: { rows:[
+    {label:'Slots opened',goal:null,actual:1097,proj:210},
+    {label:'Applied',goal:246,actual:235,proj:146},
+    {label:'Accepted',goal:132,actual:78,proj:32},
+    {label:'Approved',goal:110,actual:72,proj:18},
+    {label:'Realized',goal:31,actual:6,proj:20},
+    {label:'Finished',goal:29,actual:17,proj:8},
+    {label:'Completed',goal:null,actual:9,proj:2},
+  ]},
+  mkt: { rows:[
+    {label:'Sign-ups (Essence)',goal:4072,actual:1962,proj:1836},
+    {label:'oGX applicants (EXPA)',goal:1153,actual:2475,proj:2189},
+  ]},
+};
+
+const TACTICS = {
+  ogv:[
+    ['Develop Operationally Capable TLs','OGV Operations Practical Meetings'],
+    ['Build a Standardized OGV Operating System','OGV SOP Creation'],
+    ['','Funnel Workflow (documented)'],
+    ['','Centralized Tracking Dashboard'],
+    ['','Weekly Process Audit'],
+    ['Build a Structured Stakeholder Management System','EP Journey Check-in System'],
+    ['','IR Follow-up System'],
+    ['','Define and Distribute TL JDs'],
+  ],
+  ogt:[
+    ['BUILD','OGT onboarding'],
+    ['','Weekly OGT Bootcamps'],
+    ['','Create an oGT mastersheet covering everything needed'],
+    ['','Weekly performance reviews'],
+    ['','Clear follow-up system creation'],
+    ['','MM development'],
+    ['CONVERT','48h EP contact system after allocation'],
+    ['','IR expansion sprint'],
+    ['','IR database & segmentation'],
+    ['','IR performance review'],
+    ['','CV enhancement'],
+    ['','Exchange standards delivering'],
+    ['DATA-DRIVEN','OGT performance dashboard creation'],
+    ['','Monthly performance analysis'],
+    ['','Weekly funnel diagnosis'],
+  ],
+  igv:[
+    ['PARTNER CORNER','NGO market research – Casablanca'],
+    ['','NGO segmentation'],
+    ['','Partner approach system'],
+    ['IR LINK','IR market mapping'],
+    ['','IR segmentation: volume / quality / emerging'],
+    ['','Priority IR outreach'],
+    ['EP CARE','EP experience journey mapping'],
+    ['','18 standards compliance checklist'],
+    ['','Expectation setting call'],
+  ],
+  mkt:[
+    ['Digital Awareness Engine','Audit current social media performance'],
+    ['','Define target student personas'],
+    ['','Build a 6-month content calendar'],
+    ['Market Penetration & University Access','Map all 50+ universities'],
+    ['','Segment universities into Tier 1/2/3'],
+    ['','Build a university acquisition pipeline'],
+    ['CASAWE UBA Network','Design the UBA program'],
+    ['','Define UBA value proposition'],
+    ['','Launch UBA recruitment campaign'],
+  ],
+};
+
+const BD_TIERS = [
+  ['bronze','Bronze — 5,000 MAD'],
+  ['silver','Silver — 10,000 MAD'],
+  ['gold','Gold — 20,000 MAD'],
+  ['platinum','Platinum — 35,000 MAD'],
+  ['strategic','Strategic — 60,000 MAD'],
+];
+const BD_STAGES = ['Prospecting','Qualifying','Pitched','Proposal sent','Negotiating','Signed'];
+
+const ROLES = [
+  {id:'lcp', name:'LCP', emoji:'🧭', desc:'Dream · Lead · Build · Scale — your solo draft before the second O2O.'},
+  {id:'ogv', name:'LCVP oGV', emoji:'🌍', desc:'Outgoing Global Volunteer — funnel, strategy, SWOT, call to actions.'},
+  {id:'ogt', name:'LCVP oGT', emoji:'🎓', desc:'Outgoing Global Talent (oGTa + oGTe) — funnel, strategy, SWOT, CTAs.'},
+  {id:'igv', name:'LCVP iGV (iCX)', emoji:'🤝', desc:'Incoming Global Volunteer — the original handover, kept simple.'},
+  {id:'mkt', name:'LCVP MKT', emoji:'📣', desc:'Funnel + strategy, plus a UR market read and uni → SDG assignment.'},
+  {id:'tm', name:'LCVP TM', emoji:'👥', desc:'Members by semester and experience length, OC/LST intake, ADVs.'},
+  {id:'fnl', name:'LCVP F&L', emoji:'💰', desc:'Revenue, local-conference sustainability, priorities for the term.'},
+  {id:'bd', name:'LCVP BD & EwA', emoji:'🤝', desc:'A proposed partner pipeline + alumni-engagement framework.'},
+];
+
+/* ================= generic helpers ================= */
+function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function pctStr(a,b){ return b ? (Math.round(a/b*1000)/10)+'%' : '—'; }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function hasContent(o){
+  if(o==null) return false;
+  if(typeof o==='string') return o.trim().length>0;
+  if(typeof o==='number') return o!==0;
+  if(typeof o==='boolean') return o===true;
+  if(Array.isArray(o)) return o.some(hasContent);
+  if(typeof o==='object') return Object.values(o).some(hasContent);
+  return false;
+}
+function getPath(obj, path){
+  return path.split('.').reduce((o,k)=> (o==null?undefined:o[k]), obj);
+}
+function setPath(obj, path, value){
+  const keys = path.split('.');
+  let cur = obj;
+  for(let i=0;i<keys.length-1;i++){ cur = cur[keys[i]]; }
+  cur[keys[keys.length-1]] = value;
+}
+
+let role = null;
+let state = null;
+let stepIndex = 0;
+
+function storageKey(r){ return 'prep2728:'+r; }
+function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){} }
+function load(r){
+  let s = null;
+  try{ const raw = localStorage.getItem(storageKey(r)); if(raw) s = JSON.parse(raw); }catch(e){}
+  return s || blankState(r);
+}
+
+function blankState(r){
+  const base = { journal:{}, misc:{} };
+  if(r==='ogv' || r==='ogt' || r==='igv' || r==='mkt'){
+    base.actuals = {};
+    base.tactics = {};
+    base.bottleneck = {where:'',cause:'',what:''};
+    base.capacity = {start:'',now:'',active:''};
+    base.handover = {first:'',learned:'',drive:'',date:''};
+  }
+  if(r==='ogv' || r==='ogt'){
+    base.swot = {s:'',w:'',o:'',t:''};
+    base.ctas = [{action:'',why:''},{action:'',why:''},{action:'',why:''}];
+  }
+  if(r==='mkt'){
+    base.marketNotes = {lowPenetration:'',zeroParticipant:'',priorityList:''};
+    base.uniRows = [];
+  }
+  if(r==='tm'){
+    base.members = {s1Long:'',s1Mid:'',s1Short:'',s2Long:'',s2Mid:'',s2Short:''};
+    base.recruit = {ocOpen:'',ocApplied:'',lstOpen:'',lstApplied:'',adv:''};
+  }
+  if(r==='fnl'){
+    base.revenue = '';
+    base.confRows = [];
+    base.ctasList = [];
+    base.priorities = {p1:'',p2:'',p3:''};
+  }
+  if(r==='bd'){
+    base.pipelineRows = [];
+    base.ewa = {alumniSize:'', activity:'', value:''};
+    base.ctasList = [];
+    base.priorities = {p1:'',p2:'',p3:''};
+  }
+  return base;
+}
+
+/* ================= field builders ================= */
+function journalField(label, path, placeholder){
+  const v = getPath(state, path) || '';
+  return `<div class="journal">
+    <label>${esc(label)}</label>
+    <textarea data-path="${path.replace(/&/g,'&amp;')}" placeholder="${esc(placeholder||'Type your answer…')}">${esc(v)}</textarea>
+  </div>`;
+}
+function numField(label, path, opts){
+  opts = opts||{};
+  const v = getPath(state, path);
+  const ro = opts.readonly ? 'ro' : '';
+  const dis = opts.readonly ? 'disabled' : '';
+  return `<div class="num-field ${ro}">
+    <label>${esc(label)}</label>
+    <input type="${opts.text?'text':'number'}" inputmode="${opts.text?'text':'numeric'}" placeholder="${opts.placeholder||'0'}"
+      data-path="${path.replace(/&/g,'&amp;')}" value="${v==null?'':v}" ${dis}>
+  </div>`;
+}
+
+function bindInputs(container){
+  container.querySelectorAll('input[data-path]:not([disabled]), textarea[data-path]').forEach(el=>{
+    el.addEventListener('input', ()=>{ setPath(state, el.dataset.path, el.value); save(); renderSteps(); recomputeCalcs(container); });
+  });
+  container.querySelectorAll('select[data-path]').forEach(el=>{
+    el.addEventListener('change', ()=>{ setPath(state, el.dataset.path, el.value); save(); renderSteps(); });
+  });
+}
+
+/* ---- funnel table (oGV / oGTa / oGTe / iGV / MKT) ---- */
+function funnelTable(key, title){
+  const def = FUNNELS[key];
+  const actuals = state.actuals[key] = state.actuals[key] || {};
+  const body = def.rows.map((r,i)=>{
+    const override = actuals[i] || '';
+    const used = override !== '' ? num(override) : r.actual;
+    const pct = r.goal ? pctStr(used, r.goal) : '—';
+    return `<tr>
+      <td class="t-name">${esc(r.label)}</td>
+      <td>${r.goal==null?'—':r.goal}</td>
+      <td>${r.actual}</td>
+      <td><input type="number" inputmode="numeric" class="t-input t-num" placeholder="—" data-path="actuals.${key}.${i}" value="${override}"></td>
+      <td class="t-calc" data-calc="funnel-pct:${key}:${i}">${pct}</td>
+      <td>${r.proj}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="block">
+    <div class="block-title">${esc(title)} — plan vs. actual, Aug 2026–Jan 2027</div>
+    <div class="block-sub">Goal and EXPA actuals are prefilled by the MC. Only override "your actual" if your own count differs — the % then uses yours.</div>
+    <div class="mini-table-wrap">
+      <table class="mini-table">
+        <thead><tr><th>Stage</th><th>August goal</th><th>Actual (EXPA)</th><th>Your actual</th><th>% of goal</th><th>Feb–Jul 2026 proj.</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ---- strategy / tactic audit table ---- */
+function strategyTable(key, title){
+  const rows = state.tactics[key] = state.tactics[key] || TACTICS[key].map(([s,t])=>({strategy:s,tactic:t,status:'',why:''}));
+  const body = rows.map((r,i)=>`<tr>
+    <td><input type="text" class="t-input t-wide" placeholder="Strategy" data-path="tactics.${key}.${i}.strategy" value="${esc(r.strategy)}"></td>
+    <td><input type="text" class="t-input t-wide" placeholder="Tactic" data-path="tactics.${key}.${i}.tactic" value="${esc(r.tactic)}"></td>
+    <td><select class="t-select" data-path="tactics.${key}.${i}.status">
+      <option value="" ${!r.status?'selected':''}>—</option>
+      <option value="done" ${r.status==='done'?'selected':''}>Done</option>
+      <option value="partial" ${r.status==='partial'?'selected':''}>Partial</option>
+      <option value="not" ${r.status==='not'?'selected':''}>Not done</option>
+    </select></td>
+    <td><input type="text" class="t-input t-wide" placeholder="Why, in one line" data-path="tactics.${key}.${i}.why" value="${esc(r.why)}"></td>
+    <td><button type="button" class="row-del" data-remove-tactic="${key}:${i}">✕</button></td>
+  </tr>`).join('');
+  return `<div class="block">
+    <div class="block-title">Execution audit — did the August strategies happen?</div>
+    <div class="block-sub">Rows come from your August planning tool. Edit, remove, or add your real strategies and tactics.</div>
+    <div class="mini-table-wrap">
+      <table class="mini-table">
+        <thead><tr><th>Strategy</th><th>Tactic</th><th>Status</th><th>Why, in one line</th><th></th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+    <button type="button" class="btn btn-ghost add-row" data-add-tactic="${key}">+ Add row</button>
+  </div>`;
+}
+
+function bottleneckBlock(){
+  return `<div class="block">
+    <div class="block-title">The biggest bottleneck this semester</div>
+    ${journalField('Where did you lose the most?','bottleneck.where')}
+    ${journalField('Main cause','bottleneck.cause')}
+    ${journalField('What happened, in one sentence','bottleneck.what')}
+  </div>`;
+}
+function capacityBlock(){
+  return `<div class="block">
+    <div class="block-title">Capacity of the department</div>
+    <div class="num-grid">
+      ${numField('Members at the start of the semester (August)','capacity.start')}
+      ${numField('Members now','capacity.now')}
+      ${numField('Active MMs / TLs now','capacity.active')}
+    </div>
+  </div>`;
+}
+function handoverBlock(){
+  return `<div class="block">
+    <div class="block-title">Handover</div>
+    ${journalField('If I started this term again, the first thing I would do is…','handover.first')}
+    ${journalField('What I learned from the transition','handover.learned')}
+    ${journalField('Current LCVP Drive (sheets, tools, sessions, meetings)','handover.drive')}
+    ${numField('Handover session date','handover.date',{text:true,placeholder:'e.g. 27 Dec'})}
+  </div>`;
+}
+function swotBlock(){
+  const sw = state.swot;
+  return `<div class="block">
+    <div class="block-title">SWOT analysis</div>
+    <div class="swot-grid">
+      <div class="swot-cell s"><span class="sw-label">Strengths</span><textarea data-path="swot.s" placeholder="What's working in your favour?">${esc(sw.s)}</textarea></div>
+      <div class="swot-cell w"><span class="sw-label">Weaknesses</span><textarea data-path="swot.w" placeholder="Where are you exposed?">${esc(sw.w)}</textarea></div>
+      <div class="swot-cell o"><span class="sw-label">Opportunities</span><textarea data-path="swot.o" placeholder="What could you exploit this term?">${esc(sw.o)}</textarea></div>
+      <div class="swot-cell t"><span class="sw-label">Threats</span><textarea data-path="swot.t" placeholder="What could hurt the funnel?">${esc(sw.t)}</textarea></div>
+    </div>
+  </div>`;
+}
+function ctaBlock(path, label){
+  const list = getPath(state, path);
+  const rows = list.map((c,i)=>`<div class="cta-row">
+    <div class="cta-num">${i+1}</div>
+    <div class="cta-fields">
+      <input class="cta-action" type="text" placeholder="Call to action" data-path="${path}.${i}.action" value="${esc(c.action)}">
+      <textarea rows="2" placeholder="Why this, why now" data-path="${path}.${i}.why">${esc(c.why)}</textarea>
+    </div>
+  </div>`).join('');
+  return `<div class="block">
+    <div class="block-title">${esc(label||'Main call to actions')}</div>
+    <div class="block-sub">The 3 things you'll actually do next, and the reasoning behind each.</div>
+    ${rows}
+  </div>`;
+}
+
+/* ---- generic add/remove mini table for uni-SDG / BD pipeline / F&L conferences ---- */
+function genericTable(opts){
+  // opts: {path, columns:[{key,label,type:'text'|'number'|'select', options, width}], addLabel, title, sub, totals:[{label,calc}]}
+  const rows = getPath(state, opts.path);
+  const body = rows.map((r,i)=>{
+    const cells = opts.columns.map(c=>{
+      const p = `${opts.path}.${i}.${c.key}`;
+      const v = r[c.key]==null?'':r[c.key];
+      if(c.type==='select'){
+        const ops = c.options.map(([val,lab])=>`<option value="${val}" ${v===val?'selected':''}>${esc(lab)}</option>`).join('');
+        return `<td><select class="t-select" data-path="${p}"><option value="" ${!v?'selected':''}>—</option>${ops}</select></td>`;
+      }
+      const cls = c.type==='number' ? 't-input t-num' : (c.wide ? 't-input t-wide' : 't-input');
+      return `<td><input type="${c.type==='number'?'number':'text'}" inputmode="${c.type==='number'?'numeric':'text'}" class="${cls}" placeholder="${c.placeholder||''}" data-path="${p}" value="${esc(v)}"></td>`;
+    }).join('');
+    return `<tr>${cells}<td><button type="button" class="row-del" data-remove-row="${opts.path}:${i}">✕</button></td></tr>`;
+  }).join('');
+  const head = opts.columns.map(c=>`<th>${esc(c.label)}</th>`).join('')+'<th></th>';
+  return `<div class="block">
+    <div class="block-title">${esc(opts.title)}</div>
+    ${opts.sub?`<div class="block-sub">${opts.sub}</div>`:''}
+    <div class="mini-table-wrap">
+      <table class="mini-table">
+        <thead><tr>${head}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+    <button type="button" class="btn btn-ghost add-row" data-add-row="${opts.path}" data-newrow='${JSON.stringify(Object.fromEntries(opts.columns.map(c=>[c.key,''])))}'>+ ${esc(opts.addLabel||'Add row')}</button>
+  </div>`;
+}
+
+function bindDynamicTables(container){
+  container.querySelectorAll('[data-add-row]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const arr = getPath(state, btn.dataset.addRow);
+      arr.push(JSON.parse(btn.dataset.newrow));
+      save(); renderPanel();
+    });
+  });
+  container.querySelectorAll('[data-remove-row]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const [path, idx] = btn.dataset.removeRow.split(/:(?=[^:]+$)/);
+      getPath(state, path).splice(parseInt(idx),1);
+      save(); renderPanel();
+    });
+  });
+  container.querySelectorAll('[data-add-tactic]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.tactics[btn.dataset.addTactic].push({strategy:'',tactic:'',status:'',why:''});
+      save(); renderPanel();
+    });
+  });
+  container.querySelectorAll('[data-remove-tactic]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const [key,idx] = btn.dataset.removeTactic.split(':');
+      state.tactics[key].splice(parseInt(idx),1);
+      save(); renderPanel();
+    });
+  });
+}
+
+function recomputeCalcs(container){
+  container.querySelectorAll('[data-calc]').forEach(cell=>{
+    const [kind,key,idxStr] = cell.dataset.calc.split(':');
+    if(kind==='funnel-pct'){
+      const i = parseInt(idxStr);
+      const row = FUNNELS[key].rows[i];
+      const override = (state.actuals[key]||{})[i];
+      const used = override!=='' && override!=null ? num(override) : row.actual;
+      cell.textContent = row.goal ? pctStr(used,row.goal) : '—';
+    }
+  });
+}
+
+function navRow(){
+  return `<div class="nav-btns">
+    <button type="button" class="btn btn-ghost" data-nav="back" ${stepIndex===0?'style="visibility:hidden;"':''}>← Back</button>
+    <button type="button" class="btn btn-primary" data-nav="next">${stepIndex===STEPS.length-1?'Finish':'Continue →'}</button>
+  </div>`;
+}
+function bindNav(container){
+  container.querySelectorAll('[data-nav]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(btn.dataset.nav==='back' && stepIndex>0) stepIndex--;
+      else if(btn.dataset.nav==='next' && stepIndex<STEPS.length-1) stepIndex++;
+      renderPanel(); renderSteps();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+}
+
+/* ================= per-role step definitions ================= */
+let STEPS = [];
+
+function buildStepsForRole(r){
+  if(r==='lcp') return [
+    {id:'lookback', emoji:'👀', label:'Look back'},
+    {id:'dream', emoji:'✨', label:'Dream'},
+    {id:'lead', emoji:'🧗', label:'Lead'},
+    {id:'build', emoji:'🏗️', label:'Build'},
+    {id:'scale', emoji:'📐', label:'Scale'},
+    {id:'wrapup', emoji:'🎯', label:'Debrief & export'},
+  ];
+  if(r==='ogv'||r==='ogt') return [
+    {id:'funnel', emoji:'📊', label:'Funnel'},
+    {id:'strategy', emoji:'🧩', label:'Strategy audit'},
+    {id:'bottleneck', emoji:'🧱', label:'Bottleneck'},
+    {id:'capacity', emoji:'👥', label:'Capacity'},
+    {id:'swot', emoji:'🔎', label:'SWOT'},
+    {id:'ctas', emoji:'🎯', label:'Call to actions'},
+    {id:'wrapup', emoji:'🤝', label:'Handover & export'},
+  ];
+  if(r==='igv') return [
+    {id:'funnel', emoji:'📊', label:'Funnel'},
+    {id:'strategy', emoji:'🧩', label:'Strategy audit'},
+    {id:'bottleneck', emoji:'🧱', label:'Bottleneck'},
+    {id:'capacity', emoji:'👥', label:'Capacity'},
+    {id:'wrapup', emoji:'🤝', label:'Handover & export'},
+  ];
+  if(r==='mkt') return [
+    {id:'funnel', emoji:'📊', label:'Funnel'},
+    {id:'strategy', emoji:'🧩', label:'Strategy audit'},
+    {id:'market', emoji:'🏫', label:'UR market read'},
+    {id:'sdg', emoji:'🌐', label:'Uni × SDG'},
+    {id:'bottleneck', emoji:'🧱', label:'Bottleneck'},
+    {id:'capacity', emoji:'👥', label:'Capacity'},
+    {id:'wrapup', emoji:'🤝', label:'Handover & export'},
+  ];
+  if(r==='tm') return [
+    {id:'members', emoji:'👥', label:'Members by semester'},
+    {id:'recruit', emoji:'📋', label:'OC / LST intake'},
+    {id:'bottleneck', emoji:'🧱', label:'Bottleneck'},
+    {id:'wrapup', emoji:'🤝', label:'Handover & export'},
+  ];
+  if(r==='fnl') return [
+    {id:'revenue', emoji:'💵', label:'Revenue'},
+    {id:'conferences', emoji:'🏟️', label:'LC sustainability'},
+    {id:'priorities', emoji:'🎯', label:'CTAs & priorities'},
+    {id:'wrapup', emoji:'🤝', label:'Handover & export'},
+  ];
+  if(r==='bd') return [
+    {id:'pipeline', emoji:'🤝', label:'BD pipeline'},
+    {id:'ewa', emoji:'🎓', label:'EwA'},
+    {id:'priorities', emoji:'🎯', label:'CTAs & priorities'},
+    {id:'wrapup', emoji:'📄', label:'Export'},
+  ];
+  return [];
+}
+
+/* ================= views ================= */
+function viewLCP(){
+  const s = STEPS[stepIndex].id;
+  if(s==='lookback') return `
+    <div class="eyebrow">🧭 LCP · Look back</div>
+    <h2>Aug 2026 – Jan 2027, through your eyes.</h2>
+    <p class="intro">Draft this alone, after reading every outgoing LCVP's handover tab.</p>
+    ${journalField('What should the LC keep from last semester?','journal.keep')}
+    ${journalField('What should the LC stop?','journal.stop')}
+    ${journalField('What should the LC improve?','journal.improve')}
+    ${journalField('Which handover surprised you most, and why?','journal.surprise')}
+    ${navRow()}`;
+  if(s==='dream') return `
+    <div class="eyebrow">✨ DREAM</div>
+    <h2>What future are we creating?</h2>
+    ${journalField('Our LC dream for 27.28, in one sentence','journal.dreamSentence')}
+    ${journalField('What will be true by July 2027? Use numbers (members, APDs, partners…)','journal.dreamNumbers')}
+    ${journalField('What will AIESEC in Morocco get from our LC this term?','journal.dreamContribution')}
+    ${journalField('Which belief about our LC do we need to drop to get there?','journal.dreamBelief')}
+    ${navRow()}`;
+  if(s==='lead') return `
+    <div class="eyebrow">🧗 LEAD</div>
+    <h2>Who must we become?</h2>
+    ${journalField('What kind of leaders does this dream need?','journal.leadKind')}
+    ${journalField('What will I do differently from the previous LCP?','journal.leadDifferent')}
+    ${journalField('The hardest decision I expect to make this term','journal.leadDecision')}
+    ${journalField('My biggest fear as LCP, and how I will handle it','journal.leadFear')}
+    ${navRow()}`;
+  if(s==='build'){
+    const b = state.misc.battles = state.misc.battles || [{name:'',evidence:'',success:''},{name:'',evidence:'',success:''},{name:'',evidence:'',success:''}];
+    const cards = b.map((row,i)=>`<div class="battle-card">
+      <div class="b-head">Battle ${i+1}</div>
+      <label>The battle</label><input type="text" data-path="misc.battles.${i}.name" value="${esc(row.name)}" placeholder="Name it">
+      <label>Evidence from the handover</label><textarea rows="2" data-path="misc.battles.${i}.evidence" placeholder="What tells you this matters">${esc(row.evidence)}</textarea>
+      <label>Success by July 2027</label><textarea rows="2" data-path="misc.battles.${i}.success" placeholder="How you'll know it worked">${esc(row.success)}</textarea>
+    </div>`).join('');
+    return `
+    <div class="eyebrow">🏗️ BUILD</div>
+    <h2>Choose 3 battles for Feb–Jul 2027.</h2>
+    <div class="block">${cards}</div>
+    ${journalField('How will the EB check progress on the 3 battles each month?','journal.battleCheck')}
+    ${navRow()}`;
+  }
+  if(s==='scale') return `
+    <div class="eyebrow">📐 SCALE</div>
+    <h2>How does it last beyond this term?</h2>
+    ${journalField('The 3 values we want people to feel in the LC','journal.scaleValues')}
+    ${journalField('Culture today vs. the culture we want (one line each)','journal.scaleCulture')}
+    ${journalField('Practices that will build this culture (rituals, recognition, education)','journal.scalePractices')}
+    ${journalField('How the vision and culture will be communicated, and on which channels','journal.scaleComms')}
+    ${journalField('Who are the next leaders, and how will we prepare them?','journal.scaleSuccession')}
+    ${journalField('What must still work after my term ends?','journal.scaleLegacy')}
+    ${navRow()}`;
+  return wrapupLCP();
+}
+function wrapupLCP(){
+  return `
+    <div class="eyebrow">🎯 Debrief</div>
+    <h2>Your DLBS, in one page.</h2>
+    <div class="recap-card" id="recap"></div>
+    <div class="export-row">
+      <button class="btn btn-primary" id="exportJSON">Export JSON</button>
+      <button class="btn btn-ghost" id="exportPrint">Save / print PDF</button>
+    </div>
+    ${navRow()}`;
+}
+
+function viewExchangeRole(role_, titles, tacticsTitles){
+  tacticsTitles = tacticsTitles || titles;
+  const s = STEPS[stepIndex].id;
+  if(s==='funnel'){
+    const tables = titles.map(t=>funnelTable(t.key,t.title)).join('');
+    return `<div class="eyebrow">📊 ${roleLabel()}</div><h2>Plan vs. actual, Aug 2026 – Jan 2027.</h2>${tables}${navRow()}`;
+  }
+  if(s==='strategy'){
+    const tables = tacticsTitles.map(t=>strategyTable(t.key,t.title)).join('');
+    return `<div class="eyebrow">🧩 ${roleLabel()}</div><h2>Did the August strategies happen?</h2>${tables}${navRow()}`;
+  }
+  if(s==='bottleneck') return `<div class="eyebrow">🧱 ${roleLabel()}</div><h2>The biggest bottleneck this semester.</h2>${bottleneckBlock()}${navRow()}`;
+  if(s==='capacity') return `<div class="eyebrow">👥 ${roleLabel()}</div><h2>Capacity of the department.</h2>${capacityBlock()}${navRow()}`;
+  if(s==='swot') return `<div class="eyebrow">🔎 ${roleLabel()}</div><h2>SWOT — your honest read of the department.</h2>${swotBlock()}${navRow()}`;
+  if(s==='ctas') return `<div class="eyebrow">🎯 ${roleLabel()}</div><h2>Main call to actions.</h2><p class="intro">3 calls to action for next term, and why each matters.</p>${ctaBlock('ctas')}${navRow()}`;
+  if(s==='wrapup') return wrapupGeneric();
+  if(s==='market') return viewMktMarket();
+  if(s==='sdg') return viewMktSdg();
+  if(s==='members') return viewTmMembers();
+  if(s==='recruit') return viewTmRecruit();
+  if(s==='revenue') return viewFnlRevenue();
+  if(s==='conferences') return viewFnlConferences();
+  if(s==='priorities') return viewPriorities();
+  if(s==='pipeline') return viewBdPipeline();
+  if(s==='ewa') return viewBdEwa();
+  return '';
+}
+
+function roleLabel(){ return ROLES.find(r=>r.id===role).name; }
+
+function viewMktMarket(){
+  const n = state.marketNotes;
+  return `<div class="eyebrow">🏫 LCVP MKT</div>
+  <h2>Read your market before you pitch it.</h2>
+  <p class="intro">Open <a href="https://intel.aiesecmorocco.com/#lc" target="_blank" rel="noopener" style="color:var(--red-bright); font-weight:700;">intel.aiesecmorocco.com</a>, filter to Casablanca, and pull three things from the Universities and Penetration sections: who's big but untapped, who's gone quiet, and who you'll chase first.</p>
+  ${journalField('Biggest institutions with low penetration (name them, with the numbers)','marketNotes.lowPenetration')}
+  ${journalField('Top institutions with zero approved participant in the last two terms','marketNotes.zeroParticipant')}
+  ${journalField('Your 3 priority universities for 27.28, and why these three','marketNotes.priorityList')}
+  ${navRow()}`;
+}
+function viewMktSdg(){
+  const table = genericTable({
+    path:'uniRows',
+    title:'Universities × SDG / focus field',
+    sub:'One row per priority university: which SDG or GT focus field you\'ll pitch there, and how many applicants you\'re aiming for.',
+    columns:[
+      {key:'uni', label:'University', type:'text', wide:true, placeholder:'University name'},
+      {key:'sdg', label:'SDG / focus field', type:'text', placeholder:'e.g. SDG 4.1'},
+      {key:'target', label:'Target GT applicants', type:'number'},
+    ],
+    addLabel:'Add university'
+  });
+  return `<div class="eyebrow">🌐 LCVP MKT</div>
+  <h2>Assign each university to a product.</h2>
+  ${table}${navRow()}`;
+}
+
+function viewTmMembers(){
+  const m = state.members;
+  return `<div class="eyebrow">👥 LCVP TM</div>
+  <h2>Members per semester, by experience length.</h2>
+  <p class="intro">How many members were active in the LC each semester of 26.27, split by how long they'd been in — long-term (12m+), mid-term (4–12m), short-term (under 4m).</p>
+  <div class="block">
+    <div class="block-title">26.27 S1 (Feb–Jul 2026)</div>
+    <div class="num-grid">
+      ${numField('Long-term members','members.s1Long')}
+      ${numField('Mid-term members','members.s1Mid')}
+      ${numField('Short-term members','members.s1Short')}
+    </div>
+  </div>
+  <div class="block">
+    <div class="block-title">26.27 S2 (Aug 2026–Jan 2027)</div>
+    <div class="num-grid">
+      ${numField('Long-term members','members.s2Long')}
+      ${numField('Mid-term members','members.s2Mid')}
+      ${numField('Short-term members','members.s2Short')}
+    </div>
+  </div>
+  ${navRow()}`;
+}
+function viewTmRecruit(){
+  const r = state.recruit;
+  return `<div class="eyebrow">📋 LCVP TM</div>
+  <h2>OC and LST intake, and ADVs in the LC.</h2>
+  <div class="block">
+    <div class="block-title">Organizing Committee (OC) positions</div>
+    <div class="num-grid">
+      ${numField('OC positions opened','recruit.ocOpen')}
+      ${numField('Applicants to OC','recruit.ocApplied')}
+    </div>
+  </div>
+  <div class="block">
+    <div class="block-title">LST positions</div>
+    <div class="num-grid">
+      ${numField('LST positions opened','recruit.lstOpen')}
+      ${numField('Applicants to LST','recruit.lstApplied')}
+    </div>
+  </div>
+  <div class="block">
+    <div class="block-title">Advisory</div>
+    <div class="num-grid">${numField('Number of ADVs in the LC','recruit.adv')}</div>
+  </div>
+  ${navRow()}`;
+}
+
+function viewFnlRevenue(){
+  return `<div class="eyebrow">💵 LCVP F&L</div>
+  <h2>How much did the LC actually generate?</h2>
+  <div class="block"><div class="num-grid">${numField('Revenue generated this semester (MAD)','revenue')}</div></div>
+  ${navRow()}`;
+}
+function viewFnlConferences(){
+  const table = genericTable({
+    path:'confRows',
+    title:'Local conference sustainability',
+    sub:'One row per local conference or big event you ran: attendance, venue, what it cost, and what you walked away with.',
+    columns:[
+      {key:'name', label:'Conference / event', type:'text', wide:true},
+      {key:'venue', label:'Venue name', type:'text', wide:true},
+      {key:'attendance', label:'Attendance', type:'number'},
+      {key:'venueCost', label:'Venue cost (MAD)', type:'number'},
+      {key:'foodCost', label:'Food cost (MAD)', type:'number'},
+      {key:'result', label:'Gained / lost (MAD)', type:'number', placeholder:'+ or -'},
+    ],
+    addLabel:'Add conference'
+  });
+  return `<div class="eyebrow">🏟️ LCVP F&L</div><h2>Did your local conferences pay for themselves?</h2>${table}${navRow()}`;
+}
+function viewPriorities(){
+  const p = state.priorities;
+  return `<div class="eyebrow">🎯 ${roleLabel()}</div>
+  <h2>Call to actions and your 3 focus priorities.</h2>
+  ${ctaBlock('ctasList','Call to actions')}
+  <div class="block">
+    <div class="block-title">3 focus priorities for 27.28</div>
+    ${journalField('Priority 1','priorities.p1')}
+    ${journalField('Priority 2','priorities.p2')}
+    ${journalField('Priority 3','priorities.p3')}
+  </div>
+  ${navRow()}`;
+}
+
+function viewBdPipeline(){
+  const table = genericTable({
+    path:'pipelineRows',
+    title:'Partner pipeline',
+    sub:'A simple CRM: one row per prospective or current partner, the stage they\'re at, and the package you\'re pitching.',
+    columns:[
+      {key:'partner', label:'Partner', type:'text', wide:true},
+      {key:'stage', label:'Stage', type:'select', options:BD_STAGES.map(s=>[s,s])},
+      {key:'tier', label:'Package tier', type:'select', options:BD_TIERS},
+      {key:'next', label:'Next step', type:'text', wide:true},
+    ],
+    addLabel:'Add partner'
+  });
+  return `<div class="eyebrow">🤝 LCVP BD & EwA</div>
+  <h2>A proposed BD pipeline for Casablanca.</h2>
+  <p class="intro">No handover data existed for this role, so this is a starting framework — a standard sponsorship pipeline (Prospecting → Signed) against your current package tiers (Bronze to Strategic). Adjust the stages to match whatever your BD Academy materials specify.</p>
+  ${table}${navRow()}`;
+}
+function viewBdEwa(){
+  const e = state.ewa;
+  return `<div class="eyebrow">🎓 EwA</div>
+  <h2>What will alumni actually do for this LC?</h2>
+  <div class="block"><div class="num-grid">${numField('Estimated size of your alumni base','ewa.alumniSize')}</div></div>
+  ${journalField('One engagement activity you\'ll run with alumni this term (reunion, panel, mentorship…)','ewa.activity')}
+  ${journalField('What you want from EwA this term — intros to partners, speakers, jobs for EPs, funding…','ewa.value')}
+  ${navRow()}`;
+}
+
+function wrapupGeneric(){
+  return `
+    <div class="eyebrow">🤝 Handover</div>
+    <h2>Close the loop, then export your section.</h2>
+    ${handoverBlock()}
+    <div class="recap-card" id="recap"></div>
+    <div class="export-row">
+      <button class="btn btn-primary" id="exportJSON">Export JSON</button>
+      <button class="btn btn-ghost" id="exportPrint">Save / print PDF</button>
+    </div>
+    ${navRow()}`;
+}
+function wrapupTmFnlBd(){
+  return `
+    <div class="eyebrow">📄 Export</div>
+    <h2>Your section, ready to bring to planning.</h2>
+    <div class="recap-card" id="recap"></div>
+    <div class="export-row">
+      <button class="btn btn-primary" id="exportJSON">Export JSON</button>
+      <button class="btn btn-ghost" id="exportPrint">Save / print PDF</button>
+    </div>
+    ${navRow()}`;
+}
+
+/* ================= recap text ================= */
+function recapHTML(){
+  const lines = [];
+  function add(label, val){ if(val) lines.push(`<div class="r-section"><div class="r-k">${esc(label)}</div><div class="r-v">${esc(val)}</div></div>`); }
+  lines.push(`<h3>${esc(roleLabel())} — Pre-Planning 27.28</h3><div class="r-k">AIESEC in Casablanca</div>`);
+  if(role==='lcp'){
+    add('LC dream for 27.28', state.journal.dreamSentence);
+    add('What will be true by July 2027', state.journal.dreamNumbers);
+    (state.misc.battles||[]).forEach((b,i)=> add(`Battle ${i+1}`, [b.name,b.success].filter(Boolean).join(' — ')));
+    add('3 values for the culture', state.journal.scaleValues);
+  } else {
+    add('Capacity now', state.capacity && state.capacity.now);
+    if(state.swot) add('SWOT', [state.swot.s,state.swot.w,state.swot.o,state.swot.t].filter(Boolean).join(' / '));
+    const ctaSrc = state.ctas || state.ctasList;
+    if(ctaSrc) ctaSrc.forEach((c,i)=>{ if(c.action) add(`CTA ${i+1}`, c.action); });
+    if(state.priorities) add('Focus priorities', [state.priorities.p1,state.priorities.p2,state.priorities.p3].filter(Boolean).join(' · '));
+    if(state.handover) add('First thing I\'d do again', state.handover.first);
+  }
+  return lines.join('');
+}
+function bindRecapButtons(){
+  const recap = document.getElementById('recap');
+  if(recap) recap.innerHTML = recapHTML();
+  const ej = document.getElementById('exportJSON');
+  if(ej) ej.addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify({role,state},null,2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `preplanning-${role}-casablanca.json`;
+    a.click();
+  });
+  const ep = document.getElementById('exportPrint');
+  if(ep) ep.addEventListener('click', ()=> window.print());
+}
+
+/* ================= render loop ================= */
+function renderPanel(){
+  const panel = document.getElementById('panel');
+  let html = '';
+  if(role==='lcp') html = viewLCP();
+  else if(role==='ogv') html = viewExchangeRole('ogv',[{key:'ogv',title:'oGV funnel'}]);
+  else if(role==='ogt') html = viewExchangeRole('ogt',[{key:'ogta',title:'oGTa funnel'},{key:'ogte',title:'oGTe funnel'}],[{key:'ogt',title:'oGT strategy audit (oGTa + oGTe)'}]);
+  else if(role==='igv') html = viewExchangeRole('igv',[{key:'igv',title:'iGV funnel'}]);
+  else if(role==='mkt') html = viewExchangeRole('mkt',[{key:'mkt',title:'MKT funnel'}]);
+  else if(role==='tm'){
+    const s = STEPS[stepIndex].id;
+    html = s==='members' ? viewTmMembers() : s==='recruit' ? viewTmRecruit() : s==='bottleneck' ? `<div class="eyebrow">🧱 LCVP TM</div><h2>The biggest bottleneck this semester.</h2>${bottleneckBlock()}${navRow()}` : wrapupTmFnlBd();
+  }
+  else if(role==='fnl'){
+    const s = STEPS[stepIndex].id;
+    html = s==='revenue' ? viewFnlRevenue() : s==='conferences' ? viewFnlConferences() : s==='priorities' ? viewPriorities() : wrapupTmFnlBd();
+  }
+  else if(role==='bd'){
+    const s = STEPS[stepIndex].id;
+    html = s==='pipeline' ? viewBdPipeline() : s==='ewa' ? viewBdEwa() : s==='priorities' ? viewPriorities() : wrapupTmFnlBd();
+  }
+  panel.innerHTML = html;
+  bindInputs(panel);
+  bindNav(panel);
+  bindDynamicTables(panel);
+  recomputeCalcs(panel);
+  bindRecapButtons();
+}
+
+function isStepDone(id){
+  if(role==='lcp'){
+    if(id==='build') return hasContent(state.misc.battles);
+    const map = {lookback:['keep','stop','improve','surprise'], dream:['dreamSentence','dreamNumbers','dreamContribution','dreamBelief'],
+      lead:['leadKind','leadDifferent','leadDecision','leadFear'], scale:['scaleValues','scaleCulture','scalePractices','scaleComms','scaleSuccession','scaleLegacy']};
+    if(map[id]) return map[id].some(k=>hasContent(state.journal[k]));
+    return false;
+  }
+  if(id==='wrapup') return hasContent(state.handover);
+  if(id==='funnel') return hasContent(state.actuals);
+  if(id==='strategy') return hasContent(state.tactics);
+  if(id==='bottleneck') return hasContent(state.bottleneck);
+  if(id==='capacity') return hasContent(state.capacity);
+  if(id==='swot') return hasContent(state.swot);
+  if(id==='ctas') return hasContent(state.ctas);
+  if(id==='market') return hasContent(state.marketNotes);
+  if(id==='sdg') return hasContent(state.uniRows);
+  if(id==='members') return hasContent(state.members);
+  if(id==='recruit') return hasContent(state.recruit);
+  if(id==='revenue') return hasContent(state.revenue);
+  if(id==='conferences') return hasContent(state.confRows);
+  if(id==='priorities') return hasContent(state.ctasList) || hasContent(state.priorities);
+  if(id==='pipeline') return hasContent(state.pipelineRows);
+  if(id==='ewa') return hasContent(state.ewa);
+  return false;
+}
+
+function renderSteps(){
+  const list = document.getElementById('stepsList');
+  list.innerHTML = STEPS.map((s,i)=>`<li class="step ${i===stepIndex?'active':''} ${isStepDone(s.id)?'done':''}" data-step="${i}">
+    <span class="n">${i+1}</span><span class="emoji">${s.emoji}</span><span>${esc(s.label)}</span>
+  </li>`).join('');
+  list.querySelectorAll('.step').forEach(el=>{
+    el.addEventListener('click', ()=>{ stepIndex = parseInt(el.dataset.step); renderPanel(); renderSteps(); });
+  });
+  const doneCount = STEPS.filter(s=>isStepDone(s.id)).length;
+  document.getElementById('progressLabel').textContent = `${doneCount} of ${STEPS.length} sections filled`;
+  document.getElementById('progressFill').style.width = (doneCount/STEPS.length*100)+'%';
+}
+
+/* ================= start screen & boot ================= */
+let selectedRole = null;
+function renderRoleGrid(){
+  const grid = document.getElementById('roleGrid');
+  grid.innerHTML = ROLES.map(r=>`<div class="role-card ${selectedRole===r.id?'sel':''}" data-role="${r.id}">
+    <span class="r-emoji">${r.emoji}</span>
+    <div class="r-name">${esc(r.name)}</div>
+    <div class="r-desc">${esc(r.desc)}</div>
+  </div>`).join('');
+  grid.querySelectorAll('.role-card').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      selectedRole = el.dataset.role;
+      renderRoleGrid();
+      const btn = document.getElementById('startBtn');
+      btn.disabled = false;
+      btn.textContent = `Start as ${ROLES.find(r=>r.id===selectedRole).name} →`;
+    });
+  });
+}
+function startRole(r){
+  role = r;
+  state = load(r);
+  STEPS = buildStepsForRole(r);
+  stepIndex = 0;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'flex';
+  document.getElementById('rolePillLabel').textContent = roleLabel();
+  renderPanel();
+  renderSteps();
+}
+document.getElementById('startBtn').addEventListener('click', ()=>{ if(selectedRole) startRole(selectedRole); });
+document.getElementById('switchRole').addEventListener('click', ()=>{
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'flex';
+  selectedRole = role;
+  renderRoleGrid();
+});
+document.getElementById('railToggle').addEventListener('click', ()=>{
+  document.getElementById('stepsList').classList.toggle('open');
+});
+renderRoleGrid();
+</script>
+</body>
+</html>
