@@ -95,16 +95,25 @@ h2{font-size:26px; font-weight:800; margin-bottom:10px; max-width:520px; line-he
   background:none; color:transparent; font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center;
 }
 .topic-card.done .done-toggle{background:var(--good); border-color:var(--good); color:#06261c;}
-.topic-bullets{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px;}
-.topic-bullets li{font-size:13px; color:var(--paper-dim); line-height:1.55; padding-left:16px; position:relative;}
-.topic-bullets li::before{content:'—'; position:absolute; left:0; color:var(--paper-faint);}
-.topic-note{margin-top:16px; border-top:1px dashed rgba(255,255,255,0.1); padding-top:12px;}
-.topic-note label{display:block; font-size:11.5px; color:var(--paper-faint); margin-bottom:6px;}
-.topic-note textarea{
-  width:100%; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:9px;
-  color:var(--paper); font-size:13px; line-height:1.5; padding:9px 11px; resize:vertical; min-height:38px; outline:none;
+.topic-table-wrap{margin-top:16px; overflow-x:auto; border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); -webkit-overflow-scrolling:touch;}
+table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
+.topic-table thead th{
+  text-align:left; font-weight:700; color:var(--paper-faint); padding:10px 12px; font-size:11px;
+  border-bottom:1px solid rgba(255,255,255,0.1); white-space:nowrap; background:rgba(255,255,255,0.02);
 }
-.topic-note textarea:focus{border-color:var(--red-line);}
+.topic-table thead th:first-child{width:46%;}
+.topic-table tbody td{
+  padding:10px 12px; font-size:13px; color:var(--paper-dim); line-height:1.5; vertical-align:top;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.topic-table tbody tr:last-child td{border-bottom:none;}
+.topic-table tbody tr.flag-row td{background:rgba(255,255,255,0.015);}
+.topic-table tbody tr.flag-row em{color:var(--paper-faint); font-style:italic;}
+.topic-table textarea{
+  width:100%; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:8px;
+  color:var(--paper); font-size:13px; line-height:1.5; padding:8px 10px; resize:vertical; min-height:40px; outline:none;
+}
+.topic-table textarea:focus{border-color:var(--red-line);}
 
 .btn{border-radius:999px; padding:13px 22px; font-weight:800; font-size:14px; border:none; display:inline-flex; gap:8px; align-items:center; text-decoration:none;}
 .btn-primary{background:linear-gradient(90deg,var(--red-dim),var(--red)); color:#fff; box-shadow:0 8px 22px rgba(255,30,30,0.3);}
@@ -206,7 +215,8 @@ h2{font-size:26px; font-weight:800; margin-bottom:10px; max-width:520px; line-he
 <script>
 /* ================= DATA ================= */
 const ROLES = [
-  {id:'ogx', emoji:'🌍', name:'LCVP oGX', desc:'oGV, oGTa & oGTe — outgoing exchange'},
+  {id:'ogv', emoji:'🌍', name:'LCVP oGV', desc:'Outgoing volunteer exchange'},
+  {id:'ogt', emoji:'💼', name:'LCVP oGT', desc:'Outgoing talent exchange'},
   {id:'igv', emoji:'🏠', name:'LCVP iGV (iCX)', desc:'Incoming volunteer & Global Home'},
   {id:'mkt', emoji:'📣', name:'LCVP MKT', desc:'Marketing & attraction'},
   {id:'tm', emoji:'🔁', name:'LCVP TM', desc:'Talent management / membership experience'},
@@ -215,10 +225,10 @@ const ROLES = [
 ];
 
 const TOPICS = {
-  ogx: [
+  ogv: [
     {t:'Role & personal kickstart', b:[
       'Share your "why" as VP and what you most want transitioned; agree dates for every transition conversation.',
-      'Review the full VP job description — weekly, monthly and quarterly responsibilities.',
+      'Review the full oGV VP job description — weekly, monthly and quarterly responsibilities.',
       'Set the shared calendar through 31 Jan and agree who owns what until then.'
     ]},
     {t:'Personal development', b:[
@@ -226,27 +236,65 @@ const TOPICS = {
       'Turn the results into your own personal SWOT and term goals.'
     ]},
     {t:'Program basics & customer flow', b:[
-      'Know the oGV / oGTa / oGTe value propositions, subproducts and pricing.',
+      'Know the oGV value proposition, portfolio, subproducts and pricing.',
       'Walk every stage of the customer flow (SU → APL → APD → RE → FIN → CO) and what AIESEC\'s role is at each one.'
     ]},
     {t:'Market & IR', b:[
-      'Your LC\'s university allocation, and which markets actually convert.',
-      'Current IR partners: who they are, what\'s working, what to cut or pursue for LC2LC.',
+      'Your LC\'s university allocation, and which markets actually convert for oGV.',
+      'Current oGV IR partners: who they are, what\'s working, what to cut or pursue for LC2LC.',
       'The SnD (supply & demand) logic behind choosing a partner.'
     ]},
     {t:'Standards & conversion', b:[
       'Exchange standards at preparation and at experience, and the EP touchpoints at each phase.',
-      'What actually drives APD→RE and RE→CO conversion — plus, for GT specifically: CV writing and matching.'
+      'What actually drives APD→RE and RE→CO conversion for oGV.'
     ]},
     {t:'Entity timeline, data & audit', b:[
-      'Monthly focuses and performance peaks for oGX across the term.',
+      'Monthly focuses and performance peaks for oGV across the term.',
       'Where to pull data — EXPA, Podio, DAAL.',
       'ECB/audit basics: the most common mistakes, and who to contact when something breaks.'
     ]},
     {t:'Synergies', b:[
       'MKT: campaign targeting and pre-attraction alignment.',
       'MXP: PDP, MX standards, NMS, TC allocation.',
-      'oGV ↔ oGT: shared EP handoffs and touchpoints.'
+      'oGT: shared EP handoffs and touchpoints between the two outgoing programs.'
+    ]},
+    {t:'Network', b:[
+      'Why and how to cooperate with other LCs, and how to exploit the cluster.',
+      'What your MCVP can support with, and how to actually use that support.'
+    ]},
+  ],
+  ogt: [
+    {t:'Role & personal kickstart', b:[
+      'Share your "why" as VP and what you most want transitioned; agree dates for every transition conversation.',
+      'Review the full oGT VP job description — weekly, monthly and quarterly responsibilities.',
+      'Set the shared calendar through 31 Jan and agree who owns what until then.'
+    ]},
+    {t:'Personal development', b:[
+      'Run a strengths/weaknesses assessment and a leadership-style assessment on yourself.',
+      'Turn the results into your own personal SWOT and term goals.'
+    ]},
+    {t:'Program basics & customer flow', b:[
+      'Know the oGT value proposition, subproducts and pricing.',
+      'Walk every stage of the customer flow (SU → APL → APD → RE → FIN → CO) and what AIESEC\'s role is at each one.'
+    ]},
+    {t:'Market & IR', b:[
+      'Your LC\'s university allocation, and which markets actually convert for oGT.',
+      'Current oGT IR partners: who they are, what\'s working, what to cut or pursue for LC2LC.',
+      'The SnD (supply & demand) logic behind choosing a partner.'
+    ]},
+    {t:'Standards & conversion', b:[
+      'CV writing and matching — the points to check when matching a profile to an opportunity.',
+      'Exchange standards at preparation and at experience, and what drives APD→RE and RE→CO conversion for oGT.'
+    ]},
+    {t:'Entity timeline, data & audit', b:[
+      'Monthly focuses and performance peaks for oGT across the term.',
+      'Where to pull data — EXPA, Podio, DAAL.',
+      'ECB/audit basics: the most common mistakes, and who to contact when something breaks.'
+    ]},
+    {t:'Synergies', b:[
+      'MKT: campaign targeting and pre-attraction alignment.',
+      'MXP: PDP, MX standards, NMS, TC allocation.',
+      'oGV: shared EP handoffs and touchpoints between the two outgoing programs.'
     ]},
     {t:'Network', b:[
       'Why and how to cooperate with other LCs, and how to exploit the cluster.',
@@ -425,17 +473,28 @@ let role = null;
 let state = null;
 function storageKey(r){ return 'ebtransition2728:'+r; }
 function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function blankAnswers(topics){ return topics.map(tp => tp.b.map(()=>'').concat([''])); }
 function blankState(r){
   const topics = TOPICS[r] || [];
-  return { done: topics.map(()=>false), notes: topics.map(()=>'') };
+  return { done: topics.map(()=>false), answers: blankAnswers(topics) };
 }
 function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){} }
 function load(r){
+  const topics = TOPICS[r] || [];
   let s = null;
   try{ s = JSON.parse(localStorage.getItem(storageKey(r))); }catch(e){}
   const blank = blankState(r);
   if(!s || !Array.isArray(s.done)) s = blank;
-  if(s.done.length !== blank.done.length){ s.done = blank.done; s.notes = blank.notes; }
+  if(s.done.length !== topics.length) s.done = blank.done;
+  if(!Array.isArray(s.answers)) s.answers = blank.answers;
+  // reconcile per-topic answer-row counts in case topic content changed shape
+  s.answers = topics.map((tp,i)=>{
+    const want = tp.b.length+1;
+    const have = Array.isArray(s.answers[i]) ? s.answers[i] : [];
+    const row = have.slice(0, want);
+    while(row.length < want) row.push('');
+    return row;
+  });
   state = s;
 }
 
@@ -516,10 +575,22 @@ function renderPanel(){
           </div>
           <button class="done-toggle" data-i="${i}" title="Mark as understood">✓</button>
         </div>
-        <ul class="topic-bullets">${tp.b.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
-        <div class="topic-note">
-          <label>Anything to flag or ask your predecessor / MCVP about?</label>
-          <textarea data-i="${i}" placeholder="Optional…">${esc(state.notes[i]||'')}</textarea>
+        <div class="topic-table-wrap">
+          <table class="topic-table">
+            <thead><tr><th>What to know</th><th>Your answer / data</th></tr></thead>
+            <tbody>
+              ${tp.b.map((b,j)=>`
+                <tr>
+                  <td>${esc(b)}</td>
+                  <td><textarea data-i="${i}" data-j="${j}" placeholder="Fill in…">${esc(state.answers[i][j]||'')}</textarea></td>
+                </tr>
+              `).join('')}
+              <tr class="flag-row">
+                <td><em>Anything else to flag or ask your predecessor / MCVP?</em></td>
+                <td><textarea data-i="${i}" data-j="${tp.b.length}" placeholder="Optional…">${esc(state.answers[i][tp.b.length]||'')}</textarea></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     `;
@@ -532,7 +603,7 @@ function renderPanel(){
 function recapHTML(){
   const topics = TOPICS[role];
   const n = state.done.filter(Boolean).length;
-  const flags = topics.map((tp,i)=>({t:tp.t, note:state.notes[i]})).filter(x=>x.note && x.note.trim());
+  const flags = topics.map((tp,i)=>({t:tp.t, note:state.answers[i][tp.b.length]})).filter(x=>x.note && x.note.trim());
   const allDone = n===topics.length;
   return `
     <div class="recap-card">
@@ -560,9 +631,9 @@ function bindPanel(){
       renderPanel();
     });
   });
-  document.querySelectorAll('.topic-note textarea').forEach(el=>{
+  document.querySelectorAll('.topic-table textarea').forEach(el=>{
     el.addEventListener('input', ()=>{
-      state.notes[parseInt(el.dataset.i)] = el.value;
+      state.answers[parseInt(el.dataset.i)][parseInt(el.dataset.j)] = el.value;
       save();
     });
   });
@@ -570,7 +641,10 @@ function bindPanel(){
   if(exportBtn) exportBtn.addEventListener('click', ()=>{
     const topics = TOPICS[role];
     const payload = {role, roleName: ROLES.find(x=>x.id===role).name, topics: topics.map((tp,i)=>({
-      topic: tp.t, understood: state.done[i], note: state.notes[i]||''
+      topic: tp.t,
+      understood: state.done[i],
+      rows: tp.b.map((b,j)=>({point:b, answer: state.answers[i][j]||''})),
+      flag: state.answers[i][tp.b.length]||''
     }))};
     const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
     const a = document.createElement('a');
