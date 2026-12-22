@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Compass — LC Pre-Replanning | 26.27 S2</title>
+<meta name="description" content="A fast, guided last-term debrief for AIESEC in Morocco LC Executive Boards ahead of 26.27 S2 replanning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0808">
+<style>
+:root{
+  --ink-0:#0b0808; --ink-1:#140e0e; --ink-2:#1e1414; --ink-3:#2b1b1b;
+  --paper:#f6f1f1; --paper-dim:#cdb9b9; --paper-faint:#8b7474;
+  --red:#ff2d2d; --red-bright:#ff5a52; --red-dim:#a10d14; --red-line:rgba(255,60,60,0.22);
+  --good:#2ee6a6; --warn:#ffb020;
+  --radius-lg:22px; --radius-md:14px; --radius-sm:9px;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ink-0);
+  background-image:
+    radial-gradient(ellipse 700px 560px at -8% 0%, rgba(161,13,20,0.35), transparent 60%),
+    radial-gradient(ellipse 620px 520px at 108% 10%, rgba(161,13,20,0.22), transparent 62%);
+  background-attachment:fixed;
+  color:var(--paper);
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif; letter-spacing:-0.01em; margin:0;}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+input,textarea{font-family:inherit;}
+a{color:inherit;}
+::selection{background:rgba(255,45,45,0.35);}
+
+/* ---------- layout shell ---------- */
+.shell{display:flex; min-height:100vh;}
+.rail{
+  width:260px; flex:none; padding:28px 18px; border-right:1px solid rgba(255,60,60,0.12);
+  display:flex; flex-direction:column; gap:22px; position:sticky; top:0; height:100vh;
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.brand img{width:40px; height:40px; border-radius:50%; box-shadow:0 0 0 1px rgba(255,45,45,0.5), 0 0 18px rgba(255,30,30,0.4); object-fit:cover;}
+.brand .name{font-weight:800; font-size:15px; letter-spacing:0.01em;}
+.brand .sub{font-size:11px; color:var(--paper-faint); margin-top:1px;}
+
+.lc-pill{
+  font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:999px;
+  background:rgba(255,45,45,0.08); border:1px solid var(--red-line); color:var(--paper-dim);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.lc-pill button{background:none; border:none; color:var(--red-bright); font-size:11px; font-weight:800; padding:0;}
+
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; flex:1; overflow-y:auto;}
+.step{
+  display:flex; align-items:center; gap:11px; padding:10px 10px; border-radius:var(--radius-sm);
+  font-size:13.5px; font-weight:600; color:var(--paper-dim); cursor:pointer; border:1px solid transparent;
+  transition:background .15s, color .15s;
+}
+.step:hover{background:rgba(255,255,255,0.03);}
+.step.active{background:rgba(255,45,45,0.12); border-color:var(--red-line); color:#fff;}
+.step .dot{
+  width:22px; height:22px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800; background:var(--ink-2); border:1.5px solid rgba(255,255,255,0.12); color:var(--paper-faint);
+}
+.step.done .dot{background:var(--good); border-color:var(--good); color:#06261d;}
+.step.active .dot{background:var(--red); border-color:var(--red); color:#fff; box-shadow:0 0 10px rgba(255,45,45,0.55);}
+.step .label{flex:1; line-height:1.2;}
+.step .emoji{font-size:15px;}
+
+.progress-wrap{padding-top:4px;}
+.progress-track{height:6px; border-radius:999px; background:var(--ink-2); overflow:hidden;}
+.progress-fill{height:100%; background:linear-gradient(90deg,var(--red-dim),var(--red),#ff7a5c); box-shadow:0 0 10px rgba(255,45,45,0.5); border-radius:999px; transition:width .35s ease;}
+.progress-label{font-size:11px; color:var(--paper-faint); margin-top:7px;}
+
+/* ---------- main ---------- */
+main{flex:1; min-width:0; display:flex; justify-content:center; padding:46px 28px 90px;}
+.panel{width:100%; max-width:640px;}
+.eyebrow{font-size:12px; font-weight:700; color:var(--red-bright); display:flex; align-items:center; gap:7px;}
+.panel h2{font-size:27px; font-weight:800; margin-top:6px; line-height:1.15;}
+.panel .intro{color:var(--paper-dim); font-size:14.5px; line-height:1.55; margin-top:10px; max-width:58ch;}
+
+.block{margin-top:30px;}
+.block-title{font-size:13px; font-weight:800; color:var(--paper-dim); margin-bottom:12px;}
+
+/* compact number rows — "last term at a glance" */
+.num-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+.num-field{
+  background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md);
+  padding:12px 13px;
+}
+.num-field label{display:block; font-size:12px; color:var(--paper-faint); margin-bottom:6px; line-height:1.3;}
+.num-field input{
+  width:100%; background:none; border:none; outline:none; color:#fff; font-family:'Bricolage Grotesque',sans-serif;
+  font-size:20px; font-weight:700; padding:0;
+}
+.num-field input::placeholder{color:#4a3a3a;}
+
+/* funnel strip */
+.funnel{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;}
+.funnel .stage{flex:1 1 90px; min-width:86px;}
+.funnel .arrow{display:flex; align-items:center; color:var(--paper-faint); font-size:13px; padding-top:18px;}
+.conv-row{display:flex; gap:16px; margin-top:14px; flex-wrap:wrap;}
+.conv-pill{
+  font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:999px; background:var(--ink-2);
+  border:1px solid rgba(255,255,255,0.08); color:var(--paper-dim); display:flex; gap:6px; align-items:center;
+}
+.conv-pill b{color:var(--red-bright); font-size:13.5px;}
+
+/* reflection — "field journal" line style, distinct from boxed numbers */
+.journal{margin-top:22px;}
+.journal label{display:block; font-size:14.5px; font-weight:600; color:#fff; margin-bottom:9px; line-height:1.4;}
+.journal textarea{
+  width:100%; background:transparent; border:none; border-bottom:1.5px solid rgba(255,255,255,0.16);
+  color:var(--paper); font-size:14.5px; line-height:1.6; padding:6px 2px 10px; resize:vertical; min-height:46px;
+  outline:none; transition:border-color .15s;
+}
+.journal textarea:focus{border-bottom-color:var(--red);}
+.journal textarea::placeholder{color:#5c4949;}
+
+/* checklist chips */
+.chiplist{display:flex; flex-wrap:wrap; gap:9px;}
+.chip{
+  font-size:13px; font-weight:600; padding:9px 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,0.14);
+  color:var(--paper-dim); background:rgba(255,255,255,0.02); display:flex; align-items:center; gap:7px;
+}
+.chip.on{background:rgba(46,230,166,0.12); border-color:rgba(46,230,166,0.5); color:#bdf5e3;}
+.chip .box{width:15px; height:15px; border-radius:4px; border:1.5px solid rgba(255,255,255,0.3); flex:none;}
+.chip.on .box{background:var(--good); border-color:var(--good);}
+
+/* sub-tabs (for HR depts / exchange programs) */
+.subtabs{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px;}
+.subtab{
+  font-size:12.5px; font-weight:700; padding:7px 13px; border-radius:999px; border:1px solid rgba(255,255,255,0.1);
+  color:var(--paper-dim); background:var(--ink-2);
+}
+.subtab.active{background:var(--red); border-color:var(--red); color:#fff;}
+
+/* nav buttons */
+.nav-btns{display:flex; justify-content:space-between; gap:12px; margin-top:40px;}
+.btn{
+  border-radius:999px; padding:13px 22px; font-weight:800; font-size:14px; border:none; display:inline-flex; gap:8px; align-items:center;
+}
+.btn-primary{background:linear-gradient(90deg,var(--red-dim),var(--red)); color:#fff; box-shadow:0 8px 22px rgba(255,30,30,0.3);}
+.btn-ghost{background:transparent; border:1.5px solid rgba(255,255,255,0.14); color:var(--paper-dim);}
+.btn:disabled{opacity:0.35; cursor:not-allowed;}
+
+/* start screen */
+.start-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 20px;}
+.start-card{max-width:460px; width:100%; text-align:center;}
+.start-card img{width:96px; height:96px; border-radius:50%; margin-bottom:22px; box-shadow:0 0 0 2px rgba(255,45,45,0.5), 0 0 40px rgba(255,30,30,0.4);}
+.start-card h1{font-size:30px; font-weight:800; line-height:1.15;}
+.start-card .tag{color:var(--paper-dim); font-size:14.5px; margin-top:12px; line-height:1.55;}
+.start-card select{
+  width:100%; margin-top:26px; padding:14px 16px; border-radius:var(--radius-md); background:var(--ink-2);
+  border:1.5px solid rgba(255,255,255,0.14); color:#fff; font-size:15px; font-weight:600; outline:none;
+}
+.start-card .go{width:100%; margin-top:14px; justify-content:center; padding:15px;}
+.start-card .note{font-size:12px; color:var(--paper-faint); margin-top:16px; line-height:1.5;}
+
+/* recap screen */
+.recap-head{display:flex; align-items:center; gap:14px;}
+.recap-head img{width:52px; height:52px; border-radius:50%;}
+.recap-card{
+  background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-lg);
+  padding:20px 22px; margin-top:18px;
+}
+.recap-card h3{font-size:13px; font-weight:800; color:var(--red-bright); margin-bottom:10px;}
+.recap-card p{font-size:14px; color:var(--paper-dim); line-height:1.6; white-space:pre-wrap;}
+.recap-metrics{display:flex; flex-wrap:wrap; gap:10px;}
+.recap-metrics span{font-size:13px; background:var(--ink-2); border-radius:999px; padding:6px 12px; color:var(--paper-dim);}
+.recap-metrics b{color:#fff;}
+.export-row{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;}
+
+/* mobile */
+.rail-toggle{display:none;}
+@media (max-width: 880px){
+  .shell{flex-direction:column;}
+  .rail{
+    position:sticky; top:0; width:100%; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; padding:14px 16px 10px;
+    border-right:none; border-bottom:1px solid rgba(255,60,60,0.14); background:rgba(11,8,8,0.92); backdrop-filter:blur(10px); z-index:20; gap:10px 0;
+  }
+  .brand{flex:1 1 auto; min-width:0;}
+  .brand .sub{display:none;}
+  .lc-pill{flex:none;}
+  .steps{display:none; position:absolute; top:100%; left:0; right:0; background:var(--ink-1); flex-direction:column;
+    padding:10px; border-bottom:1px solid rgba(255,60,60,0.14); max-height:70vh; overflow-y:auto;}
+  .steps.open{display:flex;}
+  .progress-wrap{flex:1 1 100%; order:3; padding-top:2px;}
+  .progress-label{display:none;}
+  .rail-toggle{display:flex; background:none; border:1px solid rgba(255,255,255,0.14); color:#fff; border-radius:10px; padding:8px 10px; font-size:13px; font-weight:700; align-items:center; gap:6px; flex:none; margin-left:8px;}
+  main{padding:30px 16px 70px;}
+  .num-grid{grid-template-columns:1fr 1fr;}
+}
+@media print{
+  .rail,.nav-btns,.rail-toggle{display:none !important;}
+  body{background:#fff; color:#111;}
+  .recap-card{border-color:#ccc; background:#fafafa;}
+  .recap-card p{color:#222;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ START SCREEN ============ -->
+<div id="startScreen" class="start-screen">
+  <div class="start-card">
+    <img src="mc-logo.jpg" alt="MC HAKI">
+    <h1>The Compass</h1>
+    <p class="tag">Your LC's last-term debrief before 26.27 S2 replanning. Pick your LC, and work through it function by function — numbers you already know, in, reflections that matter, down.</p>
+    <select id="lcSelect">
+      <option value="">Choose your LC…</option>
+      <option>Agadir</option><option>Ben Guerir</option><option>Casablanca</option>
+      <option>El Jadida</option><option>Marrakech</option><option>Meknes</option>
+      <option>Oujda</option><option>Rabat</option><option>Tangier</option>
+    </select>
+    <button class="btn btn-primary go" id="startBtn" disabled>Start the debrief →</button>
+    <p class="note">Saved automatically on this device as you go — close the tab anytime, come back and pick up where you left off.</p>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div class="shell" id="appShell" style="display:none;">
+  <aside class="rail">
+    <div class="brand">
+      <img src="mc-logo.jpg" alt="MC HAKI">
+      <div>
+        <div class="name">The Compass</div>
+        <div class="sub">LC Pre-Replanning · 26.27 S2</div>
+      </div>
+      <button class="rail-toggle" id="railToggle">Menu ▾</button>
+    </div>
+    <div class="lc-pill"><span id="lcLabel">—</span><button id="switchLc">switch</button></div>
+    <ul class="steps" id="stepsList"></ul>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 of 8 done</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="panel" id="panel"></div>
+  </main>
+</div>
+
+<script>
+/* ================= DATA MODEL ================= */
+const STEPS = [
+  {id:'intro', emoji:'🧭', label:'Why this term'},
+  {id:'culture', emoji:'🫂', label:'Culture & team'},
+  {id:'finance', emoji:'💰', label:'Finance'},
+  {id:'hr', emoji:'👥', label:'HR & people'},
+  {id:'mxp', emoji:'🔁', label:'Membership exp.'},
+  {id:'mkt', emoji:'📣', label:'Marketing'},
+  {id:'exchange', emoji:'🌍', label:'Exchange programs'},
+  {id:'wrapup', emoji:'🎯', label:'Debrief & plan'},
+];
+const DEPTS = ['LCP','F&L','TM','MKT','BD','EwA','oGT','iGT','oGTa','iGTa','oGTe','iGTe','oGV','iGV','Others'];
+const PROGRAMS = [
+  {id:'oGV', name:'oGV', last:'Volunteer'},
+  {id:'oGTa', name:'oGTa', last:'Talent'},
+  {id:'oGTe', name:'oGTe', last:'Teacher'},
+  {id:'iGV', name:'iGV', last:'Volunteer (incoming)'},
+];
+const FINANCE_CHECKS = [
+  ['budgetBeforeTerm','Budget approved before term started'],
+  ['reportsMonthly','Monthly P&L + cash flow sent to MCVP'],
+  ['noOverdueDischarge','No overdue NatCo discharges'],
+  ['cashHealthy','LC has more than 1000 DT in cash'],
+  ['twoSignatories','2 signatories from current EB on all accounts'],
+  ['epsCovered','All EPs have proper visa + insurance'],
+  ['flTransitionDone','F&L transition 100% completed'],
+  ['debtRatioOk','Debt ratio (liabilities/assets) under 0.5'],
+];
+
+function blankState(){
+  return {
+    culture:{v1:'',v2:'',v3:'',practices:'',education:'',icomm:'',rnr:''},
+    finance:{plannedRev:'',achievedRev:'',plannedCost:'',achievedCost:'',plannedHR:'',achievedHR:'',
+      initialCash:'',endingCash:'',burnRate:'',monthsReserve:'',bottlenecks:'',successes:'',improve:'',checks:{}},
+    hr:{depts:Object.fromEntries(DEPTS.map(d=>[d,''])),dismissed:'',resigned:'',rrPct:'',toPct:'',rnrObjective:''},
+    mxp:{leads:'',applicants:'',accepted:'',approvals:'',realised:'',alumni:'',shortTerm:'',midTerm:'',longTerm:'',nextStep:''},
+    mkt:{suGV:'',suGTa:'',suGTe:'',suApps:'',suAccepted:'',suApprovals:'',mainSource:'',whatToChange:''},
+    exchange:Object.fromEntries(PROGRAMS.map(p=>[p.id,{leads:'',applicants:'',accepted:'',approvals:'',realised:'',comment:''}])),
+    wrapup:{www:'',ebi:'',priorities:''},
+  };
+}
+
+let LC = '';
+let state = blankState();
+let stepIndex = 0;
+let subtabIndex = 0;
+
+function storageKey(){ return 'compass:'+LC; }
+function save(){ localStorage.setItem(storageKey(), JSON.stringify({state, stepIndex})); }
+function load(lc){
+  const raw = localStorage.getItem('compass:'+lc);
+  if(raw){ const d = JSON.parse(raw); state = Object.assign(blankState(), d.state); stepIndex = d.stepIndex||0; }
+  else { state = blankState(); stepIndex = 0; }
+}
+
+/* ================= START SCREEN ================= */
+const lcSelect = document.getElementById('lcSelect');
+const startBtn = document.getElementById('startBtn');
+lcSelect.addEventListener('change', ()=> startBtn.disabled = !lcSelect.value);
+startBtn.addEventListener('click', ()=>{
+  LC = lcSelect.value;
+  load(LC);
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('appShell').style.display='flex';
+  document.getElementById('lcLabel').textContent = 'LC '+LC;
+  renderSteps();
+  renderPanel();
+});
+document.getElementById('switchLc').addEventListener('click', ()=>{
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('startScreen').style.display='flex';
+});
+document.getElementById('railToggle').addEventListener('click', ()=>{
+  document.getElementById('stepsList').classList.toggle('open');
+});
+
+/* ================= HELPERS ================= */
+function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function pct(a,b){ if(!num(b)) return '—'; return Math.round((num(a)/num(b))*1000)/10 + '%'; }
+function hasContent(o){
+  if(o==null) return false;
+  if(typeof o === 'boolean') return o===true;
+  if(typeof o === 'string') return o.trim().length>0;
+  if(typeof o === 'number') return o!==0;
+  if(Array.isArray(o)) return o.some(hasContent);
+  if(typeof o === 'object') return Object.values(o).some(hasContent);
+  return false;
+}
+function isStepDone(id){
+  if(id==='intro') return false;
+  return hasContent(state[id]);
+}
+
+function renderSteps(){
+  const ul = document.getElementById('stepsList');
+  ul.innerHTML = '';
+  STEPS.forEach((s,i)=>{
+    const li = document.createElement('li');
+    li.className = 'step' + (i===stepIndex?' active':'') + (isStepDone(s.id)&&i!==stepIndex?' done':'');
+    li.innerHTML = `<span class="dot">${isStepDone(s.id)&&i!==stepIndex?'✓':i+1}</span><span class="emoji">${s.emoji}</span><span class="label">${s.label}</span>`;
+    li.addEventListener('click', ()=>{ stepIndex=i; subtabIndex=0; document.getElementById('stepsList').classList.remove('open'); renderSteps(); renderPanel(); });
+    ul.appendChild(li);
+  });
+  const fillable = STEPS.filter(s=>s.id!=='intro');
+  const doneCount = fillable.filter(s=>isStepDone(s.id)).length;
+  document.getElementById('progressFill').style.width = Math.round(doneCount/fillable.length*100)+'%';
+  document.getElementById('progressLabel').textContent = doneCount+' of '+fillable.length+' sections filled';
+}
+
+function navRow(){
+  const prevDisabled = stepIndex===0;
+  const isLast = stepIndex===STEPS.length-1;
+  return `<div class="nav-btns">
+    <button class="btn btn-ghost" id="prevBtn" ${prevDisabled?'disabled':''}>← Back</button>
+    <button class="btn btn-primary" id="nextBtn">${isLast?'See my debrief 🎉':'Continue →'}</button>
+  </div>`;
+}
+function bindNav(){
+  const p = document.getElementById('prevBtn'), n = document.getElementById('nextBtn');
+  if(p) p.addEventListener('click', ()=>{ stepIndex=Math.max(0,stepIndex-1); subtabIndex=0; renderSteps(); renderPanel(); window.scrollTo(0,0); });
+  if(n) n.addEventListener('click', ()=>{ stepIndex=Math.min(STEPS.length-1,stepIndex+1); subtabIndex=0; renderSteps(); renderPanel(); window.scrollTo(0,0); });
+}
+
+function numField(label, path, placeholder){
+  return `<div class="num-field"><label>${label}</label>
+    <input type="number" inputmode="decimal" placeholder="${placeholder||'0'}" data-path="${path.replace(/&/g,'&amp;')}" value="${getPath(path)}">
+  </div>`;
+}
+function journalField(label, path, placeholder, rows){
+  return `<div class="journal"><label>${label}</label>
+    <textarea data-path="${path}" rows="${rows||2}" placeholder="${placeholder||''}">${getPath(path)}</textarea>
+  </div>`;
+}
+function getPath(path){
+  const parts = path.split('.');
+  let o = state;
+  for(const p of parts){ if(o==null) return ''; o = o[p]; }
+  return o==null ? '' : o;
+}
+function setPath(path, val){
+  const parts = path.split('.');
+  let o = state;
+  for(let i=0;i<parts.length-1;i++) o = o[parts[i]];
+  o[parts[parts.length-1]] = val;
+}
+function bindInputs(container){
+  container.querySelectorAll('input[data-path], textarea[data-path]').forEach(el=>{
+    el.addEventListener('input', ()=>{ setPath(el.dataset.path, el.value); save(); renderSteps(); updateLiveNumbers(); });
+  });
+  container.querySelectorAll('.chip[data-check]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const key = el.dataset.check;
+      state.finance.checks[key] = !state.finance.checks[key];
+      el.classList.toggle('on', state.finance.checks[key]);
+      save(); renderSteps();
+    });
+  });
+}
+function updateLiveNumbers(){
+  document.querySelectorAll('[data-conv]').forEach(el=>{
+    const [a,b] = el.dataset.conv.split('|');
+    el.textContent = pct(getPath(a), getPath(b));
+  });
+}
+
+/* ================= PANEL RENDERERS ================= */
+function renderPanel(){
+  const s = STEPS[stepIndex];
+  const panel = document.getElementById('panel');
+  const renderers = {intro:introView, culture:cultureView, finance:financeView, hr:hrView, mxp:mxpView, mkt:mktView, exchange:exchangeView, wrapup:wrapupView};
+  panel.innerHTML = renderers[s.id]();
+  bindInputs(panel);
+  bindNav();
+  updateLiveNumbers();
+  if(s.id==='hr') bindDeptTabs();
+  if(s.id==='exchange') bindProgramTabs();
+  if(s.id==='wrapup') bindWrapupExtras();
+}
+
+function introView(){
+  return `
+    <div class="eyebrow">🧭 Start here</div>
+    <h2>This is about 26.27 S1 — your last term.</h2>
+    <p class="intro">Replanning for 26.27 S2 only works if it starts from what actually happened, not what was planned. Each LCVP goes through their function below, drops in the last-term numbers from memory or EXPA, and answers a couple of honest questions. No spreadsheet, no month-by-month grid — just the totals that matter and what you learned from them.</p>
+    <div class="block">
+      <div class="block-title">How this works</div>
+      <p class="intro">Eight short stops: Culture, Finance, HR, Membership Experience, Marketing, Exchange Programs, then a Debrief that pulls your answers into one page you can screenshot or hand to your coach. Everything saves on this device as you type — switch LCs anytime from the side panel.</p>
+    </div>
+    ${navRow()}
+  `;
+}
+
+function cultureView(){
+  const c = state.culture;
+  return `
+    <div class="eyebrow">🫂 Culture & team</div>
+    <h2>What kind of LC were you, this term?</h2>
+    <p class="intro">Name the three values that actually showed up in how your team worked — not the ones on the wall.</p>
+    <div class="block num-grid">
+      ${numLikeText('Value 1','culture.v1')}
+      ${numLikeText('Value 2','culture.v2')}
+      ${numLikeText('Value 3','culture.v3')}
+    </div>
+    <div class="block">
+      ${journalField('What practices drove this culture?','culture.practices','e.g. weekly wins channel, Friday retros…')}
+      ${journalField('What education could improve it next term?','culture.education')}
+      ${journalField('What iComm can keep or improve it?','culture.icomm')}
+      ${journalField('What R&R would help this culture stick?','culture.rnr')}
+    </div>
+    ${navRow()}
+  `;
+}
+function numLikeText(label, path){
+  return `<div class="num-field"><label>${label}</label>
+    <input type="text" placeholder="e.g. Ownership" data-path="${path}" value="${getPath(path)}" style="font-size:16px;">
+  </div>`;
+}
+
+function financeView(){
+  const f = state.finance;
+  const checks = FINANCE_CHECKS.map(([key,label])=>{
+    const on = !!f.checks[key];
+    return `<button type="button" class="chip ${on?'on':''}" data-check="${key}"><span class="box"></span>${label}</button>`;
+  }).join('');
+  return `
+    <div class="eyebrow">💰 Finance</div>
+    <h2>Last term's money, in six numbers.</h2>
+    <p class="intro">Planned vs. achieved for the whole of 26.27 S1 — no monthly breakdown needed.</p>
+    <div class="block">
+      <div class="block-title">Revenues</div>
+      <div class="num-grid">
+        ${numField('Planned revenue (MAD)','finance.plannedRev')}
+        ${numField('Achieved revenue (MAD)','finance.achievedRev')}
+      </div>
+      <div class="conv-row"><div class="conv-pill">Execution <b data-conv="finance.achievedRev|finance.plannedRev">—</b></div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">Costs</div>
+      <div class="num-grid">
+        ${numField('Planned costs (MAD)','finance.plannedCost')}
+        ${numField('Achieved costs (MAD)','finance.achievedCost')}
+      </div>
+      <div class="conv-row"><div class="conv-pill">Execution <b data-conv="finance.achievedCost|finance.plannedCost">—</b></div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">Cash runway</div>
+      <div class="num-grid">
+        ${numField('Cash — start of term (MAD)','finance.initialCash')}
+        ${numField('Cash — end of term (MAD)','finance.endingCash')}
+        ${numField('Monthly burn rate (MAD)','finance.burnRate')}
+        ${numField('Months of reserves you have now','finance.monthsReserve')}
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-title">Finance & legality health check</div>
+      <div class="chiplist">${checks}</div>
+    </div>
+    <div class="block">
+      ${journalField('Main bottlenecks this term?','finance.bottlenecks')}
+      ${journalField('What went right financially?','finance.successes')}
+      ${journalField('One change for 26.27 S2?','finance.improve')}
+    </div>
+    ${navRow()}
+  `;
+}
+
+function hrView(){
+  const h = state.hr;
+  const tabs = ['Allocation','Turnover','R&R'];
+  const tabBar = tabs.map((t,i)=>`<button type="button" class="subtab ${i===subtabIndex?'active':''}" data-sub="${i}">${t}</button>`).join('');
+  let body = '';
+  if(subtabIndex===0){
+    body = `<p class="intro">How many members closed the term in each department? Quick headcounts, not the monthly grid.</p>
+      <div class="num-grid">${DEPTS.map(d=>numField(d,'hr.depts.'+d)).join('')}</div>`;
+  } else if(subtabIndex===1){
+    body = `<p class="intro">Retention & turnover, last term totals.</p>
+      <div class="num-grid">
+        ${numField('# Dismissed','hr.dismissed')}
+        ${numField('# Resigned','hr.resigned')}
+        ${numField('Retention rate (%)','hr.rrPct')}
+        ${numField('Turnover rate (%)','hr.toPct')}
+      </div>`;
+  } else {
+    body = journalField('What was last term\'s R&R objective — and did it land?','hr.rnrObjective','', 3);
+  }
+  return `
+    <div class="eyebrow">👥 HR & people</div>
+    <h2>Who kept the LC running.</h2>
+    <div class="subtabs">${tabBar}</div>
+    <div class="block">${body}</div>
+    ${navRow()}
+  `;
+}
+function bindDeptTabs(){
+  document.querySelectorAll('.subtab[data-sub]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ subtabIndex = parseInt(btn.dataset.sub); renderPanel(); });
+  });
+}
+
+function mxpView(){
+  const m = state.mxp;
+  return `
+    <div class="eyebrow">🔁 Membership experience</div>
+    <h2>One funnel, start to finish.</h2>
+    <p class="intro">Totals for the whole term across OC/Task Forces, MM/LST and EB experiences combined.</p>
+    <div class="block num-grid">
+      ${numField('Leads','mxp.leads')}
+      ${numField('Applicants','mxp.applicants')}
+      ${numField('Accepted','mxp.accepted')}
+      ${numField('Approvals','mxp.approvals')}
+      ${numField('Realised','mxp.realised')}
+      ${numField('Alumni','mxp.alumni')}
+    </div>
+    <div class="conv-row">
+      <div class="conv-pill">Lead → Approval <b data-conv="mxp.approvals|mxp.leads">—</b></div>
+      <div class="conv-pill">Approval → Alumni <b data-conv="mxp.alumni|mxp.approvals">—</b></div>
+    </div>
+    <div class="block">
+      <div class="block-title">Split by experience length</div>
+      <div class="num-grid">
+        ${numField('Short term (3-4mo)','mxp.shortTerm')}
+        ${numField('Medium term (6mo)','mxp.midTerm')}
+        ${numField('Long term (12mo, EB)','mxp.longTerm')}
+      </div>
+    </div>
+    <div class="block">${journalField('Biggest takeaway from this funnel — and your next step?','mxp.nextStep','',3)}</div>
+    ${navRow()}
+  `;
+}
+
+function mktView(){
+  return `
+    <div class="eyebrow">📣 Marketing</div>
+    <h2>Where your sign-ups actually came from.</h2>
+    <div class="block">
+      <div class="block-title">Sign-ups by nature</div>
+      <div class="num-grid">
+        ${numField('GV sign-ups','mkt.suGV')}
+        ${numField('GTa sign-ups','mkt.suGTa')}
+        ${numField('GTe sign-ups','mkt.suGTe')}
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-title">Funnel</div>
+      <div class="num-grid">
+        ${numField('Applicants','mkt.suApps')}
+        ${numField('Accepted','mkt.suAccepted')}
+        ${numField('Approvals','mkt.suApprovals')}
+      </div>
+      <div class="conv-row"><div class="conv-pill">Sign-up → Approval <b data-conv="mkt.suApprovals|mkt.suGV">—</b></div></div>
+    </div>
+    <div class="block">
+      ${journalField('What was your main source of sign-ups this term?','mkt.mainSource')}
+      ${journalField('What should change about how you attract SUs next term?','mkt.whatToChange')}
+    </div>
+    ${navRow()}
+  `;
+}
+
+function exchangeView(){
+  const tabBar = PROGRAMS.map((p,i)=>`<button type="button" class="subtab ${i===subtabIndex?'active':''}" data-sub="${i}">${p.name}</button>`).join('');
+  const p = PROGRAMS[subtabIndex];
+  const ex = state.exchange[p.id];
+  return `
+    <div class="eyebrow">🌍 Exchange programs</div>
+    <h2>Last term's funnel, per program.</h2>
+    <div class="subtabs">${tabBar}</div>
+    <div class="block num-grid">
+      ${numField('Leads','exchange.'+p.id+'.leads')}
+      ${numField('Applicants','exchange.'+p.id+'.applicants')}
+      ${numField('Accepted','exchange.'+p.id+'.accepted')}
+      ${numField('Approvals','exchange.'+p.id+'.approvals')}
+      ${numField('Realised','exchange.'+p.id+'.realised')}
+    </div>
+    <div class="conv-row"><div class="conv-pill">Lead → Realised <b data-conv="exchange.${p.id}.realised|exchange.${p.id}.leads">—</b></div></div>
+    <div class="block">${journalField('One comment on '+p.name+'\'s term','exchange.'+p.id+'.comment')}</div>
+    ${navRow()}
+  `;
+}
+function bindProgramTabs(){
+  document.querySelectorAll('.subtab[data-sub]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ subtabIndex = parseInt(btn.dataset.sub); renderPanel(); });
+  });
+}
+
+function wrapupView(){
+  const w = state.wrapup;
+  return `
+    <div class="eyebrow">🎯 Debrief & plan</div>
+    <h2>Pull it together.</h2>
+    <p class="intro">Three honest lines. This becomes the top of your replanning deck.</p>
+    <div class="block">
+      ${journalField('What went well this term?','wrapup.www','',3)}
+      ${journalField('What could be even better?','wrapup.ebi','',3)}
+      ${journalField('Top 3 priorities for 26.27 S2','wrapup.priorities','1. …\n2. …\n3. …',4)}
+    </div>
+    <div class="block">
+      <button class="btn btn-primary" id="showRecap" style="width:100%; justify-content:center;">Build my debrief page 🪄</button>
+    </div>
+    <div id="recapHolder"></div>
+  `;
+}
+function bindWrapupExtras(){
+  const btn = document.getElementById('showRecap');
+  if(btn) btn.addEventListener('click', ()=>{
+    document.getElementById('recapHolder').innerHTML = recapHTML();
+    bindRecapButtons();
+    document.getElementById('recapHolder').scrollIntoView({behavior:'smooth'});
+  });
+}
+
+function recapHTML(){
+  const f = state.finance, m = state.mxp, k = state.mkt, h = state.hr;
+  return `
+    <div class="recap-head" style="margin-top:34px;">
+      <img src="mc-logo.jpg" alt="">
+      <div><div class="eyebrow">LC ${LC} — 26.27 S1 debrief</div><div style="font-size:13px;color:var(--paper-faint);">Generated by The Compass</div></div>
+    </div>
+    <div class="recap-card">
+      <h3>At a glance</h3>
+      <div class="recap-metrics">
+        <span>Revenue execution <b>${pct(f.achievedRev,f.plannedRev)}</b></span>
+        <span>Cost execution <b>${pct(f.achievedCost,f.plannedCost)}</b></span>
+        <span>MXP lead→approval <b>${pct(m.approvals,m.leads)}</b></span>
+        <span>SU→approval <b>${pct(k.suApprovals,k.suGV)}</b></span>
+      </div>
+    </div>
+    <div class="recap-card"><h3>What went well</h3><p>${esc(state.wrapup.www)||'—'}</p></div>
+    <div class="recap-card"><h3>What could be even better</h3><p>${esc(state.wrapup.ebi)||'—'}</p></div>
+    <div class="recap-card"><h3>Top 3 priorities — 26.27 S2</h3><p>${esc(state.wrapup.priorities)||'—'}</p></div>
+    <div class="export-row">
+      <button class="btn btn-primary" id="exportPdf">Export as PDF</button>
+      <button class="btn btn-ghost" id="exportJson">Download raw answers (.json)</button>
+    </div>
+  `;
+}
+function bindRecapButtons(){
+  const p = document.getElementById('exportPdf'); if(p) p.addEventListener('click', ()=>window.print());
+  const j = document.getElementById('exportJson'); if(j) j.addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify({lc:LC, state}, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'compass-'+LC.toLowerCase().replace(/\s+/g,'-')+'.json';
+    a.click(); URL.revokeObjectURL(url);
+  });
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+</script>
+</body>
+</html>
