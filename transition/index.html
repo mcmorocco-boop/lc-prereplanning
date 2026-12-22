@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EB to EB Transition — AIESEC in Morocco</title>
+<meta name="description" content="The fundamentals every LCVP needs before starting pre-planning, condensed from the national VP2VP transition framework.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0808">
+<style>
+:root{
+  --ink-0:#0b0808; --ink-1:#140e0e; --ink-2:#1e1414; --ink-3:#2b1b1b;
+  --paper:#f6f1f1; --paper-dim:#cdb9b9; --paper-faint:#8b7474;
+  --red:#ff2d2d; --red-bright:#ff5a52; --red-dim:#a10d14; --red-line:rgba(255,60,60,0.22);
+  --good:#2ee6a6; --warn:#ffb020;
+  --radius-lg:22px; --radius-md:14px; --radius-sm:9px;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ink-0);
+  background-image:
+    radial-gradient(ellipse 700px 560px at -8% 0%, rgba(161,13,20,0.35), transparent 60%),
+    radial-gradient(ellipse 620px 520px at 108% 10%, rgba(161,13,20,0.22), transparent 62%);
+  background-attachment:fixed;
+  color:var(--paper);
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif; letter-spacing:-0.01em; margin:0;}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+textarea{font-family:inherit;}
+a{color:inherit;}
+::selection{background:rgba(255,45,45,0.35);}
+
+.shell{display:flex; min-height:100vh;}
+.rail{
+  width:260px; flex:none; padding:28px 18px; border-right:1px solid rgba(255,60,60,0.12);
+  display:flex; flex-direction:column; gap:22px; position:sticky; top:0; height:100vh;
+}
+.brand{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+.brand img{width:40px; height:40px; border-radius:50%; box-shadow:0 0 0 1px rgba(255,45,45,0.5), 0 0 18px rgba(255,30,30,0.4); object-fit:cover;}
+.brand .name{font-weight:800; font-size:15px; letter-spacing:0.01em;}
+.brand .sub{font-size:11px; color:var(--paper-faint); margin-top:1px;}
+.back-link{font-size:11.5px; color:var(--paper-faint); text-decoration:none; display:inline-flex; align-items:center; gap:5px;}
+.back-link:hover{color:var(--paper-dim);}
+
+.role-pill{
+  font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:999px;
+  background:rgba(255,45,45,0.08); border:1px solid var(--red-line); color:var(--paper-dim);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.role-pill button{background:none; border:none; color:var(--red-bright); font-size:11px; font-weight:800; padding:0;}
+
+.rail-topics{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; flex:1; overflow-y:auto;}
+.rail-topics li{
+  display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:var(--radius-sm);
+  font-size:12.5px; font-weight:600; color:var(--paper-dim); cursor:pointer;
+}
+.rail-topics li:hover{background:rgba(255,255,255,0.03);}
+.rail-topics li .n{
+  width:18px; height:18px; border-radius:50%; background:var(--ink-2); border:1px solid rgba(255,255,255,0.12);
+  display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; color:var(--paper-faint); flex:none;
+}
+.rail-topics li.done .n{background:var(--good); border-color:var(--good); color:#06261c;}
+
+.progress-wrap{margin-top:auto;}
+.progress-label{font-size:11px; color:var(--paper-faint); margin-bottom:6px;}
+.progress-bar{height:5px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;}
+.progress-fill{height:100%; background:linear-gradient(90deg,var(--red-dim),var(--red)); border-radius:999px; transition:width .3s ease;}
+
+main{flex:1; min-width:0; display:flex; justify-content:center; padding:56px 32px 100px;}
+.panel{width:100%; max-width:680px;}
+.eyebrow{font-size:12.5px; font-weight:700; color:var(--red-bright); margin-bottom:8px;}
+h2{font-size:26px; font-weight:800; margin-bottom:10px; max-width:520px; line-height:1.25;}
+.intro{font-size:13.5px; color:var(--paper-dim); line-height:1.6; margin-bottom:30px; max-width:58ch;}
+
+.topic-card{
+  background:var(--ink-1); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md);
+  padding:20px 22px; margin-bottom:16px; transition:border-color .15s;
+}
+.topic-card.done{border-color:rgba(46,230,166,0.35); background:rgba(46,230,166,0.05);}
+.topic-head{display:flex; align-items:flex-start; justify-content:space-between; gap:14px;}
+.topic-head h3{font-size:15.5px; font-weight:800; line-height:1.35;}
+.topic-num{font-size:11px; font-weight:800; color:var(--paper-faint);}
+.done-toggle{
+  flex:none; width:26px; height:26px; border-radius:50%; border:1.5px solid rgba(255,255,255,0.18);
+  background:none; color:transparent; font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center;
+}
+.topic-card.done .done-toggle{background:var(--good); border-color:var(--good); color:#06261c;}
+.topic-bullets{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px;}
+.topic-bullets li{font-size:13px; color:var(--paper-dim); line-height:1.55; padding-left:16px; position:relative;}
+.topic-bullets li::before{content:'—'; position:absolute; left:0; color:var(--paper-faint);}
+.topic-note{margin-top:16px; border-top:1px dashed rgba(255,255,255,0.1); padding-top:12px;}
+.topic-note label{display:block; font-size:11.5px; color:var(--paper-faint); margin-bottom:6px;}
+.topic-note textarea{
+  width:100%; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:9px;
+  color:var(--paper); font-size:13px; line-height:1.5; padding:9px 11px; resize:vertical; min-height:38px; outline:none;
+}
+.topic-note textarea:focus{border-color:var(--red-line);}
+
+.btn{border-radius:999px; padding:13px 22px; font-weight:800; font-size:14px; border:none; display:inline-flex; gap:8px; align-items:center; text-decoration:none;}
+.btn-primary{background:linear-gradient(90deg,var(--red-dim),var(--red)); color:#fff; box-shadow:0 8px 22px rgba(255,30,30,0.3);}
+.btn-ghost{background:transparent; border:1.5px solid rgba(255,255,255,0.14); color:var(--paper-dim);}
+
+.recap-card{background:var(--ink-1); border:1px solid var(--red-line); border-radius:var(--radius-lg); padding:26px; margin-top:8px;}
+.recap-card h3{font-size:15px; margin-bottom:10px;}
+.recap-card p{font-size:13.5px; color:var(--paper-dim); line-height:1.6;}
+.recap-flags{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:10px;}
+.recap-flags li{font-size:13px; color:var(--paper); background:rgba(255,255,255,0.03); border-radius:9px; padding:10px 12px;}
+.recap-flags .r-k{font-size:11px; color:var(--red-bright); font-weight:800; margin-bottom:4px;}
+.export-row{display:flex; gap:10px; margin-top:22px; flex-wrap:wrap;}
+
+.start-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:48px 24px;}
+.start-card{max-width:680px; width:100%; text-align:center;}
+.start-card img{width:74px; height:74px; border-radius:50%; margin-bottom:22px; box-shadow:0 0 0 1px rgba(255,45,45,0.5), 0 0 30px rgba(255,30,30,0.35);}
+.start-card h1{font-size:32px; font-weight:800; margin-bottom:10px; line-height:1.15;}
+.start-card .lede{font-size:14.5px; color:var(--paper-dim); line-height:1.6; max-width:480px; margin:0 auto 32px;}
+.role-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; text-align:left; margin-bottom:10px;}
+.role-card{
+  background:var(--ink-1); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md);
+  padding:16px 17px; cursor:pointer; transition:border-color .15s, background .15s;
+}
+.role-card:hover{border-color:var(--red-line); background:var(--ink-2);}
+.role-card.sel{border-color:var(--red); background:rgba(255,45,45,0.08);}
+.role-card .r-emoji{font-size:19px; margin-bottom:7px; display:block;}
+.role-card .r-name{font-weight:800; font-size:13.5px; margin-bottom:3px;}
+.role-card .r-desc{font-size:11.5px; color:var(--paper-faint); line-height:1.4;}
+.start-card .go{width:100%; margin-top:18px; justify-content:center; padding:15px;}
+.start-card .note{font-size:12px; color:var(--paper-faint); margin-top:16px; line-height:1.5;}
+
+.menu-toggle{display:none; background:none; border:1px solid rgba(255,255,255,0.14); color:var(--paper-dim); border-radius:999px; padding:7px 13px; font-size:12px; font-weight:700; align-items:center; gap:6px;}
+
+@media (max-width:880px){
+  .shell{flex-direction:column;}
+  .rail{
+    width:100%; height:auto; position:sticky; top:0; z-index:20; flex-direction:row; flex-wrap:wrap;
+    align-items:center; gap:12px; padding:14px 16px; background:var(--ink-0);
+    border-right:none; border-bottom:1px solid rgba(255,60,60,0.12);
+  }
+  .rail .brand{flex:none;}
+  .rail .back-link{display:none;}
+  .rail-topics{display:none;}
+  .rail-topics.open{display:flex; width:100%; order:4; max-height:50vh;}
+  .role-pill{flex:1 1 auto;}
+  .progress-wrap{flex:1 1 100%; order:3; margin-top:0;}
+  .progress-label{display:none;}
+  main{padding:28px 18px 80px;}
+  h2{font-size:21px;}
+  .role-grid{grid-template-columns:1fr;}
+  .menu-toggle{display:inline-flex;}
+}
+@media print{
+  .rail,.export-row{display:none !important;}
+  body{background:#fff; color:#111;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ START SCREEN ============ -->
+<div id="startScreen" class="start-screen">
+  <div class="start-card">
+    <img src="../mc-logo.jpg" alt="MC HAKI">
+    <h1>EB to EB Transition</h1>
+    <p class="lede">Not the full national VP2VP framework — the fundamentals from it. Pick your role, get the short list of things you need to actually know before you open pre-planning.</p>
+    <div class="role-grid" id="roleGrid"></div>
+    <button class="btn btn-primary go" id="startBtn" disabled>Start →</button>
+    <p class="note">Saved automatically on this device as you go.</p>
+    <p class="note"><a href="../" style="color:var(--red-bright); font-weight:700;">← Back to the two paths</a></p>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div class="shell" id="appShell" style="display:none;">
+  <aside class="rail">
+    <div class="brand">
+      <img src="../mc-logo.jpg" alt="MC HAKI">
+      <div>
+        <div class="name">EB to EB Transition</div>
+        <div class="sub">Fundamentals · 26.27 → 27.28</div>
+      </div>
+      <button class="menu-toggle" id="railToggle">Menu ▾</button>
+    </div>
+    <a class="back-link" href="../">← Back to the two paths</a>
+    <div class="role-pill"><span id="roleLabel">—</span><button id="switchRole">switch</button></div>
+    <ul class="rail-topics" id="topicsList"></ul>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel">0 of 0 understood</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="panel" id="panel"></div>
+  </main>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const ROLES = [
+  {id:'ogx', emoji:'🌍', name:'LCVP oGX', desc:'oGV, oGTa & oGTe — outgoing exchange'},
+  {id:'igv', emoji:'🏠', name:'LCVP iGV (iCX)', desc:'Incoming volunteer & Global Home'},
+  {id:'mkt', emoji:'📣', name:'LCVP MKT', desc:'Marketing & attraction'},
+  {id:'tm', emoji:'🔁', name:'LCVP TM', desc:'Talent management / membership experience'},
+  {id:'fnl', emoji:'💰', name:'LCVP F&L', desc:'Finance & legal'},
+  {id:'bd', emoji:'🤝', name:'LCVP BD&EwA', desc:'Business development & engagement'},
+];
+
+const TOPICS = {
+  ogx: [
+    {t:'Role & personal kickstart', b:[
+      'Share your "why" as VP and what you most want transitioned; agree dates for every transition conversation.',
+      'Review the full VP job description — weekly, monthly and quarterly responsibilities.',
+      'Set the shared calendar through 31 Jan and agree who owns what until then.'
+    ]},
+    {t:'Personal development', b:[
+      'Run a strengths/weaknesses assessment and a leadership-style assessment on yourself.',
+      'Turn the results into your own personal SWOT and term goals.'
+    ]},
+    {t:'Program basics & customer flow', b:[
+      'Know the oGV / oGTa / oGTe value propositions, subproducts and pricing.',
+      'Walk every stage of the customer flow (SU → APL → APD → RE → FIN → CO) and what AIESEC\'s role is at each one.'
+    ]},
+    {t:'Market & IR', b:[
+      'Your LC\'s university allocation, and which markets actually convert.',
+      'Current IR partners: who they are, what\'s working, what to cut or pursue for LC2LC.',
+      'The SnD (supply & demand) logic behind choosing a partner.'
+    ]},
+    {t:'Standards & conversion', b:[
+      'Exchange standards at preparation and at experience, and the EP touchpoints at each phase.',
+      'What actually drives APD→RE and RE→CO conversion — plus, for GT specifically: CV writing and matching.'
+    ]},
+    {t:'Entity timeline, data & audit', b:[
+      'Monthly focuses and performance peaks for oGX across the term.',
+      'Where to pull data — EXPA, Podio, DAAL.',
+      'ECB/audit basics: the most common mistakes, and who to contact when something breaks.'
+    ]},
+    {t:'Synergies', b:[
+      'MKT: campaign targeting and pre-attraction alignment.',
+      'MXP: PDP, MX standards, NMS, TC allocation.',
+      'oGV ↔ oGT: shared EP handoffs and touchpoints.'
+    ]},
+    {t:'Network', b:[
+      'Why and how to cooperate with other LCs, and how to exploit the cluster.',
+      'What your MCVP can support with, and how to actually use that support.'
+    ]},
+  ],
+  igv: [
+    {t:'Role & personal kickstart', b:[
+      'Share your "why" and what you want transitioned; agree the transition calendar through 31 Jan.',
+      'Review the full iGV VP job description — weekly, monthly, quarterly responsibilities.'
+    ]},
+    {t:'Program basics', b:[
+      'iGV and Global Home value propositions, and the legalities that come with Global Home.',
+      'Your local market, customer persona and the full customer flow for incoming volunteers.'
+    ]},
+    {t:'Sales knowledge (host side)', b:[
+      'Pre-attraction market research (BANT) and the first-contact / follow-up routine with enablers.',
+      'Partner standards at preparation and at experience, and how to track them.',
+      'Legalities: contracts with enablers, allegati, documents for host families.'
+    ]},
+    {t:'SD knowledge (EP side)', b:[
+      'Current IR partners and the LC2LC standards you\'re expected to deliver.',
+      'The selection funnel: APL → interview → ACC → APD.',
+      'Incoming-specific standards at preparation (visa, accommodation, arrival) and at experience.'
+    ]},
+    {t:'Entity timeline, data & tools', b:[
+      'Monthly focuses and performance peaks for iGV.',
+      'EXPA / Podio / DAAL, and the audit basics for incoming exchange.'
+    ]},
+    {t:'Synergies', b:[
+      'Finance — both the sales side and the SD side of iGV.',
+      'MXP, and the internal Sales ↔ SD handoff inside your own area.'
+    ]},
+    {t:'Network', b:[
+      'Cooperation with other LCs and with the MC.'
+    ]},
+  ],
+  mkt: [
+    {t:'Role & personal kickstart', b:[
+      'Share your "why" and what you want transitioned; agree the transition calendar through 31 Jan.',
+      'Review the full MKT VP job description.'
+    ]},
+    {t:'Customer flow & market', b:[
+      'The full customer flow seen from the marketing side.',
+      'Your local university market and UR (university relations) history.',
+      'How to build and use a customer persona.'
+    ]},
+    {t:'Pre-attraction', b:[
+      'Competitor mapping, and market research on size, segments and trends.',
+      'What past SU/APL/APD data actually says about which markets and channels convert.'
+    ]},
+    {t:'Attraction execution', b:[
+      'Offline attraction: class shouts, URs, sales points, events.',
+      'Online attraction: channels, PR, brand advocacy.',
+      'Lead nurturing through the funnel.'
+    ]},
+    {t:'Tracking & tools', b:[
+      'What MKT data to track and with which tools/CRM.',
+      'How to read conversions, and spot a bad one early.'
+    ]},
+    {t:'Synergies', b:[
+      'oGV & oGT (campaign targeting), Finance (investment ROI), FOM/MOGX, MXP, Admissions.'
+    ]},
+    {t:'Network', b:[
+      'Cooperation with other LCs and with the MC.'
+    ]},
+  ],
+  tm: [
+    {t:'Role & personal kickstart', b:[
+      'Share your "why" and what you want transitioned; agree the transition calendar through 31 Jan.',
+      'Review the full TM/MXP VP job description — LEADs and LAGs to track.'
+    ]},
+    {t:'MXP fundamentals', b:[
+      'What membership experience actually covers, and the MXP funnel — recruitment vs. pipeline.',
+      'How productivity is tracked, individually and by area.'
+    ]},
+    {t:'ADM & onboarding', b:[
+      'Admission SOPs, the interview framework, and what a "good profile" looks like.',
+      'How to plan onboarding and downscale it to team leaders.'
+    ]},
+    {t:'Standards & development', b:[
+      'The MX standards delivery routine.',
+      'The difference between O2O and PDP review, and how to run both well.',
+      'LEC/NEC planning, and the R&R criteria for your LC.'
+    ]},
+    {t:'Measurement', b:[
+      'NPS, LPS and NMS: what each one measures, and how to act on the results.'
+    ]},
+    {t:'Exit & retention', b:[
+      'Exit O2O practice, and what "recoverable" actually looks like.',
+      'What a healthy exit rate looks like for your LC.'
+    ]},
+    {t:'Synergies', b:[
+      'MKT (admission), OPS, the OD corner (LCP–FIN–MXP), and LCP directly.'
+    ]},
+    {t:'Network', b:[
+      'Cooperation with other LCs and with the MC.'
+    ]},
+  ],
+  fnl: [
+    {t:'Role & personal kickstart', b:[
+      'Share your "why" and what you want transitioned; agree the transition calendar through 31 Jan.',
+      'Review the full F&L VP job description.'
+    ]},
+    {t:'Financial fundamentals', b:[
+      'The AIESEC financial model.',
+      'Your LC\'s current cash position — revenues, costs, internal and external debt.',
+      'The financial standards you\'re responsible for implementing.'
+    ]},
+    {t:'Legalities & accounting', b:[
+      'AEPP/APIP, national contracts, the Internal Compendium.',
+      'What needs accounting every month, by when, and how verbali work.'
+    ]},
+    {t:'Reporting & analysis', b:[
+      'GFB and the entity report.',
+      'The core indicators: cash flow, P&L, NPM, equity, ROI, debt.'
+    ]},
+    {t:'Budgeting & investment', b:[
+      'How to build a budget — contribution, minimums, cash vs. accrual.',
+      'Investment types, and the risk-management logic behind them (the Risk Matrix).'
+    ]},
+    {t:'Auditing', b:[
+      'What an audit actually checks, the most common compliance issues, and how to run one with your predecessor.'
+    ]},
+    {t:'Synergies', b:[
+      'oGV, oGT, MKT, iGV — shared SOPs, bottlenecks and legalities per product.',
+      'The OD corner with LCP and MXP.'
+    ]},
+    {t:'Network', b:[
+      'Cooperation with other LCs and with the MC.'
+    ]},
+  ],
+  bd: [
+    {t:'General BD education', b:[
+      'The role of BD, your entity\'s current state (a quick SWOT), and how success gets measured and tracked.'
+    ]},
+    {t:'Portfolio management', b:[
+      'ER principles — GEP/GAP, partner types, pricing, sales methods.',
+      'The global and national portfolios, and the global focus list.'
+    ]},
+    {t:'Strategy, execution & accounts', b:[
+      'The last 5 years of department history: wins, learnings, partners.',
+      'Your sales tools and trackers, and account-management basics — CRM, upselling, partner transition.'
+    ]},
+    {t:'Stakeholders', b:[
+      'Working with LCVPs, EST, AI, GCs and alumni.'
+    ]},
+    {t:'New sales', b:[
+      'The funnel: Suspect → Approached → Meeting → Proposal → Qualified → Negotiation → Closed.',
+      'Prospecting channels and core sales techniques.'
+    ]},
+    {t:'Project management', b:[
+      'What\'s delivered each term, what worked and didn\'t in the last 3 terms, and the team structure for what\'s ahead.'
+    ]},
+    {t:'Synergies', b:[
+      'Finance (budget, invoicing, debt), Exchanges (IR supply/demand), Platforms (POP, CRM, EXPA), Marketing/EwA, MXP.'
+    ]},
+  ],
+};
+
+/* ================= STATE ================= */
+let role = null;
+let state = null;
+function storageKey(r){ return 'ebtransition2728:'+r; }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function blankState(r){
+  const topics = TOPICS[r] || [];
+  return { done: topics.map(()=>false), notes: topics.map(()=>'') };
+}
+function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){} }
+function load(r){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(storageKey(r))); }catch(e){}
+  const blank = blankState(r);
+  if(!s || !Array.isArray(s.done)) s = blank;
+  if(s.done.length !== blank.done.length){ s.done = blank.done; s.notes = blank.notes; }
+  state = s;
+}
+
+/* ================= START SCREEN ================= */
+const roleGrid = document.getElementById('roleGrid');
+const startBtn = document.getElementById('startBtn');
+let pickedRole = null;
+ROLES.forEach(r=>{
+  const card = document.createElement('div');
+  card.className = 'role-card';
+  card.innerHTML = `<span class="r-emoji">${r.emoji}</span><div class="r-name">${esc(r.name)}</div><div class="r-desc">${esc(r.desc)}</div>`;
+  card.addEventListener('click', ()=>{
+    roleGrid.querySelectorAll('.role-card').forEach(c=>c.classList.remove('sel'));
+    card.classList.add('sel');
+    pickedRole = r.id;
+    startBtn.disabled = false;
+  });
+  roleGrid.appendChild(card);
+});
+startBtn.addEventListener('click', ()=> startRole(pickedRole));
+
+function startRole(r){
+  role = r;
+  load(role);
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('appShell').style.display='flex';
+  document.getElementById('roleLabel').textContent = ROLES.find(x=>x.id===role).name;
+  renderTopicsList();
+  renderPanel();
+}
+document.getElementById('switchRole').addEventListener('click', ()=>{
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('startScreen').style.display='flex';
+});
+document.getElementById('railToggle').addEventListener('click', ()=>{
+  document.getElementById('topicsList').classList.toggle('open');
+});
+
+/* ================= RENDER ================= */
+function renderTopicsList(){
+  const topics = TOPICS[role];
+  const list = document.getElementById('topicsList');
+  list.innerHTML = topics.map((tp,i)=>`
+    <li class="${state.done[i]?'done':''}" data-i="${i}">
+      <span class="n">${state.done[i]?'✓':(i+1)}</span>
+      <span>${esc(tp.t)}</span>
+    </li>`).join('');
+  list.querySelectorAll('li').forEach(li=>{
+    li.addEventListener('click', ()=>{
+      document.getElementById(`card-${li.dataset.i}`)?.scrollIntoView({behavior:'smooth', block:'center'});
+      list.classList.remove('open');
+    });
+  });
+  updateProgress();
+}
+function updateProgress(){
+  const topics = TOPICS[role];
+  const n = state.done.filter(Boolean).length;
+  document.getElementById('progressLabel').textContent = `${n} of ${topics.length} understood`;
+  document.getElementById('progressFill').style.width = (topics.length? (100*n/topics.length) : 0)+'%';
+}
+
+function renderPanel(){
+  const topics = TOPICS[role];
+  const roleInfo = ROLES.find(x=>x.id===role);
+  let html = `
+    <div class="eyebrow">EB to EB transition — ${esc(roleInfo.name)}</div>
+    <h2>What you need to know before pre-planning</h2>
+    <p class="intro">Condensed from the national VP2VP transition framework — the fundamentals, not the full curriculum. Go through each one with your predecessor or MCVP, mark it once you actually understand it (not just read it), and flag anything that still needs a conversation.</p>
+  `;
+  topics.forEach((tp,i)=>{
+    html += `
+      <div class="topic-card ${state.done[i]?'done':''}" id="card-${i}">
+        <div class="topic-head">
+          <div>
+            <div class="topic-num">Topic ${i+1} of ${topics.length}</div>
+            <h3>${esc(tp.t)}</h3>
+          </div>
+          <button class="done-toggle" data-i="${i}" title="Mark as understood">✓</button>
+        </div>
+        <ul class="topic-bullets">${tp.b.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
+        <div class="topic-note">
+          <label>Anything to flag or ask your predecessor / MCVP about?</label>
+          <textarea data-i="${i}" placeholder="Optional…">${esc(state.notes[i]||'')}</textarea>
+        </div>
+      </div>
+    `;
+  });
+  html += recapHTML();
+  document.getElementById('panel').innerHTML = html;
+  bindPanel();
+}
+
+function recapHTML(){
+  const topics = TOPICS[role];
+  const n = state.done.filter(Boolean).length;
+  const flags = topics.map((tp,i)=>({t:tp.t, note:state.notes[i]})).filter(x=>x.note && x.note.trim());
+  const allDone = n===topics.length;
+  return `
+    <div class="recap-card">
+      <h3>${allDone? 'Fundamentals covered — ready for pre-planning' : `${n} of ${topics.length} covered so far`}</h3>
+      <p>${allDone
+        ? 'You\'ve been through every fundamental for this role. Flag anything still unclear to your MCVP, then head to pre-planning.'
+        : 'Keep going through the topics above with your predecessor or MCVP. Nothing here needs to be perfect — just understood.'}</p>
+      ${flags.length? `<ul class="recap-flags">${flags.map(f=>`<li><div class="r-k">${esc(f.t)}</div>${esc(f.note)}</li>`).join('')}</ul>` : ''}
+      <div class="export-row">
+        <button class="btn btn-ghost" id="exportBtn">Export as JSON</button>
+        <button class="btn btn-ghost" id="printBtn">Save / print PDF</button>
+        <a class="btn btn-primary" href="../">Continue to pre-planning →</a>
+      </div>
+    </div>
+  `;
+}
+
+function bindPanel(){
+  document.querySelectorAll('.done-toggle').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = parseInt(btn.dataset.i);
+      state.done[i] = !state.done[i];
+      save();
+      renderTopicsList();
+      renderPanel();
+    });
+  });
+  document.querySelectorAll('.topic-note textarea').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      state.notes[parseInt(el.dataset.i)] = el.value;
+      save();
+    });
+  });
+  const exportBtn = document.getElementById('exportBtn');
+  if(exportBtn) exportBtn.addEventListener('click', ()=>{
+    const topics = TOPICS[role];
+    const payload = {role, roleName: ROLES.find(x=>x.id===role).name, topics: topics.map((tp,i)=>({
+      topic: tp.t, understood: state.done[i], note: state.notes[i]||''
+    }))};
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `eb-to-eb-transition-${role}.json`;
+    a.click();
+  });
+  const printBtn = document.getElementById('printBtn');
+  if(printBtn) printBtn.addEventListener('click', ()=> window.print());
+}
+</script>
+</body>
+</html>

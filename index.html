@@ -196,6 +196,24 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 .start-card .go{width:100%; margin-top:14px; justify-content:center; padding:15px;}
 .start-card .note{font-size:12px; color:var(--paper-faint); margin-top:16px; line-height:1.5;}
 
+/* mode (path) screen */
+.mode-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 20px;}
+.mode-wrap{max-width:860px; width:100%; text-align:center;}
+.mode-wrap img{width:84px; height:84px; border-radius:50%; margin-bottom:20px; box-shadow:0 0 0 2px rgba(255,45,45,0.5), 0 0 36px rgba(255,30,30,0.4);}
+.mode-wrap h1{font-size:28px; font-weight:800; line-height:1.15;}
+.mode-wrap .tag{color:var(--paper-dim); font-size:14.5px; margin-top:10px; line-height:1.55; max-width:52ch; margin-left:auto; margin-right:auto;}
+.path-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:34px; text-align:left;}
+.path-card{
+  display:block; background:var(--ink-1); border:1.5px solid rgba(255,255,255,0.1); border-radius:var(--radius-lg,18px);
+  padding:26px 24px; text-decoration:none; color:inherit; cursor:pointer; transition:border-color .2s ease, transform .2s ease;
+}
+.path-card:hover{border-color:var(--red-line); transform:translateY(-2px);}
+.path-card .path-emoji{font-size:30px;}
+.path-card h2{font-size:17px; font-weight:800; margin-top:14px; color:#fff;}
+.path-card p{font-size:13px; color:var(--paper-dim); line-height:1.55; margin-top:9px;}
+.path-card .path-go{font-size:12.5px; font-weight:800; color:var(--red-bright); margin-top:16px; display:block;}
+@media (max-width:620px){ .path-grid{grid-template-columns:1fr;} }
+
 /* recap screen */
 .recap-head{display:flex; align-items:center; gap:14px;}
 .recap-head img{width:52px; height:52px; border-radius:50%;}
@@ -240,8 +258,31 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 </head>
 <body>
 
+<!-- ============ MODE / PATH SCREEN ============ -->
+<div id="modeScreen" class="mode-screen">
+  <div class="mode-wrap">
+    <img src="mc-logo.jpg" alt="MC HAKI">
+    <h1>Welcome, EB member.</h1>
+    <p class="tag">Two things happen before 26.27 S2: you hand over or step into your role, and you plan what's next. Pick where you're starting.</p>
+    <div class="path-grid">
+      <a class="path-card" href="transition/">
+        <div class="path-emoji">🔁</div>
+        <h2>EB to EB transition</h2>
+        <p>The fundamentals every LCVP needs before touching pre-planning — condensed from the national VP2VP framework, role by role.</p>
+        <span class="path-go">Start the transition →</span>
+      </a>
+      <div class="path-card" id="goPrePlanning" role="button" tabindex="0">
+        <div class="path-emoji">🧭</div>
+        <h2>Pre-planning</h2>
+        <p>Already across the fundamentals? Go straight to your last-term debrief (The Compass) or your 27.28 Pre-Planning workspace.</p>
+        <span class="path-go">Go to pre-planning →</span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ============ START SCREEN ============ -->
-<div id="startScreen" class="start-screen">
+<div id="startScreen" class="start-screen" style="display:none;">
   <div class="start-card">
     <img src="mc-logo.jpg" alt="MC HAKI">
     <h1>The Compass</h1>
@@ -255,6 +296,7 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
     <button class="btn btn-primary go" id="startBtn" disabled>Start the debrief →</button>
     <p class="note">Saved automatically on this device as you go — close the tab anytime, come back and pick up where you left off.</p>
     <p class="note">Casablanca EB member, starting your 27.28 handover instead? <a href="preplanning/" style="color:var(--red-bright); font-weight:700;">Go to Pre-Planning 27.28 →</a></p>
+    <p class="note"><a href="#" id="backToModes" style="color:var(--paper-faint);">← Back</a></p>
   </div>
 </div>
 
@@ -362,6 +404,17 @@ function normalizeExchange(){
     if(p.table==='opportunities' && !Array.isArray(ex.oppRows)) ex.oppRows = [];
   });
 }
+
+/* ================= MODE SCREEN ================= */
+document.getElementById('goPrePlanning').addEventListener('click', ()=>{
+  document.getElementById('modeScreen').style.display='none';
+  document.getElementById('startScreen').style.display='flex';
+});
+document.getElementById('backToModes').addEventListener('click', (e)=>{
+  e.preventDefault();
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('modeScreen').style.display='flex';
+});
 
 /* ================= START SCREEN ================= */
 const lcSelect = document.getElementById('lcSelect');
