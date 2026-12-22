@@ -259,6 +259,7 @@ table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
 <script>
 /* ================= DATA ================= */
 const ROLES = [
+  {id:'lcp', emoji:'🧭', name:'LCP', desc:'Dream · Lead · Build · Scale — the DLBS model'},
   {id:'ogv', emoji:'🌍', name:'LCVP oGV', desc:'Outgoing volunteer exchange'},
   {id:'ogt', emoji:'💼', name:'LCVP oGT', desc:'Outgoing talent exchange'},
   {id:'igv', emoji:'🏠', name:'LCVP iGV (iCX)', desc:'Incoming volunteer & Global Home'},
@@ -269,6 +270,48 @@ const ROLES = [
 ];
 
 const TOPICS = {
+  lcp: [
+    {t:'Role & personal kickstart', b:[
+      'Share your "why" as LCP and what you most want transitioned from the outgoing LCP; agree dates for every transition conversation.',
+      'Read every outgoing LCVP\'s handover before you read your own — an LCP\'s first job is knowing the whole LC, not just their own seat.',
+      'Set the shared calendar through the first coach session and planning week, and agree who owns what until then.'
+    ]},
+    {t:'The DLBS model', b:[
+      'DLBS = Dream, Lead, Build, Scale — the coaching framework every LC in Morocco plans and is coached against this term.',
+      'You fill the DLBS tracker roughly 80% yourself, 20% with your assigned coach — it is your vision, not your coach\'s.',
+      'Your coach is assigned by the MC, not chosen by you — expect to build that relationship rather than inherit one.'
+    ]},
+    {t:'DREAM — what future are we creating', b:[
+      'A dream is a one-sentence picture of the LC in July 2027, backed by real numbers (members, APDs, partners) — not a slogan.',
+      'It has to say what AIESEC in Morocco gets from your LC this term, not just what your LC gets for itself.',
+      'Name the belief about your LC you need to drop to get there — most dreams fail on an unexamined assumption, not a bad plan.'
+    ]},
+    {t:'LEAD — who must we become', b:[
+      'Leading starts with what you will do differently from the outgoing LCP, in one sentence you can be held to.',
+      'Name the hardest decision you expect to make this term before it happens, not after.',
+      'Your real job is turning 6 LCVP visions into one EB that believes in the same dream — not having the best individual vision yourself.'
+    ]},
+    {t:'BUILD — choose your 3 battles', b:[
+      'A battle is a specific, named fight for the term (not "improve marketing") with evidence from the handovers that it matters and a clear picture of what success looks like by July.',
+      '3 battles, not 8 — the DLBS model assumes focus; a term with ten priorities has none.',
+      'Decide, with the EB, how progress on the 3 battles gets checked every month — a battle with no check-in dies quietly.'
+    ]},
+    {t:'SCALE — how it outlasts the term', b:[
+      'Name the 3 values you want people to actually feel in the LC, separate from the ones already on a wall somewhere.',
+      'Map today\'s culture against the culture you want, in one line each — the gap is your culture work for the term.',
+      'The practices, education and R&R that will build that culture are what make it survive past July, into the next LCP\'s term.'
+    ]},
+    {t:'S1 retro, before you dream forward', b:[
+      'Read the whole LC\'s last-term debrief (what went well, what could be better, what surprised each LCVP) before you set your own dream — your coach session reviews this with you.',
+      'Know the feedback on the coaching system itself: good model, weak follow-up — routines not respected, deliverables not done. Don\'t repeat that pattern as LCP.',
+      'Your pre-planning report is reviewed by your coach before planning — the session is to pressure-test your vision against the EB\'s, not to write it for you.'
+    ]},
+    {t:'Representing & synergies', b:[
+      'An LCP represents the LC externally (MC, partners, alumni, parents) — know what you\'re accountable for the moment you take the seat.',
+      'Every LCVP function rolls up to you: F&L health, HR/culture, MXP, marketing, exchange performance, BD&EwA — you don\'t need to run them, you need to know where each one stands.',
+      'Keep the 2026-27 OD model (PDI/HDI/ODI tracking) separate from your planning and pre-planning data — it\'s independent and tracked by the MC, not something to merge into your own sheet.'
+    ]},
+  ],
   ogv: [
     {t:'Role & personal kickstart', b:[
       'Share your "why" as VP and what you most want transitioned; agree dates for every transition conversation.',
@@ -515,6 +558,25 @@ const TOPICS = {
 /* ================= JOB DESCRIPTIONS ================= */
 // flat: simple list of responsibilities. grouped: {h:heading, points:[...]} sections for richer JDs.
 const JD = {
+  lcp: {grouped:[
+    {h:'Dream', points:[
+      'Set one clear, numbers-backed vision for the LC for 27.28, and make sure it says what AIESEC in Morocco gets from your LC, not just what your LC wants.',
+    ]},
+    {h:'Lead', points:[
+      'Turn 6 individual LCVP visions into one EB that believes in the same dream.',
+      'Make the hard calls on people and priorities, and own them.',
+    ]},
+    {h:'Build', points:[
+      'Choose and drive 3 real battles for the term, each with evidence it matters and a monthly check-in.',
+    ]},
+    {h:'Scale', points:[
+      'Build the culture, practices and R&R that make the dream outlast your own term.',
+    ]},
+    {h:'Coaching & reporting', points:[
+      'Fill the DLBS tracker with your coach (roughly 80% you, 20% coach) and use the relationship rather than wait for it to come to you.',
+      'Know where every LCVP function stands — F&L, HR, MXP, marketing, exchange, BD&EwA — well enough to represent the LC externally.',
+    ]},
+  ]},
   ogv: {flat:[
     'IR management and tracking',
     'Matching process and tracking',
