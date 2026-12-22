@@ -183,9 +183,41 @@ table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
   .rail,.export-row{display:none !important;}
   body{background:#fff; color:#111;}
 }
+.topbar{
+  position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:center;
+  padding:10px 16px; background:rgba(11,8,8,0.92); backdrop-filter:blur(10px); border-bottom:1px solid rgba(255,60,60,0.14);
+}
+.topbar .tb-tabs{display:flex; gap:6px;}
+.topbar a.tb-tab{
+  font-size:12.5px; font-weight:800; padding:8px 16px; border-radius:999px; color:var(--paper-dim); text-decoration:none;
+  border:1px solid transparent;
+}
+.topbar a.tb-tab.active{background:rgba(255,45,45,0.14); border-color:var(--red-line); color:#fff;}
+.topbar .tb-lc{position:absolute; right:16px; font-size:11.5px; color:var(--paper-faint); display:flex; align-items:center; gap:8px;}
+.topbar .tb-lc button{background:none; border:none; color:var(--red-bright); font-weight:800; font-size:11px; padding:0;}
+@media (max-width:760px){ .topbar .tb-lc{display:none;} }
 </style>
 </head>
 <body>
+<script>
+/* Gate check — must have come through the password screen at the site root. */
+(function(){
+  try{
+    var raw = localStorage.getItem('ebGateAuth');
+    var auth = raw ? JSON.parse(raw) : null;
+    if(!auth || !auth.lc){ window.location.href = '../index.html'; }
+    else { window.__EB_LC = auth.lc; }
+  }catch(e){ window.location.href = '../index.html'; }
+})();
+</script>
+
+<div class="topbar">
+  <div class="tb-tabs">
+    <a class="tb-tab active" href="./">🔁 EB to EB transition</a>
+    <a class="tb-tab" href="../preplanning/">🧭 Pre-planning</a>
+  </div>
+  <div class="tb-lc"><span id="tbLcLabel">LC —</span><button id="tbSwitchLc">switch LC</button></div>
+</div>
 
 <!-- ============ START SCREEN ============ -->
 <div id="startScreen" class="start-screen">
@@ -196,7 +228,6 @@ table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
     <div class="role-grid" id="roleGrid"></div>
     <button class="btn btn-primary go" id="startBtn" disabled>Start →</button>
     <p class="note">Saved automatically on this device as you go.</p>
-    <p class="note"><a href="../" style="color:var(--red-bright); font-weight:700;">← Back to the two paths</a></p>
   </div>
 </div>
 
@@ -835,6 +866,13 @@ function bindPanel(){
   const printBtn = document.getElementById('printBtn');
   if(printBtn) printBtn.addEventListener('click', ()=> window.print());
 }
+
+/* topbar: LC label + switch */
+document.getElementById('tbLcLabel').textContent = 'LC ' + (window.__EB_LC || '—');
+document.getElementById('tbSwitchLc').addEventListener('click', ()=>{
+  try{ localStorage.removeItem('ebGateAuth'); }catch(e){}
+  window.location.href = '../index.html';
+});
 </script>
 </body>
 </html>

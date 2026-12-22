@@ -246,25 +246,49 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
   body{background:#fff; color:#111;}
   .recap-card{border-color:#ccc;}
 }
+.topbar{
+  position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:center;
+  padding:10px 16px; background:rgba(11,8,8,0.92); backdrop-filter:blur(10px); border-bottom:1px solid rgba(255,60,60,0.14);
+}
+.topbar .tb-tabs{display:flex; gap:6px;}
+.topbar a.tb-tab{
+  font-size:12.5px; font-weight:800; padding:8px 16px; border-radius:999px; color:var(--paper-dim); text-decoration:none;
+  border:1px solid transparent;
+}
+.topbar a.tb-tab.active{background:rgba(255,45,45,0.14); border-color:var(--red-line); color:#fff;}
+.topbar .tb-lc{position:absolute; right:16px; font-size:11.5px; color:var(--paper-faint); display:flex; align-items:center; gap:8px;}
+.topbar .tb-lc button{background:none; border:none; color:var(--red-bright); font-weight:800; font-size:11px; padding:0;}
+@media (max-width:760px){ .topbar .tb-lc{display:none;} }
 </style>
 </head>
 <body>
+<script>
+(function(){
+  try{
+    var raw = localStorage.getItem('ebGateAuth');
+    var auth = raw ? JSON.parse(raw) : null;
+    if(!auth || !auth.lc){ window.location.href = '../index.html'; }
+    else { window.__EB_LC = auth.lc; }
+  }catch(e){ window.location.href = '../index.html'; }
+})();
+</script>
+
+<div class="topbar">
+  <div class="tb-tabs">
+    <a class="tb-tab" href="../transition/">🔁 EB to EB transition</a>
+    <a class="tb-tab active" href="./">🧭 Pre-planning</a>
+  </div>
+  <div class="tb-lc"><span id="tbLcLabel">LC —</span><button id="tbSwitchLc">switch LC</button></div>
+</div>
 
 <div id="startScreen" class="start-screen">
   <div class="start-card">
     <img src="../mc-logo.jpg" alt="MC HAKI">
-    <div class="eyebrow" style="justify-content:center; display:flex;">🧭 AIESEC in Morocco · term Feb–Jul 2027</div>
+    <div class="eyebrow" style="justify-content:center; display:flex;">🧭 LC <span id="startLcLabel">—</span> · term Feb–Jul 2027</div>
     <h1>Pre-Planning 27.28</h1>
-    <p class="lede">Each EB member plans alone here. Read your outgoing handover first, then pick your LC and your own seat — you'll only see your own section, and you land on your own conclusion, not a group one.</p>
-    <select id="lcSelectPrep">
-      <option value="">Choose your LC…</option>
-      <option>Agadir</option><option>Ben Guerir</option><option>Casablanca</option>
-      <option>El Jadida</option><option>Marrakech</option><option>Meknes</option>
-      <option>Oujda</option><option>Rabat</option><option>Tangier</option>
-    </select>
+    <p class="lede">Each EB member plans alone here. Read your outgoing handover first — it's built into each section now — then plan forward. You'll only see your own section, and you land on your own conclusion, not a group one.</p>
     <div class="role-grid" id="roleGrid"></div>
-    <button class="btn btn-primary" id="startBtn" style="margin-top:14px; width:100%; justify-content:center;" disabled>Choose your LC and a role to start</button>
-    <p style="margin-top:18px;"><a class="back-link" href="../index.html">← Back to The Compass</a></p>
+    <button class="btn btn-primary" id="startBtn" style="margin-top:14px; width:100%; justify-content:center;" disabled>Pick a role to start</button>
   </div>
 </div>
 
@@ -1265,13 +1289,10 @@ function updateStartBtn(){
   const btn = document.getElementById('startBtn');
   if(lc && selectedRole){
     btn.disabled = false;
-    btn.textContent = `Start as ${ROLES.find(r=>r.id===selectedRole).name} in ${lc} →`;
-  } else if(lc){
-    btn.disabled = true;
-    btn.textContent = 'Pick a role to start';
+    btn.textContent = `Start as ${ROLES.find(r=>r.id===selectedRole).name} →`;
   } else {
     btn.disabled = true;
-    btn.textContent = 'Choose your LC and a role to start';
+    btn.textContent = 'Pick a role to start';
   }
 }
 function startRole(r){
@@ -1286,22 +1307,27 @@ function startRole(r){
   renderPanel();
   renderSteps();
 }
-document.getElementById('lcSelectPrep').addEventListener('change', (e)=>{
-  lc = e.target.value || null;
-  updateStartBtn();
-});
 document.getElementById('startBtn').addEventListener('click', ()=>{ if(lc && selectedRole) startRole(selectedRole); });
 document.getElementById('switchRole').addEventListener('click', ()=>{
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('startScreen').style.display = 'flex';
   selectedRole = role;
-  document.getElementById('lcSelectPrep').value = lc || '';
   renderRoleGrid();
   updateStartBtn();
 });
 document.getElementById('railToggle').addEventListener('click', ()=>{
   document.getElementById('stepsList').classList.toggle('open');
 });
+
+/* LC comes from the password gate, not a dropdown */
+lc = window.__EB_LC || null;
+document.getElementById('startLcLabel').textContent = lc || '—';
+document.getElementById('tbLcLabel').textContent = 'LC ' + (lc || '—');
+document.getElementById('tbSwitchLc').addEventListener('click', ()=>{
+  try{ localStorage.removeItem('ebGateAuth'); }catch(e){}
+  window.location.href = '../index.html';
+});
+
 renderRoleGrid();
 updateStartBtn();
 </script>
