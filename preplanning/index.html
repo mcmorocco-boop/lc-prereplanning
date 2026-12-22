@@ -100,6 +100,29 @@ h2{font-size:26px; font-weight:800; margin-bottom:28px; max-width:520px; line-he
 .jd-list li{font-size:13px; color:var(--paper-dim); line-height:1.5; padding-left:15px; position:relative;}
 .jd-list li::before{content:'•'; position:absolute; left:0; color:var(--red-bright);}
 
+/* ported from The Compass, for the merged last-term handover steps */
+.conv-row{display:flex; gap:16px; margin-top:14px; flex-wrap:wrap;}
+.conv-pill{
+  font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:999px; background:var(--ink-2);
+  border:1px solid rgba(255,255,255,0.08); color:var(--paper-dim); display:flex; gap:6px; align-items:center;
+}
+.conv-pill b{color:var(--red-bright); font-size:13.5px;}
+.chiplist{display:flex; flex-wrap:wrap; gap:9px;}
+.chip{
+  font-size:13px; font-weight:600; padding:9px 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,0.14);
+  color:var(--paper-dim); background:rgba(255,255,255,0.02); display:flex; align-items:center; gap:7px;
+}
+.chip.on{background:rgba(46,230,166,0.12); border-color:rgba(46,230,166,0.5); color:#bdf5e3;}
+.chip .box{width:15px; height:15px; border-radius:4px; border:1.5px solid rgba(255,255,255,0.3); flex:none;}
+.chip.on .box{background:var(--good); border-color:var(--good);}
+.subtabs{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px;}
+.subtab{
+  font-size:12.5px; font-weight:700; padding:7px 13px; border-radius:999px; border:1px solid rgba(255,255,255,0.1);
+  color:var(--paper-dim); background:var(--ink-2);
+}
+.subtab.active{background:var(--red); border-color:var(--red); color:#fff;}
+.handover-note{font-size:12.5px; color:var(--paper-faint); margin-top:-4px; margin-bottom:18px; line-height:1.5;}
+
 .num-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
 .num-field{
   background:var(--ink-1); border:1px solid rgba(255,255,255,0.07); border-radius:var(--radius-md);
@@ -440,6 +463,50 @@ const ROLES = [
   {id:'bd', name:'LCVP BD & EwA', emoji:'🤝', desc:'A proposed partner pipeline + alumni-engagement framework.'},
 ];
 
+/* ================= last-term handover data (ported from The Compass) ================= */
+const HO_DEPTS = ['LCP','F&L','TM','MKT','BD','EwA','oGT','iGT','oGTa','iGTa','oGTe','iGTe','oGV','iGV','Others'];
+const HO_PROGRAMS = [
+  {id:'ogv', name:'oGV', last:'Volunteer', table:'project_ir'},
+  {id:'ogta', name:'oGTa', last:'Talent', table:'ir'},
+  {id:'ogte', name:'oGTe', last:'Teacher', table:'ir'},
+];
+// oGV's fixed focus-project list, each already mapped to its SDG target (from the master sheet)
+const HO_FOCUS_PROJECTS = [
+  ['heartbeat','SDG 3.4'],['explorer','SDG 4.1'],['happy bus','SDG 4.2'],['fingerprint','SDG 4.4'],
+  ['global classroom','SDG 4.6'],['youth 4 impact','SDG 4.7'],['raise your voice','SDG 5.1'],
+  ['skill up!','SDG 8.6'],['on the map','SDG 8.9'],['equify','SDG 10.2'],['eco city','SDG 12.8'],
+  ['eat 4 change','SDG 12.8'],['green leaders','SDG 13.3'],['aquatica','SDG 14.1'],['rooted','SDG 15.5'],
+  ['myself, my world','SDG 17.16'],['scale up!','SDG 17.17'],
+];
+const HO_FINANCE_CHECKS = [
+  ['budgetBeforeTerm','Budget approved before term started'],
+  ['reportsMonthly','Monthly P&L + cash flow sent to MCVP'],
+  ['noOverdueDischarge','No overdue NatCo discharges'],
+  ['cashHealthy','LC has more than 1000 DT in cash'],
+  ['twoSignatories','2 signatories from current EB on all accounts'],
+  ['epsCovered','All EPs have proper visa + insurance'],
+  ['flTransitionDone','F&L transition 100% completed'],
+  ['debtRatioOk','Debt ratio (liabilities/assets) under 0.5'],
+];
+function hoPctStr(a,b){ return num(b) ? (Math.round(num(a)/num(b)*1000)/10)+'%' : '—'; }
+function hoBlank(){
+  return {
+    culture:{v1:'',v2:'',v3:'',practices:'',education:'',icomm:'',rnr:'',priorities:''},
+    finance:{plannedRev:'',achievedRev:'',plannedCost:'',achievedCost:'',plannedHR:'',achievedHR:'',
+      initialCash:'',endingCash:'',burnRate:'',monthsReserve:'',bottlenecks:'',successes:'',improve:'',checks:{}},
+    hr:{depts:Object.fromEntries(HO_DEPTS.map(d=>[d,''])),dismissed:'',resigned:'',rrPct:'',toPct:'',rnrObjective:''},
+    mxp:{leads:'',applicants:'',accepted:'',approvals:'',realised:'',alumni:'',shortTerm:'',midTerm:'',longTerm:'',nextStep:''},
+    mkt:{suGV:'',suGTa:'',suGTe:'',suApps:'',suAccepted:'',suApprovals:'',mainSource:'',whatToChange:''},
+    exchange:Object.fromEntries(HO_PROGRAMS.concat([{id:'igv',table:'opportunities'}]).map(p=>{
+      const base = {leads:'',applicants:'',accepted:'',approvals:'',realised:'',comment:'', irRows:[]};
+      // projectApds is parallel to the fixed, static HO_FOCUS_PROJECTS list (index-matched) — it
+      // holds only the user's own numbers, so static project names/SDGs never count as "filled" content.
+      if(p.table==='project_ir') base.projectApds = HO_FOCUS_PROJECTS.map(()=>'');
+      return [p.id, base];
+    })),
+  };
+}
+
 /* ================= generic helpers ================= */
 function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function pctStr(a,b){ return b ? (Math.round(a/b*1000)/10)+'%' : '—'; }
@@ -474,7 +541,25 @@ function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(stat
 function load(r){
   let s = null;
   try{ const raw = localStorage.getItem(storageKey(r)); if(raw) s = JSON.parse(raw); }catch(e){}
-  return s || blankState(r);
+  if(!s) return blankState(r);
+  // backfill .ho for state saved before the last-term handover was merged in
+  const fresh = blankState(r);
+  if(fresh.ho && !s.ho) s.ho = fresh.ho;
+  if(fresh.ho && s.ho){
+    Object.keys(fresh.ho).forEach(k=>{ if(s.ho[k]===undefined) s.ho[k] = fresh.ho[k]; });
+    if(fresh.ho.exchange){
+      s.ho.exchange = s.ho.exchange || {};
+      Object.keys(fresh.ho.exchange).forEach(pid=>{
+        const fp = fresh.ho.exchange[pid];
+        const sp = s.ho.exchange[pid] = s.ho.exchange[pid] || {};
+        if(!Array.isArray(sp.irRows)) sp.irRows = fp.irRows || [];
+        if(fp.projectApds && !Array.isArray(sp.projectApds)) sp.projectApds = fp.projectApds;
+      });
+    }
+    if(fresh.ho.hr && s.ho.hr) s.ho.hr.depts = Object.assign({}, fresh.ho.hr.depts, s.ho.hr.depts||{});
+    if(fresh.ho.finance && s.ho.finance) s.ho.finance.checks = Object.assign({}, s.ho.finance.checks||{});
+  }
+  return s;
 }
 
 function blankState(r){
@@ -482,6 +567,13 @@ function blankState(r){
   if(r!=='lcp'){
     base.jdReflection = {weak:'', plan:''};
   }
+  const hoFull = hoBlank();
+  if(r==='lcp') base.ho = {culture: hoFull.culture};
+  if(r==='fnl') base.ho = {finance: hoFull.finance};
+  if(r==='tm') base.ho = {hr: hoFull.hr, mxp: hoFull.mxp};
+  if(r==='mkt') base.ho = {mkt: hoFull.mkt};
+  if(r==='ogx') base.ho = {exchange: {ogv: hoFull.exchange.ogv, ogta: hoFull.exchange.ogta, ogte: hoFull.exchange.ogte}};
+  if(r==='igv') base.ho = {exchange: {igv: hoFull.exchange.igv}};
   if(r==='ogx' || r==='igv' || r==='mkt'){
     base.actuals = {};
     base.tactics = {};
@@ -716,6 +808,19 @@ function bindDynamicTables(container){
       save(); renderPanel();
     });
   });
+  container.querySelectorAll('[data-toggle-check]').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const key = chip.dataset.toggleCheck;
+      state.ho.finance.checks[key] = !state.ho.finance.checks[key];
+      save(); renderPanel();
+    });
+  });
+  container.querySelectorAll('[data-ho-subtab]').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      state.misc.hoSubtab = tab.dataset.hoSubtab;
+      save(); renderPanel();
+    });
+  });
 }
 
 function recomputeCalcs(container){
@@ -727,6 +832,9 @@ function recomputeCalcs(container){
       const override = (state.actuals[key]||{})[i];
       const used = override!=='' && override!=null ? num(override) : row.actual;
       cell.textContent = row.goal ? pctStr(used,row.goal) : '—';
+    }
+    if(kind==='ho-conv'){
+      cell.textContent = hoPctStr(getPath(state,key), getPath(state,idxStr));
     }
   });
 }
@@ -753,6 +861,7 @@ let STEPS = [];
 
 function buildStepsForRole(r){
   if(r==='lcp') return [
+    {id:'ho', emoji:'🤝', label:'Last-term handover'},
     {id:'lookback', emoji:'👀', label:'Look back'},
     {id:'dream', emoji:'✨', label:'Dream'},
     {id:'lead', emoji:'🧗', label:'Lead'},
@@ -762,6 +871,7 @@ function buildStepsForRole(r){
   ];
   if(r==='ogx') return [
     {id:'jd', emoji:'📋', label:'Your JD'},
+    {id:'ho', emoji:'🤝', label:'Last-term handover'},
     {id:'funnel', emoji:'📊', label:'Funnel'},
     {id:'strategy', emoji:'🧩', label:'Strategy audit'},
     {id:'bottleneck', emoji:'🧱', label:'Bottleneck'},
@@ -772,6 +882,7 @@ function buildStepsForRole(r){
   ];
   if(r==='igv') return [
     {id:'jd', emoji:'📋', label:'Your JD'},
+    {id:'ho', emoji:'🤝', label:'Last-term handover'},
     {id:'funnel', emoji:'📊', label:'Funnel'},
     {id:'strategy', emoji:'🧩', label:'Strategy audit'},
     {id:'bottleneck', emoji:'🧱', label:'Bottleneck'},
@@ -780,6 +891,7 @@ function buildStepsForRole(r){
   ];
   if(r==='mkt') return [
     {id:'jd', emoji:'📋', label:'Your JD'},
+    {id:'ho', emoji:'🤝', label:'Last-term handover'},
     {id:'funnel', emoji:'📊', label:'Funnel'},
     {id:'strategy', emoji:'🧩', label:'Strategy audit'},
     {id:'market', emoji:'🏫', label:'UR market read'},
@@ -790,6 +902,7 @@ function buildStepsForRole(r){
   ];
   if(r==='tm') return [
     {id:'jd', emoji:'📋', label:'Your JD'},
+    {id:'ho', emoji:'🤝', label:'Last-term handover'},
     {id:'members', emoji:'👥', label:'Members by semester'},
     {id:'recruit', emoji:'📋', label:'OC / LST intake'},
     {id:'bottleneck', emoji:'🧱', label:'Bottleneck'},
@@ -797,6 +910,7 @@ function buildStepsForRole(r){
   ];
   if(r==='fnl') return [
     {id:'jd', emoji:'📋', label:'Your JD'},
+    {id:'ho', emoji:'🤝', label:'Last-term handover'},
     {id:'revenue', emoji:'💵', label:'Revenue'},
     {id:'conferences', emoji:'🏟️', label:'LC sustainability'},
     {id:'priorities', emoji:'🎯', label:'CTAs & priorities'},
@@ -898,6 +1012,217 @@ function viewJD(){
     </div>
     ${navRow()}
   `;
+}
+
+/* ================= last-term handover (ported from The Compass) ================= */
+function viewHandover(){
+  if(role==='lcp') return hoCultureView();
+  if(role==='fnl') return hoFinanceView();
+  if(role==='tm') return hoHrMxpView();
+  if(role==='mkt') return hoMktView();
+  if(role==='ogx') return hoExchangeView('ogx', [
+    {id:'ogv', label:'oGV'}, {id:'ogta', label:'oGTa'}, {id:'ogte', label:'oGTe'},
+  ]);
+  if(role==='igv') return hoExchangeView('igv', [{id:'igv', label:'iGV'}]);
+  return '';
+}
+
+function hoHeader(title, sub){
+  return `<div class="eyebrow">🤝 Last-term handover</div>
+    <h2>${esc(title)}</h2>
+    <p class="intro">${esc(sub)}</p>`;
+}
+
+function hoCultureView(){
+  const c = state.ho.culture;
+  return `${hoHeader('The LC\'s culture and standing, before you dream forward.', 'Read every outgoing LCVP\'s handover first. This is the whole-LC picture only you can draft.')}
+    <div class="block">
+      <div class="block-title">Culture, today</div>
+      ${journalField('3 words that describe the LC\'s culture right now','ho.culture.v1')}
+      ${journalField('The practices that keep that culture alive (rituals, traditions, how decisions get made)','ho.culture.practices')}
+      ${journalField('Education: how the LC trains and grows its members today','ho.culture.education')}
+      ${journalField('Internal communication: how information actually flows across the LC','ho.culture.icomm')}
+      ${journalField('Rewards & recognition: what gets celebrated, and how','ho.culture.rnr')}
+    </div>
+    <div class="block">
+      <div class="block-title">Before you dream</div>
+      ${journalField('Top 3 priorities you\'re already sensing for 27.28, before you formally plan','ho.culture.priorities')}
+    </div>
+    ${navRow()}`;
+}
+
+function hoFinanceView(){
+  const f = state.ho.finance;
+  return `${hoHeader('The LC\'s financial position, last term.', 'Read the outgoing F&L\'s handover before you fill this in — this is your own read of it, not a copy.')}
+    <div class="block">
+      <div class="block-title">Revenue & cost — planned vs. achieved</div>
+      <div class="num-grid">
+        ${numField('Revenue planned','ho.finance.plannedRev')}
+        ${numField('Revenue achieved','ho.finance.achievedRev')}
+        ${numField('Cost planned','ho.finance.plannedCost')}
+        ${numField('Cost achieved','ho.finance.achievedCost')}
+      </div>
+      <div class="conv-row">
+        <div class="conv-pill">Revenue delivery <b data-calc="ho-conv:ho.finance.achievedRev:ho.finance.plannedRev">—</b></div>
+        <div class="conv-pill">Cost control <b data-calc="ho-conv:ho.finance.achievedCost:ho.finance.plannedCost">—</b></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-title">Cash runway</div>
+      <div class="num-grid">
+        ${numField('Cash at start of term','ho.finance.initialCash')}
+        ${numField('Cash now','ho.finance.endingCash')}
+        ${numField('Monthly burn rate','ho.finance.burnRate')}
+        ${numField('Months of reserve left','ho.finance.monthsReserve')}
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-title">Finance health-check</div>
+      <div class="block-sub">Tap each that's true today — this is your own honest read, not a report to the MC.</div>
+      <div class="chiplist">${HO_FINANCE_CHECKS.map(([key,label])=>{
+        const on = !!f.checks[key];
+        return `<div class="chip ${on?'on':''}" data-toggle-check="${key}"><span class="box"></span>${esc(label)}</div>`;
+      }).join('')}</div>
+    </div>
+    <div class="block">
+      <div class="block-title">Bottlenecks, successes, and what to improve</div>
+      ${journalField('Where did the LC lose the most money or time?','ho.finance.bottlenecks')}
+      ${journalField('What worked well financially last term?','ho.finance.successes')}
+      ${journalField('What should change this term?','ho.finance.improve')}
+    </div>
+    ${navRow()}`;
+}
+
+function hoHrMxpView(){
+  const hr = state.ho.hr, mxp = state.ho.mxp;
+  return `${hoHeader('TM handover: headcount, turnover, and the member experience.', 'Read the outgoing TM\'s handover first — this is your own read of where the LC stands.')}
+    <div class="block">
+      <div class="block-title">Headcount by department</div>
+      <div class="num-grid">${HO_DEPTS.map(d=>numField(d,'ho.hr.depts.'+d)).join('')}</div>
+    </div>
+    <div class="block">
+      <div class="block-title">Turnover</div>
+      <div class="num-grid">
+        ${numField('Members dismissed last term','ho.hr.dismissed')}
+        ${numField('Members resigned last term','ho.hr.resigned')}
+        ${numField('Retention rate (%)','ho.hr.rrPct')}
+        ${numField('Turnover rate (%)','ho.hr.toPct')}
+      </div>
+      ${journalField('The R&R objective last term — what was it, and was it met?','ho.hr.rnrObjective')}
+    </div>
+    <div class="block">
+      <div class="block-title">Member experience (MXP) funnel</div>
+      <div class="num-grid">
+        ${numField('Leads','ho.mxp.leads')}
+        ${numField('Applicants','ho.mxp.applicants')}
+        ${numField('Accepted','ho.mxp.accepted')}
+        ${numField('Approvals','ho.mxp.approvals')}
+        ${numField('Realised','ho.mxp.realised')}
+        ${numField('Alumni this term','ho.mxp.alumni')}
+      </div>
+      <div class="conv-row">
+        <div class="conv-pill">Lead → realised <b data-calc="ho-conv:ho.mxp.realised:ho.mxp.leads">—</b></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-title">Split by experience length</div>
+      <div class="num-grid">
+        ${numField('Short-term members','ho.mxp.shortTerm')}
+        ${numField('Mid-term members','ho.mxp.midTerm')}
+        ${numField('Long-term members','ho.mxp.longTerm')}
+      </div>
+      ${journalField('What should the LC do next on MXP, before you plan?','ho.mxp.nextStep')}
+    </div>
+    ${navRow()}`;
+}
+
+function hoMktView(){
+  const m = state.ho.mkt;
+  return `${hoHeader('MKT handover: SUs and the signup funnel, last term.', 'Read the outgoing MKT\'s handover first — this is your own read of it.')}
+    <div class="block">
+      <div class="block-title">SUs by exchange nature</div>
+      <div class="num-grid">
+        ${numField('SUs for oGV','ho.mkt.suGV')}
+        ${numField('SUs for oGTa','ho.mkt.suGTa')}
+        ${numField('SUs for oGTe','ho.mkt.suGTe')}
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-title">Signup funnel</div>
+      <div class="num-grid">
+        ${numField('Applications','ho.mkt.suApps')}
+        ${numField('Accepted','ho.mkt.suAccepted')}
+        ${numField('Approvals','ho.mkt.suApprovals')}
+      </div>
+      <div class="conv-row">
+        <div class="conv-pill">Applications → approvals <b data-calc="ho-conv:ho.mkt.suApprovals:ho.mkt.suApps">—</b></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-title">Source & change</div>
+      ${journalField('What was the main source of SUs last term?','ho.mkt.mainSource')}
+      ${journalField('What should change this term?','ho.mkt.whatToChange')}
+    </div>
+    ${navRow()}`;
+}
+
+function hoExchangeView(roleKey, programs){
+  const subtab = state.misc.hoSubtab || programs[0].id;
+  const p = state.ho.exchange[subtab];
+  const prog = programs.find(x=>x.id===subtab);
+  const tabsHtml = programs.length>1 ? `<div class="subtabs">${programs.map(x=>
+    `<div class="subtab ${x.id===subtab?'active':''}" data-ho-subtab="${x.id}">${esc(x.label)}</div>`).join('')}</div>` : '';
+  let extra = '';
+  if(subtab==='ogv'){
+    const apds = p.projectApds;
+    const body = HO_FOCUS_PROJECTS.map(([name,sdg],i)=>`<tr>
+      <td class="t-name">${esc(name)}</td>
+      <td>${esc(sdg)}</td>
+      <td><input type="number" inputmode="numeric" class="t-input t-num" placeholder="0" data-path="ho.exchange.ogv.projectApds.${i}" value="${esc(apds[i]||'')}"></td>
+    </tr>`).join('');
+    extra = `<div class="block">
+      <div class="block-title">APDs by focus project</div>
+      <div class="block-sub">Last term's realisations, by project — the master-sheet SDG mapping is fixed.</div>
+      <div class="mini-table-wrap"><table class="mini-table">
+        <thead><tr><th>Project</th><th>SDG</th><th>APDs</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>
+    </div>`;
+  } else {
+    extra = genericTable({
+      path:`ho.exchange.${subtab}.irRows`,
+      title:'IR partner distribution',
+      sub:'The partners you worked with last term for this program.',
+      columns:[
+        {key:'entity', label:'Entity / IR', type:'text', wide:true},
+        {key:'lc', label:'LC / country', type:'text'},
+        {key:'approvals', label:'Approvals', type:'number'},
+        {key:'realisations', label:'Realisations', type:'number'},
+      ],
+      addLabel:'Add partner',
+    });
+  }
+  return `${hoHeader('Exchange handover: last term\'s funnel and partners.', 'Read the outgoing LCVP\'s handover first — this is your own read of it, program by program.')}
+    ${tabsHtml}
+    <div class="block">
+      <div class="block-title">${esc(prog.label)} funnel</div>
+      <div class="num-grid">
+        ${numField('Leads','ho.exchange.'+subtab+'.leads')}
+        ${numField('Applicants','ho.exchange.'+subtab+'.applicants')}
+        ${numField('Accepted','ho.exchange.'+subtab+'.accepted')}
+        ${numField('Approvals','ho.exchange.'+subtab+'.approvals')}
+        ${numField('Realised','ho.exchange.'+subtab+'.realised')}
+      </div>
+      <div class="conv-row">
+        <div class="conv-pill">Lead → realised <b data-calc="ho-conv:ho.exchange.${subtab}.realised:ho.exchange.${subtab}.leads">—</b></div>
+      </div>
+    </div>
+    ${extra}
+    <div class="block">
+      <div class="block-title">What to flag</div>
+      ${journalField('Anything about '+esc(prog.label)+' the next LCVP needs to know','ho.exchange.'+subtab+'.comment')}
+    </div>
+    ${navRow()}`;
 }
 
 /* ================= views ================= */
@@ -1201,6 +1526,7 @@ function renderPanel(){
   const panel = document.getElementById('panel');
   let html = '';
   if(STEPS[stepIndex] && STEPS[stepIndex].id==='jd') html = viewJD();
+  else if(STEPS[stepIndex] && STEPS[stepIndex].id==='ho') html = viewHandover();
   else if(role==='lcp') html = viewLCP();
   else if(role==='ogx') html = viewExchangeRole('ogx',
     [{key:'ogv',title:'oGV funnel'},{key:'ogta',title:'oGTa funnel'},{key:'ogte',title:'oGTe funnel'}],
@@ -1229,6 +1555,7 @@ function renderPanel(){
 
 function isStepDone(id){
   if(id==='jd') return hasContent(state.jdReflection);
+  if(id==='ho') return hasContent(state.ho);
   if(role==='lcp'){
     if(id==='build') return hasContent(state.misc.battles);
     const map = {lookback:['keep','stop','improve','surprise'], dream:['dreamSentence','dreamNumbers','dreamContribution','dreamBelief'],
