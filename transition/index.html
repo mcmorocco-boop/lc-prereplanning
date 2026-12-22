@@ -115,6 +115,19 @@ table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
 }
 .topic-table textarea:focus{border-color:var(--red-line);}
 
+.jd-card{
+  background:rgba(255,45,45,0.05); border:1px solid var(--red-line); border-radius:var(--radius-lg);
+  padding:22px 24px; margin-bottom:30px;
+}
+.jd-eyebrow{font-size:11.5px; font-weight:800; color:var(--red-bright); text-transform:none;}
+.jd-lede{font-size:13px; color:var(--paper-dim); line-height:1.55; margin-top:6px; margin-bottom:14px;}
+.jd-group{margin-top:14px;}
+.jd-group:first-child{margin-top:0;}
+.jd-group-h{font-size:12.5px; font-weight:800; color:var(--paper); margin-bottom:6px;}
+.jd-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px;}
+.jd-list li{font-size:13px; color:var(--paper-dim); line-height:1.5; padding-left:15px; position:relative;}
+.jd-list li::before{content:'•'; position:absolute; left:0; color:var(--red-bright);}
+
 .btn{border-radius:999px; padding:13px 22px; font-weight:800; font-size:14px; border:none; display:inline-flex; gap:8px; align-items:center; text-decoration:none;}
 .btn-primary{background:linear-gradient(90deg,var(--red-dim),var(--red)); color:#fff; box-shadow:0 8px 22px rgba(255,30,30,0.3);}
 .btn-ghost{background:transparent; border:1.5px solid rgba(255,255,255,0.14); color:var(--paper-dim);}
@@ -468,6 +481,172 @@ const TOPICS = {
   ],
 };
 
+/* ================= JOB DESCRIPTIONS ================= */
+// flat: simple list of responsibilities. grouped: {h:heading, points:[...]} sections for richer JDs.
+const JD = {
+  ogv: {flat:[
+    'IR management and tracking',
+    'Matching process and tracking',
+    'CXP management and tracking',
+    'Strategic thinking',
+    'Data analysis and tracking',
+    'Funnel management',
+    'Department management',
+    'Synergies management',
+    'Representing',
+    'Process enhancement and tracking',
+  ]},
+  ogt: {flat:[
+    'IR management and tracking',
+    'CXP management and tracking',
+    'Product management and evaluation',
+    'Strategy making and tracking',
+    'Data analysis',
+    'SnD aligning and matching',
+    'Funnel boosting',
+    'Department management',
+    'Synergies making',
+    'Representing',
+  ]},
+  igv: {flat:[
+    'Sales process tracking & management',
+    'Matching process management & tracking',
+    'CXP management & tracking',
+    'IR management',
+    'Key area process standardization',
+    'Department management',
+    'Synergies management',
+  ]},
+  mkt: {flat:[
+    'Develop strategic marketing plans that align with the LC\'s overall objectives, focused on awareness and lead generation.',
+    'Coordinate with the national MC to align local marketing strategies with national campaigns and initiatives.',
+    'Ensure brand consistency — AIESEC\'s guidelines applied across all communication and marketing materials.',
+    'UR management: develop university partnerships to enhance marketing, in synergy with BD.',
+    'Oversee content strategy — engaging, impactful content (blogs, videos, posts) that supports marketing objectives.',
+    'Lead the marketing team: manage, mentor and develop middle managers and members.',
+    'Oversee digital marketing across social, email and content, to maintain the LC\'s online presence.',
+    'Data analysis: track and analyze marketing KPIs (traffic, leads, engagement) to make data-driven decisions.',
+    'Event promotion: collaborate with OC teams to market events and maximize turnout.',
+    'Team development: identify growth opportunities for team members and delegate to empower them.',
+  ]},
+  tm: {flat:[
+    'Design the local incentive system.',
+    'Track and analyze the membership-experience funnel.',
+    'Map local experiences and set the timeline.',
+    'Develop strategies to enhance the pipeline across all key areas.',
+    'Build and attract the local member persona.',
+    'Implement the Talent Management Process and create its outputs.',
+    'Align the national education cycle to local needs and capacity.',
+    'Evaluate membership capacity and development.',
+    'Track membership performance and assess productivity.',
+  ]},
+  fnl: {grouped:[
+    {h:'Planning & analysis', points:[
+      'Financial forecasting and budgeting.',
+      'Analyzing financial data.',
+      'Investment-plan preparation.'
+    ]},
+    {h:'Budget management', points:[
+      'Creating and managing the annual budget.',
+      'Tracking budget execution.',
+      'Adjusting the budget based on financial performance and changes.'
+    ]},
+    {h:'Reporting', points:[
+      'Preparing monthly, quarterly and annual financial reports to the EB, LC and MC.'
+    ]},
+    {h:'Accounting & bookkeeping', points:[
+      'Daily transaction record-keeping.',
+      'Tracking opening and closing balances.'
+    ]},
+    {h:'Cash flow management', points:[
+      'Managing and monitoring cash flow.'
+    ]},
+    {h:'Proofs gathering', points:[
+      'Weekly proofs and contracts gathering.'
+    ]},
+    {h:'Investment management', points:[
+      'Evaluating potential investment opportunities.',
+      'Managing investments and tracking ROI.'
+    ]},
+    {h:'External stakeholders management', points:[
+      'Managing relationships with banks, investors and other institutions.'
+    ]},
+    {h:'Auditing', points:[
+      'Staying in touch with the accountant and auditor.',
+      'Weekly synergy meeting.'
+    ]},
+  ]},
+  bd: {grouped:[
+    {h:'Position summary', points:[
+      'Minimize effort and maximize the LC\'s impact by building strategic partnerships, securing resources, and strengthening relationships with external stakeholders — aligned with the LC\'s and the entity\'s vision.'
+    ]},
+    {h:'Strategic planning', points:[
+      'Develop and implement the LC\'s BD&EwA strategy aligned with national and global priorities.',
+      'Set clear, measurable objectives for revenue, partnership acquisition and external engagement.'
+    ]},
+    {h:'Market intelligence & innovation', points:[
+      'Research the market to spot trends, opportunities and potential partnerships.',
+      'Keep innovating the BD&EwA approach to stay competitive and relevant.'
+    ]},
+    {h:'Partnership management', points:[
+      'Identify, approach and secure partnerships with businesses and NGOs.',
+      'Maintain long-term partner relationships through consistent touchpoints, feedback and delivered value.',
+      'Customize and pitch proposals to each partner\'s specific needs.'
+    ]},
+    {h:'LC sales coach', points:[
+      'Coach the LC on a sales mindset across every key area and process.',
+      'Equip teams with the skills to integrate sales strategies effectively.'
+    ]},
+    {h:'Resource mobilization', points:[
+      'Drive initiatives to secure financial and in-kind support for LC activities and projects.',
+      'Collaborate with other LCVPs (TM, Finance) to leverage cross-functional synergies.'
+    ]},
+    {h:'EwA & project management', points:[
+      'Lead the planning and execution of external-facing events and EwA initiatives.',
+      'Make sure events are impactful, well-organized and deliver value to both participants and partners.'
+    ]},
+    {h:'Leadership & development', points:[
+      'Train and manage a team of BD middle managers.',
+      'Build a high-performance culture — clear expectations, feedback, recognition.',
+      'Keep a consistent routine balancing personal growth, professional growth and fulfillment — including monthly O2Os and PDPs with your MMs.'
+    ]},
+    {h:'Collaboration & synergy', points:[
+      'Act as the bridge between the LC and external stakeholders.',
+      'BCX: IR supply awareness, contribute to ICX opens, support ICX workflow and EP value delivery.',
+      'BGX: turn EwA participants into ELD applicants.',
+      'BD → MKT: UR B2B relations.',
+      'BD → F&L: revenue generation for sustainability, expense-minimizing services, ROI on initiatives.',
+      'BD → TM: help sell the AIESEC experience to potential members; leverage partnerships for spaces and facilities.'
+    ]},
+    {h:'Tracking & reporting', points:[
+      'Keep accurate records of partnerships, revenue and key metrics.',
+      'Prepare regular BD&EwA performance reports for your LCP, EB and LC.'
+    ]},
+  ]},
+};
+function jdHTML(r){
+  const jd = JD[r];
+  if(!jd) return '';
+  let body = '';
+  if(jd.flat){
+    body = `<ul class="jd-list">${jd.flat.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`;
+  } else if(jd.grouped){
+    body = jd.grouped.map(g=>`
+      <div class="jd-group">
+        <div class="jd-group-h">${esc(g.h)}</div>
+        <ul class="jd-list">${g.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+      </div>
+    `).join('');
+  }
+  return `
+    <div class="jd-card">
+      <div class="jd-eyebrow">Your job description</div>
+      <p class="jd-lede">What you're actually accountable for this term. Keep it in mind as you go through the fundamentals below — and again when you plan.</p>
+      ${body}
+    </div>
+  `;
+}
+
 /* ================= STATE ================= */
 let role = null;
 let state = null;
@@ -564,6 +743,7 @@ function renderPanel(){
     <div class="eyebrow">EB to EB transition — ${esc(roleInfo.name)}</div>
     <h2>What you need to know before pre-planning</h2>
     <p class="intro">Condensed from the national VP2VP transition framework — the fundamentals, not the full curriculum. Go through each one with your predecessor or MCVP, mark it once you actually understand it (not just read it), and flag anything that still needs a conversation.</p>
+    ${jdHTML(role)}
   `;
   topics.forEach((tp,i)=>{
     html += `
