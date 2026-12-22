@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pre-Planning 27.28 — AIESEC in Casablanca</title>
-<meta name="description" content="Independent per-LCVP pre-planning workspace for AIESEC in Casablanca ahead of the 27.28 term.">
+<title>Pre-Planning 27.28</title>
+<meta name="description" content="Independent per-LCVP pre-planning workspace for AIESEC in Morocco LCs ahead of the 27.28 term.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -203,6 +203,10 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 .start-card img{width:74px; height:74px; border-radius:50%; margin-bottom:22px; box-shadow:0 0 0 1px rgba(255,45,45,0.5), 0 0 30px rgba(255,30,30,0.35);}
 .start-card h1{font-size:34px; font-weight:800; margin-bottom:10px; line-height:1.15;}
 .start-card .lede{font-size:14.5px; color:var(--paper-dim); line-height:1.6; max-width:480px; margin:0 auto 32px;}
+.start-card select{
+  width:100%; max-width:480px; margin:0 auto 22px; display:block; padding:14px 16px; border-radius:var(--radius-md); background:var(--ink-2);
+  border:1.5px solid rgba(255,255,255,0.14); color:#fff; font-size:15px; font-weight:600; outline:none;
+}
 .role-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; text-align:left; margin-bottom:10px;}
 .role-card{
   background:var(--ink-1); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md);
@@ -249,11 +253,17 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 <div id="startScreen" class="start-screen">
   <div class="start-card">
     <img src="../mc-logo.jpg" alt="MC HAKI">
-    <div class="eyebrow" style="justify-content:center; display:flex;">🧭 AIESEC in Casablanca · term Feb–Jul 2027</div>
+    <div class="eyebrow" style="justify-content:center; display:flex;">🧭 AIESEC in Morocco · term Feb–Jul 2027</div>
     <h1>Pre-Planning 27.28</h1>
-    <p class="lede">Each EB member plans alone here. Read your outgoing handover first, then pick your own seat — you'll only see your own section, and you land on your own conclusion, not a group one.</p>
+    <p class="lede">Each EB member plans alone here. Read your outgoing handover first, then pick your LC and your own seat — you'll only see your own section, and you land on your own conclusion, not a group one.</p>
+    <select id="lcSelectPrep">
+      <option value="">Choose your LC…</option>
+      <option>Agadir</option><option>Ben Guerir</option><option>Casablanca</option>
+      <option>El Jadida</option><option>Marrakech</option><option>Meknes</option>
+      <option>Oujda</option><option>Rabat</option><option>Tangier</option>
+    </select>
     <div class="role-grid" id="roleGrid"></div>
-    <button class="btn btn-primary" id="startBtn" style="margin-top:14px; width:100%; justify-content:center;" disabled>Pick a role to start</button>
+    <button class="btn btn-primary" id="startBtn" style="margin-top:14px; width:100%; justify-content:center;" disabled>Choose your LC and a role to start</button>
     <p style="margin-top:18px;"><a class="back-link" href="../index.html">← Back to The Compass</a></p>
   </div>
 </div>
@@ -264,7 +274,7 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
       <img src="../mc-logo.jpg" alt="MC HAKI">
       <div>
         <div class="name">Pre-Planning 27.28</div>
-        <div class="sub">AIESEC in Casablanca</div>
+        <div class="sub" id="lcSubLabel">AIESEC in Morocco</div>
       </div>
     </div>
     <button class="menu-toggle" id="railToggle">Menu ▾</button>
@@ -280,7 +290,8 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 
 <script>
 /* ================= data ================= */
-const FUNNELS = {
+const LC_LIST = ['Agadir','Ben Guerir','Casablanca','El Jadida','Marrakech','Meknes','Oujda','Rabat','Tangier'];
+const FUNNELS_CASABLANCA = {
   ogv: { rows:[
     {label:'Applied',goal:667,actual:1720,proj:1373},
     {label:'Accepted',goal:167,actual:30,proj:58},
@@ -319,6 +330,20 @@ const FUNNELS = {
     {label:'oGX applicants (EXPA)',goal:1153,actual:2475,proj:2189},
   ]},
 };
+/* Same metrics, same structure, for every LC — this is the method from the
+   national sheet, applied everywhere. Casablanca already has real EXPA
+   numbers prefilled (above); every other LC starts blank and the MC or the
+   LCVP fills in their own goal/actual/projection as they go. */
+function blankFunnelsLike(src){
+  const out = {};
+  Object.keys(src).forEach(k=>{
+    out[k] = { rows: src[k].rows.map(r=>({label:r.label, goal:null, actual:null, proj:null})) };
+  });
+  return out;
+}
+const FUNNELS_BY_LC = { Casablanca: FUNNELS_CASABLANCA };
+LC_LIST.forEach(l=>{ if(l!=='Casablanca') FUNNELS_BY_LC[l] = blankFunnelsLike(FUNNELS_CASABLANCA); });
+function curFunnels(){ return FUNNELS_BY_LC[lc] || blankFunnelsLike(FUNNELS_CASABLANCA); }
 
 const TACTICS = {
   ogv:[
@@ -349,7 +374,7 @@ const TACTICS = {
     ['','Weekly funnel diagnosis'],
   ],
   igv:[
-    ['PARTNER CORNER','NGO market research – Casablanca'],
+    ['PARTNER CORNER','NGO market research'],
     ['','NGO segmentation'],
     ['','Partner approach system'],
     ['IR LINK','IR market mapping'],
@@ -366,7 +391,7 @@ const TACTICS = {
     ['Market Penetration & University Access','Map all 50+ universities'],
     ['','Segment universities into Tier 1/2/3'],
     ['','Build a university acquisition pipeline'],
-    ['CASAWE UBA Network','Design the UBA program'],
+    ['UBA Network','Design the UBA program'],
     ['','Define UBA value proposition'],
     ['','Launch UBA recruitment campaign'],
   ],
@@ -417,8 +442,10 @@ function setPath(obj, path, value){
 let role = null;
 let state = null;
 let stepIndex = 0;
+let lc = null;
+function lcSlug(){ return (lc||'lc').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
 
-function storageKey(r){ return 'prep2728:'+r; }
+function storageKey(r){ return 'prep2728:'+lcSlug()+':'+r; }
 function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){} }
 function load(r){
   let s = null;
@@ -496,7 +523,7 @@ function bindInputs(container){
 
 /* ---- funnel table (oGV / oGTa / oGTe / iGV / MKT) ---- */
 function funnelTable(key, title){
-  const def = FUNNELS[key];
+  const def = curFunnels()[key];
   const actuals = state.actuals[key] = state.actuals[key] || {};
   const body = def.rows.map((r,i)=>{
     const override = actuals[i] || '';
@@ -505,15 +532,15 @@ function funnelTable(key, title){
     return `<tr>
       <td class="t-name">${esc(r.label)}</td>
       <td>${r.goal==null?'—':r.goal}</td>
-      <td>${r.actual}</td>
+      <td>${r.actual==null?'—':r.actual}</td>
       <td><input type="number" inputmode="numeric" class="t-input t-num" placeholder="—" data-path="actuals.${key}.${i}" value="${override}"></td>
       <td class="t-calc" data-calc="funnel-pct:${key}:${i}">${pct}</td>
-      <td>${r.proj}</td>
+      <td>${r.proj==null?'—':r.proj}</td>
     </tr>`;
   }).join('');
   return `<div class="block">
     <div class="block-title">${esc(title)} — plan vs. actual, Aug 2026–Jan 2027</div>
-    <div class="block-sub">Goal and EXPA actuals are prefilled by the MC. Only override "your actual" if your own count differs — the % then uses yours.</div>
+    <div class="block-sub">${lc==='Casablanca' ? 'Goal and EXPA actuals are prefilled by the MC. Only override "your actual" if your own count differs — the % then uses yours.' : 'Goal and EXPA actuals aren\'t loaded for your LC yet — enter your own numbers in "Your actual" (and ask the MC for your August goal) so the % is accurate.'}</div>
     <div class="mini-table-wrap">
       <table class="mini-table">
         <thead><tr><th>Stage</th><th>August goal</th><th>Actual (EXPA)</th><th>Your actual</th><th>% of goal</th><th>Feb–Jul 2026 proj.</th></tr></thead>
@@ -672,7 +699,7 @@ function recomputeCalcs(container){
     const [kind,key,idxStr] = cell.dataset.calc.split(':');
     if(kind==='funnel-pct'){
       const i = parseInt(idxStr);
-      const row = FUNNELS[key].rows[i];
+      const row = curFunnels()[key].rows[i];
       const override = (state.actuals[key]||{})[i];
       const used = override!=='' && override!=null ? num(override) : row.actual;
       cell.textContent = row.goal ? pctStr(used,row.goal) : '—';
@@ -950,7 +977,7 @@ function viewMktMarket(){
   const n = state.marketNotes;
   return `<div class="eyebrow">🏫 LCVP MKT</div>
   <h2>Read your market before you pitch it.</h2>
-  <p class="intro">Open <a href="https://intel.aiesecmorocco.com/#lc" target="_blank" rel="noopener" style="color:var(--red-bright); font-weight:700;">intel.aiesecmorocco.com</a>, filter to Casablanca, and pull three things from the Universities and Penetration sections: who's big but untapped, who's gone quiet, and who you'll chase first.</p>
+  <p class="intro">Open <a href="https://intel.aiesecmorocco.com/#lc" target="_blank" rel="noopener" style="color:var(--red-bright); font-weight:700;">intel.aiesecmorocco.com</a>, filter to ${esc(lc||'your LC')}, and pull three things from the Universities and Penetration sections: who's big but untapped, who's gone quiet, and who you'll chase first.</p>
   ${journalField('Biggest institutions with low penetration (name them, with the numbers)','marketNotes.lowPenetration')}
   ${journalField('Top institutions with zero approved participant in the last two terms','marketNotes.zeroParticipant')}
   ${journalField('Your 3 priority universities for 27.28, and why these three','marketNotes.priorityList')}
@@ -1072,7 +1099,7 @@ function viewBdPipeline(){
     addLabel:'Add partner'
   });
   return `<div class="eyebrow">🤝 LCVP BD & EwA</div>
-  <h2>A proposed BD pipeline for Casablanca.</h2>
+  <h2>A proposed BD pipeline for ${esc(lc||'your LC')}.</h2>
   <p class="intro">No handover data existed for this role, so this is a starting framework — a standard sponsorship pipeline (Prospecting → Signed) against your current package tiers (Bronze to Strategic). Adjust the stages to match whatever your BD Academy materials specify.</p>
   ${table}${navRow()}`;
 }
@@ -1114,7 +1141,7 @@ function wrapupTmFnlBd(){
 function recapHTML(){
   const lines = [];
   function add(label, val){ if(val) lines.push(`<div class="r-section"><div class="r-k">${esc(label)}</div><div class="r-v">${esc(val)}</div></div>`); }
-  lines.push(`<h3>${esc(roleLabel())} — Pre-Planning 27.28</h3><div class="r-k">AIESEC in Casablanca</div>`);
+  lines.push(`<h3>${esc(roleLabel())} — Pre-Planning 27.28</h3><div class="r-k">AIESEC in ${esc(lc||'Morocco')}</div>`);
   if(role==='lcp'){
     add('LC dream for 27.28', state.journal.dreamSentence);
     add('What will be true by July 2027', state.journal.dreamNumbers);
@@ -1138,7 +1165,7 @@ function bindRecapButtons(){
     const blob = new Blob([JSON.stringify({role,state},null,2)], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `preplanning-${role}-casablanca.json`;
+    a.download = `preplanning-${role}-${lcSlug()}.json`;
     a.click();
   });
   const ep = document.getElementById('exportPrint');
@@ -1230,11 +1257,22 @@ function renderRoleGrid(){
     el.addEventListener('click', ()=>{
       selectedRole = el.dataset.role;
       renderRoleGrid();
-      const btn = document.getElementById('startBtn');
-      btn.disabled = false;
-      btn.textContent = `Start as ${ROLES.find(r=>r.id===selectedRole).name} →`;
+      updateStartBtn();
     });
   });
+}
+function updateStartBtn(){
+  const btn = document.getElementById('startBtn');
+  if(lc && selectedRole){
+    btn.disabled = false;
+    btn.textContent = `Start as ${ROLES.find(r=>r.id===selectedRole).name} in ${lc} →`;
+  } else if(lc){
+    btn.disabled = true;
+    btn.textContent = 'Pick a role to start';
+  } else {
+    btn.disabled = true;
+    btn.textContent = 'Choose your LC and a role to start';
+  }
 }
 function startRole(r){
   role = r;
@@ -1244,20 +1282,28 @@ function startRole(r){
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('appShell').style.display = 'flex';
   document.getElementById('rolePillLabel').textContent = roleLabel();
+  document.getElementById('lcSubLabel').textContent = 'AIESEC in ' + lc;
   renderPanel();
   renderSteps();
 }
-document.getElementById('startBtn').addEventListener('click', ()=>{ if(selectedRole) startRole(selectedRole); });
+document.getElementById('lcSelectPrep').addEventListener('change', (e)=>{
+  lc = e.target.value || null;
+  updateStartBtn();
+});
+document.getElementById('startBtn').addEventListener('click', ()=>{ if(lc && selectedRole) startRole(selectedRole); });
 document.getElementById('switchRole').addEventListener('click', ()=>{
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('startScreen').style.display = 'flex';
   selectedRole = role;
+  document.getElementById('lcSelectPrep').value = lc || '';
   renderRoleGrid();
+  updateStartBtn();
 });
 document.getElementById('railToggle').addEventListener('click', ()=>{
   document.getElementById('stepsList').classList.toggle('open');
 });
 renderRoleGrid();
+updateStartBtn();
 </script>
 </body>
 </html>
