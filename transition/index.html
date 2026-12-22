@@ -197,6 +197,30 @@ table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
 .topbar .tb-lc{position:absolute; right:16px; font-size:11.5px; color:var(--paper-faint); display:flex; align-items:center; gap:8px;}
 .topbar .tb-lc button{background:none; border:none; color:var(--red-bright); font-weight:800; font-size:11px; padding:0;}
 @media (max-width:760px){ .topbar .tb-lc{display:none;} }
+
+.ops-decks{background:rgba(255,45,45,0.05); border:1px solid var(--red-line); border-radius:var(--radius-lg); padding:22px 24px; margin-bottom:22px;}
+.link-cards{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;}
+.link-card{display:flex; flex-direction:column; gap:3px; padding:12px 16px; border-radius:var(--radius-md); background:var(--ink-2); border:1px solid rgba(255,255,255,0.1); text-decoration:none; min-width:200px; flex:1 1 200px;}
+a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);}
+.link-card b{font-size:13.5px; color:#fff; overflow-wrap:anywhere;}
+.link-card span{font-size:12px; color:var(--paper-faint); line-height:1.4;}
+.topic-note{margin-top:14px; padding:12px 14px; border-radius:var(--radius-md); background:rgba(255,176,32,0.08); border:1px solid rgba(255,176,32,0.3); color:#ffd88a; font-size:13px; line-height:1.5;}
+.topic-img{margin:16px 0 0; }
+.topic-img img{display:block; width:100%; height:auto; border-radius:var(--radius-md); background:#fff;}
+.topic-img figcaption{font-size:12px; color:var(--paper-faint); margin-top:8px;}
+.swot-wrap{margin-top:16px;}
+.swot-title{font-size:13px; font-weight:800; margin-bottom:10px;}
+.swot-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.swot-cell{border-radius:var(--radius-md); padding:14px; border:1px solid rgba(255,255,255,0.08);}
+.swot-cell.s{background:rgba(46,230,166,0.06); border-color:rgba(46,230,166,0.22);}
+.swot-cell.w{background:rgba(255,176,32,0.06); border-color:rgba(255,176,32,0.22);}
+.swot-cell.o{background:rgba(90,160,255,0.06); border-color:rgba(90,160,255,0.22);}
+.swot-cell.t{background:rgba(255,45,45,0.06); border-color:var(--red-line);}
+.sw-label{font-size:11.5px; font-weight:800; margin-bottom:6px; display:block;}
+.swot-cell.s .sw-label{color:var(--good);} .swot-cell.w .sw-label{color:var(--warn);} .swot-cell.o .sw-label{color:#7fb2ff;} .swot-cell.t .sw-label{color:var(--red-bright);}
+.swot-cell textarea{width:100%; background:none; border:none; outline:none; color:var(--paper); font-size:13px; resize:vertical; min-height:64px; line-height:1.5; font-family:inherit;}
+.swot-cell textarea::placeholder{color:var(--paper-faint);}
+@media (max-width:760px){ .swot-grid{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -214,8 +238,8 @@ table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
 
 <div class="topbar">
   <div class="tb-tabs">
-    <a class="tb-tab active" href="./?v3">🔁 EB to EB transition</a>
-    <a class="tb-tab" href="../preplanning/?v3">🧭 Pre-planning</a>
+    <a class="tb-tab active" href="./?v4">🔁 EB to EB transition</a>
+    <a class="tb-tab" href="../preplanning/?v4">🧭 Pre-planning</a>
   </div>
   <div class="tb-lc"><span id="tbLcLabel">LC —</span><button id="tbSwitchLc">switch LC</button></div>
 </div>
@@ -243,7 +267,7 @@ table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
       </div>
       <button class="menu-toggle" id="railToggle">Menu ▾</button>
     </div>
-    <a class="back-link" href="../">← Back to the two paths</a>
+    <a class="back-link" href="../">← Back to the LC workspace</a>
     <div class="role-pill"><span id="roleLabel">—</span><button id="switchRole">switch</button></div>
     <ul class="rail-topics" id="topicsList"></ul>
     <div class="progress-wrap">
@@ -262,11 +286,10 @@ table.topic-table{border-collapse:collapse; width:100%; min-width:460px;}
 const ROLES = [
   {id:'ogv', emoji:'🌍', name:'LCVP oGV', desc:'Outgoing volunteer exchange'},
   {id:'ogt', emoji:'💼', name:'LCVP oGT', desc:'Outgoing talent exchange'},
-  {id:'igv', emoji:'🏠', name:'LCVP iGV (iCX)', desc:'Incoming volunteer & Global Home'},
+  {id:'igv', emoji:'🏠', name:'LCVP iCX', desc:'Incoming exchange (iGV, iGTa, iGTe)'},
   {id:'mkt', emoji:'📣', name:'LCVP MKT', desc:'Marketing & attraction'},
   {id:'tm', emoji:'🔁', name:'LCVP TM', desc:'Talent management / membership experience'},
   {id:'fnl', emoji:'💰', name:'LCVP F&L', desc:'Finance & legal'},
-  {id:'bd', emoji:'🤝', name:'LCVP BD&EwA', desc:'Business development & engagement'},
 ];
 
 const TOPICS = {
@@ -276,11 +299,11 @@ const TOPICS = {
       'Review the full oGV VP job description — weekly, monthly and quarterly responsibilities.',
       'Set the shared calendar through 31 Jan and agree who owns what until then.'
     ]},
-    {t:'Personal development', b:[
+    {t:'Personal development', swot:true, b:[
       'Run a strengths/weaknesses assessment and a leadership-style assessment on yourself.',
-      'Turn the results into your own personal SWOT and term goals.'
+      'Turn the results into your own personal SWOT (below) and term goals.'
     ]},
-    {t:'Program basics & customer flow', b:[
+    {t:'Program basics & customer flow', note:'Before you fill this in: open EXPA together and go through every step of the funnel, month by month, and the strategies that were implemented this term. Use the previous planning sheet to check what was planned against what happened.', b:[
       'Know the oGV value proposition, portfolio, subproducts and pricing.',
       'Walk every stage of the customer flow (SU → APL → APD → RE → FIN → CO) and what AIESEC\'s role is at each one.'
     ]},
@@ -289,19 +312,21 @@ const TOPICS = {
       'Current oGV IR partners: who they are, what\'s working, what to cut or pursue for LC2LC.',
       'The SnD (supply & demand) logic behind choosing a partner.'
     ]},
-    {t:'Standards & conversion', b:[
+    {t:'Standards & conversion', img:{src:'exchange-standards.png', alt:'The 18 exchange standards: preparation standards #1–#8, experience standards #9–#17, post-experience standard #18', caption:'The 18 exchange standards. #1–#3 and #18 sit with the sending entity, #4–#17 with the host entity.'}, b:[
       'Exchange standards at preparation and at experience, and the EP touchpoints at each phase.',
       'What actually drives APD→RE and RE→CO conversion for oGV.'
     ]},
-    {t:'Entity timeline, data & audit', b:[
+    {t:'Entity timeline, data & national tools', links:[{label:'CRM (automated)', desc:'The national CRM'},{label:'essence.aiesecmorocco.com', url:'https://essence.aiesecmorocco.com'},{label:'intel.aiesecmorocco.com', url:'https://intel.aiesecmorocco.com'}], b:[
       'Monthly focuses and performance peaks for oGV across the term.',
-      'Where to pull data — EXPA, Podio, DAAL.',
+      'Where to pull data: EXPA, plus the national tools below.',
+      'National CRM (automated): the current LCVP explains what it tracks and how the department uses it day to day.',
+      'essence.aiesecmorocco.com: the current LCVP explains what to check there (sign-ups, campaigns, APDs) and how often.',
+      'intel.aiesecmorocco.com: the current LCVP explains how to read the LC, university and penetration data.',
       'ECB/audit basics: the most common mistakes, and who to contact when something breaks.'
     ]},
-    {t:'Synergies', b:[
+    {t:'Synergies', links:[{label:'PDP tool', url:'https://docs.google.com/spreadsheets/d/1QhxubRWvNoIxsVxGr8R9aPepZORrKFrO3PVcX7B49OA/edit?usp=sharing', desc:'Make a copy for each MM: first O2O, then SMART personal and professional goals'}], b:[
       'MKT: campaign targeting and pre-attraction alignment.',
-      'MXP: PDP, MX standards, NMS, TC allocation.',
-      'oGT: shared EP handoffs and touchpoints between the two outgoing programs.'
+      'MXP: PDP (tool below), MX standards, NMS, TC allocation.'
     ]},
     {t:'Network', b:[
       'Why and how to cooperate with other LCs, and how to exploit the cluster.',
@@ -314,11 +339,11 @@ const TOPICS = {
       'Review the full oGT VP job description — weekly, monthly and quarterly responsibilities.',
       'Set the shared calendar through 31 Jan and agree who owns what until then.'
     ]},
-    {t:'Personal development', b:[
+    {t:'Personal development', swot:true, b:[
       'Run a strengths/weaknesses assessment and a leadership-style assessment on yourself.',
-      'Turn the results into your own personal SWOT and term goals.'
+      'Turn the results into your own personal SWOT (below) and term goals.'
     ]},
-    {t:'Program basics & customer flow', b:[
+    {t:'Program basics & customer flow', note:'Before you fill this in: open EXPA together and go through every step of the funnel, month by month, and the strategies that were implemented this term. Use the previous planning sheet to check what was planned against what happened.', b:[
       'Know the oGT value proposition, subproducts and pricing.',
       'Walk every stage of the customer flow (SU → APL → APD → RE → FIN → CO) and what AIESEC\'s role is at each one.'
     ]},
@@ -327,19 +352,21 @@ const TOPICS = {
       'Current oGT IR partners: who they are, what\'s working, what to cut or pursue for LC2LC.',
       'The SnD (supply & demand) logic behind choosing a partner.'
     ]},
-    {t:'Standards & conversion', b:[
+    {t:'Standards & conversion', img:{src:'exchange-standards.png', alt:'The 18 exchange standards: preparation standards #1–#8, experience standards #9–#17, post-experience standard #18', caption:'The 18 exchange standards. #1–#3 and #18 sit with the sending entity, #4–#17 with the host entity.'}, b:[
       'CV writing and matching — the points to check when matching a profile to an opportunity.',
       'Exchange standards at preparation and at experience, and what drives APD→RE and RE→CO conversion for oGT.'
     ]},
-    {t:'Entity timeline, data & audit', b:[
+    {t:'Entity timeline, data & national tools', links:[{label:'CRM (automated)', desc:'The national CRM'},{label:'essence.aiesecmorocco.com', url:'https://essence.aiesecmorocco.com'},{label:'intel.aiesecmorocco.com', url:'https://intel.aiesecmorocco.com'}], b:[
       'Monthly focuses and performance peaks for oGT across the term.',
-      'Where to pull data — EXPA, Podio, DAAL.',
+      'Where to pull data: EXPA, plus the national tools below.',
+      'National CRM (automated): the current LCVP explains what it tracks and how the department uses it day to day.',
+      'essence.aiesecmorocco.com: the current LCVP explains what to check there (sign-ups, campaigns, APDs) and how often.',
+      'intel.aiesecmorocco.com: the current LCVP explains how to read the LC, university and penetration data.',
       'ECB/audit basics: the most common mistakes, and who to contact when something breaks.'
     ]},
-    {t:'Synergies', b:[
+    {t:'Synergies', links:[{label:'PDP tool', url:'https://docs.google.com/spreadsheets/d/1QhxubRWvNoIxsVxGr8R9aPepZORrKFrO3PVcX7B49OA/edit?usp=sharing', desc:'Make a copy for each MM: first O2O, then SMART personal and professional goals'}], b:[
       'MKT: campaign targeting and pre-attraction alignment.',
-      'MXP: PDP, MX standards, NMS, TC allocation.',
-      'oGV: shared EP handoffs and touchpoints between the two outgoing programs.'
+      'MXP: PDP (tool below), MX standards, NMS, TC allocation.'
     ]},
     {t:'Network', b:[
       'Why and how to cooperate with other LCs, and how to exploit the cluster.',
@@ -349,29 +376,38 @@ const TOPICS = {
   igv: [
     {t:'Role & personal kickstart', b:[
       'Share your "why" and what you want transitioned; agree the transition calendar through 31 Jan.',
-      'Review the full iGV VP job description — weekly, monthly, quarterly responsibilities.'
+      'Review the full iCX VP job description — weekly, monthly, quarterly responsibilities.'
     ]},
-    {t:'Program basics', b:[
+    {t:'Personal development', swot:true, b:[
+      'Run a strengths/weaknesses assessment and a leadership-style assessment on yourself.',
+      'Turn the results into your own personal SWOT (below) and term goals.'
+    ]},
+    {t:'Program basics & customer flow', note:'Before you fill this in: open EXPA together and go through every step of the funnel, month by month, and the strategies that were implemented this term. Use the previous planning sheet to check what was planned against what happened.', b:[
       'iGV and Global Home value propositions, and the legalities that come with Global Home.',
-      'Your local market, customer persona and the full customer flow for incoming volunteers.'
+      'Your local market, customer persona and the full customer flow for incoming exchange (Opens → APL → ACC → APD → RE → FIN → CO).'
     ]},
     {t:'Sales knowledge (host side)', b:[
       'Pre-attraction market research (BANT) and the first-contact / follow-up routine with enablers.',
       'Partner standards at preparation and at experience, and how to track them.',
-      'Legalities: contracts with enablers, allegati, documents for host families.'
+      'Legalities: contracts with enablers, documents for host families.'
     ]},
-    {t:'SD knowledge (EP side)', b:[
+    {t:'Standards & SD knowledge (EP side)', img:{src:'exchange-standards.png', alt:'The 18 exchange standards: preparation standards #1–#8, experience standards #9–#17, post-experience standard #18', caption:'The 18 exchange standards. #1–#3 and #18 sit with the sending entity, #4–#17 with the host entity.'}, b:[
       'Current IR partners and the LC2LC standards you\'re expected to deliver.',
       'The selection funnel: APL → interview → ACC → APD.',
-      'Incoming-specific standards at preparation (visa, accommodation, arrival) and at experience.'
+      'Host-entity standards #4–#17 (expectations setting, visa, arrival, accommodation, first day of work…): who delivers each one and how it\'s tracked.'
     ]},
-    {t:'Entity timeline, data & tools', b:[
-      'Monthly focuses and performance peaks for iGV.',
-      'EXPA / Podio / DAAL, and the audit basics for incoming exchange.'
+    {t:'Entity timeline, data & national tools', links:[{label:'CRM (automated)', desc:'The national CRM'},{label:'essence.aiesecmorocco.com', url:'https://essence.aiesecmorocco.com'},{label:'intel.aiesecmorocco.com', url:'https://intel.aiesecmorocco.com'}], b:[
+      'Monthly focuses and performance peaks for iCX.',
+      'Where to pull data: EXPA, plus the national tools below.',
+      'National CRM (automated): the current LCVP explains what it tracks and how the department uses it day to day.',
+      'essence.aiesecmorocco.com: the current LCVP explains what to check there (sign-ups, campaigns, APDs) and how often.',
+      'intel.aiesecmorocco.com: the current LCVP explains how to read the LC, university and penetration data.',
+      'Audit basics for incoming exchange, and who to contact when something breaks.'
     ]},
-    {t:'Synergies', b:[
-      'Finance — both the sales side and the SD side of iGV.',
-      'MXP, and the internal Sales ↔ SD handoff inside your own area.'
+    {t:'Synergies', links:[{label:'PDP tool', url:'https://docs.google.com/spreadsheets/d/1QhxubRWvNoIxsVxGr8R9aPepZORrKFrO3PVcX7B49OA/edit?usp=sharing', desc:'Make a copy for each MM: first O2O, then SMART personal and professional goals'}], b:[
+      'Finance: both the sales side and the SD side of iCX.',
+      'MXP: PDP (tool below), MX standards, NMS, TC allocation.',
+      'The internal Sales ↔ SD handoff inside your own area.'
     ]},
     {t:'Network', b:[
       'Cooperation with other LCs and with the MC.'
@@ -472,45 +508,6 @@ const TOPICS = {
       'Cooperation with other LCs and with the MC.'
     ]},
   ],
-  bd: [
-    {t:'General BD education', b:[
-      'The role of BD, and your entity\'s current state — a quick SWOT of where BD stands in your LC.',
-      'How BD success actually gets measured and tracked.'
-    ]},
-    {t:'Portfolio management', b:[
-      'ER principles: GEP/GAP, partner types, pricing, sales methods.',
-      'The global portfolio (products, digital campaigns, CSR projects) and the national portfolio (products, structure, pricing, packages, conferences).',
-      'The global focus list — global and regional partners.'
-    ]},
-    {t:'Strategy management & execution', b:[
-      'The department\'s last 5 years: wins, learnings, teams, partners.',
-      'A market analysis — focus, why, and potential competitors — plus the LEADs transition (hot & cold).',
-      'Your sales tools and trackers, last term\'s goal achievement, and team management (roles, goals, KPIs, accountability).'
-    ]},
-    {t:'Account management', b:[
-      'CRM onboarding, and how account-management strategy changes depending on the account.',
-      'Partner persona — the specific profile of each partnership manager, and how to communicate with them — plus upselling.',
-      'Partner transition: profile, invoice date, ongoing initiatives, main struggles, advice.'
-    ]},
-    {t:'Stakeholders management', b:[
-      'Working with LCVPs, EST, AI, GCs and alumni.'
-    ]},
-    {t:'New sales', b:[
-      'This year\'s sales approach vs. last year\'s, and the results and learnings behind that shift.',
-      'Customer understanding — what to sell before and during a meeting, and how to improvise based on your BD knowledge.',
-      'The funnel: Suspect → Approached → Meeting → Proposal → Qualified → Negotiation → Closed.',
-      'Prospecting channels (email, cold calling, LinkedIn, events, referrals, webinars, collaboration) and core sales/proposal techniques.'
-    ]},
-    {t:'Project management', b:[
-      'The difference between BD project management and partner-engagement prep & delivery.',
-      'What worked and didn\'t across the last 3 terms, what needs delivering next term, and your team structure for it.'
-    ]},
-    {t:'Synergies management', b:[
-      'F&L: budget, invoicing, debt, contracts and legalities.',
-      'Exchanges: each product\'s value proposition, and IR supply & demand for GTa/GTe.',
-      'Platforms (POP, CRM/memberships, EXPA), Marketing/EwA (campaigns, events, strategic alliances), and MXP (membership stats, SONA).'
-    ]},
-  ],
 };
 
 /* ================= JOB DESCRIPTIONS ================= */
@@ -608,54 +605,20 @@ const JD = {
       'Weekly synergy meeting.'
     ]},
   ]},
-  bd: {grouped:[
-    {h:'Position summary', points:[
-      'Minimize effort and maximize the LC\'s impact by building strategic partnerships, securing resources, and strengthening relationships with external stakeholders — aligned with the LC\'s and the entity\'s vision.'
-    ]},
-    {h:'Strategic planning', points:[
-      'Develop and implement the LC\'s BD&EwA strategy aligned with national and global priorities.',
-      'Set clear, measurable objectives for revenue, partnership acquisition and external engagement.'
-    ]},
-    {h:'Market intelligence & innovation', points:[
-      'Research the market to spot trends, opportunities and potential partnerships.',
-      'Keep innovating the BD&EwA approach to stay competitive and relevant.'
-    ]},
-    {h:'Partnership management', points:[
-      'Identify, approach and secure partnerships with businesses and NGOs.',
-      'Maintain long-term partner relationships through consistent touchpoints, feedback and delivered value.',
-      'Customize and pitch proposals to each partner\'s specific needs.'
-    ]},
-    {h:'LC sales coach', points:[
-      'Coach the LC on a sales mindset across every key area and process.',
-      'Equip teams with the skills to integrate sales strategies effectively.'
-    ]},
-    {h:'Resource mobilization', points:[
-      'Drive initiatives to secure financial and in-kind support for LC activities and projects.',
-      'Collaborate with other LCVPs (TM, Finance) to leverage cross-functional synergies.'
-    ]},
-    {h:'EwA & project management', points:[
-      'Lead the planning and execution of external-facing events and EwA initiatives.',
-      'Make sure events are impactful, well-organized and deliver value to both participants and partners.'
-    ]},
-    {h:'Leadership & development', points:[
-      'Train and manage a team of BD middle managers.',
-      'Build a high-performance culture — clear expectations, feedback, recognition.',
-      'Keep a consistent routine balancing personal growth, professional growth and fulfillment — including monthly O2Os and PDPs with your MMs.'
-    ]},
-    {h:'Collaboration & synergy', points:[
-      'Act as the bridge between the LC and external stakeholders.',
-      'BCX: IR supply awareness, contribute to ICX opens, support ICX workflow and EP value delivery.',
-      'BGX: turn EwA participants into ELD applicants.',
-      'BD → MKT: UR B2B relations.',
-      'BD → F&L: revenue generation for sustainability, expense-minimizing services, ROI on initiatives.',
-      'BD → TM: help sell the AIESEC experience to potential members; leverage partnerships for spaces and facilities.'
-    ]},
-    {h:'Tracking & reporting', points:[
-      'Keep accurate records of partnerships, revenue and key metrics.',
-      'Prepare regular BD&EwA performance reports for your LCP, EB and LC.'
-    ]},
-  ]},
 };
+const OPS_DECKS = [
+  {label:'Our Operating System', url:'https://docs.google.com/presentation/d/13RgCBq2-IV2XrBHCZtK6qlaLcFp5M8Xv/edit?usp=sharing&ouid=100813354563521476530&rtpof=true&sd=true', desc:'Presentation'},
+  {label:'MoGX framework', url:'https://docs.google.com/presentation/d/1Meo0UOemlGgmrjMp6V5X_F-ANC_k0I47/edit?usp=sharing&ouid=100813354563521476530&rtpof=true&sd=true', desc:'Presentation'},
+];
+function linkCards(list){
+  return `<div class="link-cards">${list.map(l=> l.url
+    ? `<a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.label)} ↗</b>${l.desc?`<span>${esc(l.desc)}</span>`:''}</a>`
+    : `<div class="link-card"><b>${esc(l.label)}</b>${l.desc?`<span>${esc(l.desc)}</span>`:''}</div>`).join('')}</div>`;
+}
+function topExtrasHTML(r){
+  if(!['ogv','ogt','igv'].includes(r)) return '';
+  return `<div class="ops-decks"><div class="jd-eyebrow">Start here</div><p class="jd-lede">Open both presentations before the topics below. Everything else builds on them.</p>${linkCards(OPS_DECKS)}</div>`;
+}
 function jdHTML(r){
   const jd = JD[r];
   if(!jd) return '';
@@ -682,7 +645,7 @@ function jdHTML(r){
 /* ================= STATE ================= */
 let role = null;
 let state = null;
-function storageKey(r){ return 'ebtransition2728:'+r; }
+function storageKey(r){ return 'ebtransition2728:'+String(window.__EB_LC||'lc').toLowerCase().replace(/[^a-z0-9]+/g,'-')+':'+r; }
 function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function blankAnswers(topics){ return topics.map(tp => tp.b.map(()=>'').concat([''])); }
 function blankState(r){
@@ -775,6 +738,7 @@ function renderPanel(){
     <div class="eyebrow">EB to EB transition — ${esc(roleInfo.name)}</div>
     <h2>What you need to know before pre-planning</h2>
     <p class="intro">Condensed from the national VP2VP transition framework — the fundamentals, not the full curriculum. Go through each one with your predecessor or MCVP, mark it once you actually understand it (not just read it), and flag anything that still needs a conversation.</p>
+    ${topExtrasHTML(role)}
     ${jdHTML(role)}
   `;
   topics.forEach((tp,i)=>{
@@ -787,6 +751,9 @@ function renderPanel(){
           </div>
           <button class="done-toggle" data-i="${i}" title="Mark as understood">✓</button>
         </div>
+        ${tp.note?`<div class="topic-note">${esc(tp.note)}</div>`:''}
+        ${tp.img?`<figure class="topic-img"><img src="${esc(tp.img.src)}" alt="${esc(tp.img.alt)}" loading="lazy"><figcaption>${esc(tp.img.caption)}</figcaption></figure>`:''}
+        ${tp.links?linkCards(tp.links):''}
         <div class="topic-table-wrap">
           <table class="topic-table">
             <thead><tr><th>What to know</th><th>Your answer / data</th></tr></thead>
@@ -804,6 +771,7 @@ function renderPanel(){
             </tbody>
           </table>
         </div>
+        ${tp.swot?swotHTML(i):''}
       </div>
     `;
   });
@@ -812,6 +780,16 @@ function renderPanel(){
   bindPanel();
 }
 
+function swotHTML(i){
+  const sw = (state.swot && state.swot[i]) || {};
+  const cell = (k, cls, label, ph) => `<div class="swot-cell ${cls}"><span class="sw-label">${label}</span><textarea data-swot="${i}|${k}" placeholder="${ph}">${esc(sw[k]||'')}</textarea></div>`;
+  return `<div class="swot-wrap"><div class="swot-title">Your personal SWOT</div><div class="swot-grid">
+    ${cell('s','s','Strengths','What you bring to this role')}
+    ${cell('w','w','Weaknesses','What could hold you back')}
+    ${cell('o','o','Opportunities','What you can use this term')}
+    ${cell('t','t','Threats','What could get in your way')}
+  </div></div>`;
+}
 function recapHTML(){
   const topics = TOPICS[role];
   const n = state.done.filter(Boolean).length;
@@ -827,7 +805,7 @@ function recapHTML(){
       <div class="export-row">
         <button class="btn btn-ghost" id="exportBtn">Export as JSON</button>
         <button class="btn btn-ghost" id="printBtn">Save / print PDF</button>
-        <a class="btn btn-primary" href="../">Continue to pre-planning →</a>
+        <a class="btn btn-primary" href="../preplanning/?v4">Continue to pre-planning →</a>
       </div>
     </div>
   `;
@@ -843,6 +821,15 @@ function bindPanel(){
       renderPanel();
     });
   });
+  document.querySelectorAll('[data-swot]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const [i,k] = el.dataset.swot.split('|');
+      state.swot = state.swot || {};
+      state.swot[i] = state.swot[i] || {};
+      state.swot[i][k] = el.value;
+      save();
+    });
+  });
   document.querySelectorAll('.topic-table textarea').forEach(el=>{
     el.addEventListener('input', ()=>{
       state.answers[parseInt(el.dataset.i)][parseInt(el.dataset.j)] = el.value;
@@ -856,7 +843,8 @@ function bindPanel(){
       topic: tp.t,
       understood: state.done[i],
       rows: tp.b.map((b,j)=>({point:b, answer: state.answers[i][j]||''})),
-      flag: state.answers[i][tp.b.length]||''
+      flag: state.answers[i][tp.b.length]||'',
+      swot: tp.swot ? ((state.swot||{})[i]||{}) : undefined
     }))};
     const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
     const a = document.createElement('a');
