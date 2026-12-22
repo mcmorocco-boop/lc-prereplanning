@@ -143,6 +143,37 @@ main{flex:1; min-width:0; display:flex; justify-content:center; padding:46px 28p
 }
 .subtab.active{background:var(--red); border-color:var(--red); color:#fff;}
 
+/* fillable mini-tables (IR distribution, focus projects × SDG, opportunities) */
+.mini-table-wrap{overflow-x:auto; border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); -webkit-overflow-scrolling:touch;}
+table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-size:12.5px;}
+.mini-table thead th{
+  text-align:left; font-weight:700; color:var(--paper-faint); padding:10px 10px; font-size:11.5px;
+  border-bottom:1px solid rgba(255,255,255,0.1); white-space:nowrap; background:rgba(255,255,255,0.02);
+}
+.mini-table tbody td, .mini-table tfoot td{padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.05); vertical-align:middle;}
+.mini-table tbody tr:last-child td{border-bottom:none;}
+.mini-table .t-name{font-weight:600; color:#fff; white-space:nowrap;}
+.mini-table .t-sdg{color:var(--paper-faint); white-space:nowrap;}
+.mini-table .t-calc{color:var(--red-bright); font-weight:700; white-space:nowrap;}
+.mini-table .t-total{color:#fff; font-weight:800;}
+.mini-table tfoot td{color:var(--paper-dim); font-weight:700; font-size:12px;}
+.t-input{
+  width:84px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:7px;
+  color:#fff; font-size:12.5px; padding:6px 8px; outline:none; font-family:inherit;
+}
+.t-input:focus{border-color:var(--red);}
+.t-input.t-wide{width:140px;}
+.t-input.t-num{width:60px;}
+.t-select{
+  background:var(--ink-2); border:1px solid rgba(255,255,255,0.1); border-radius:7px; color:var(--paper-dim);
+  font-size:12px; padding:6px 6px; outline:none; font-family:inherit;
+}
+.row-del{
+  background:none; border:none; color:var(--paper-faint); font-size:13px; padding:4px 6px; border-radius:6px;
+}
+.row-del:hover{color:var(--red-bright); background:rgba(255,45,45,0.1);}
+.add-row{padding:9px 16px; font-size:12.5px;}
+
 /* nav buttons */
 .nav-btns{display:flex; justify-content:space-between; gap:12px; margin-top:40px;}
 .btn{
@@ -264,10 +295,18 @@ const STEPS = [
 ];
 const DEPTS = ['LCP','F&L','TM','MKT','BD','EwA','oGT','iGT','oGTa','iGTa','oGTe','iGTe','oGV','iGV','Others'];
 const PROGRAMS = [
-  {id:'oGV', name:'oGV', last:'Volunteer'},
-  {id:'oGTa', name:'oGTa', last:'Talent'},
-  {id:'oGTe', name:'oGTe', last:'Teacher'},
-  {id:'iGV', name:'iGV', last:'Volunteer (incoming)'},
+  {id:'oGV', name:'oGV', last:'Volunteer', table:'project_ir'},
+  {id:'oGTa', name:'oGTa', last:'Talent', table:'ir'},
+  {id:'oGTe', name:'oGTe', last:'Teacher', table:'ir'},
+  {id:'iGV', name:'iGV', last:'Volunteer (incoming)', table:'opportunities'},
+];
+// oGV's fixed focus-project list, each already mapped to its SDG target (from the master sheet)
+const FOCUS_PROJECTS = [
+  ['heartbeat','SDG 3.4'],['explorer','SDG 4.1'],['happy bus','SDG 4.2'],['fingerprint','SDG 4.4'],
+  ['global classroom','SDG 4.6'],['youth 4 impact','SDG 4.7'],['raise your voice','SDG 5.1'],
+  ['skill up!','SDG 8.6'],['on the map','SDG 8.9'],['equify','SDG 10.2'],['eco city','SDG 12.8'],
+  ['eat 4 change','SDG 12.8'],['green leaders','SDG 13.3'],['aquatica','SDG 14.1'],['rooted','SDG 15.5'],
+  ['myself, my world','SDG 17.16'],['scale up!','SDG 17.17'],
 ];
 const FINANCE_CHECKS = [
   ['budgetBeforeTerm','Budget approved before term started'],
@@ -288,7 +327,12 @@ function blankState(){
     hr:{depts:Object.fromEntries(DEPTS.map(d=>[d,''])),dismissed:'',resigned:'',rrPct:'',toPct:'',rnrObjective:''},
     mxp:{leads:'',applicants:'',accepted:'',approvals:'',realised:'',alumni:'',shortTerm:'',midTerm:'',longTerm:'',nextStep:''},
     mkt:{suGV:'',suGTa:'',suGTe:'',suApps:'',suAccepted:'',suApprovals:'',mainSource:'',whatToChange:''},
-    exchange:Object.fromEntries(PROGRAMS.map(p=>[p.id,{leads:'',applicants:'',accepted:'',approvals:'',realised:'',comment:''}])),
+    exchange:Object.fromEntries(PROGRAMS.map(p=>{
+      const base = {leads:'',applicants:'',accepted:'',approvals:'',realised:'',comment:'', irRows:[]};
+      if(p.table==='project_ir') base.projectRows = FOCUS_PROJECTS.map(([name,sdg])=>({name,sdg,apd:''}));
+      if(p.table==='opportunities') base.oppRows = [];
+      return [p.id, base];
+    })),
     wrapup:{www:'',ebi:'',priorities:''},
   };
 }
@@ -304,6 +348,18 @@ function load(lc){
   const raw = localStorage.getItem('compass:'+lc);
   if(raw){ const d = JSON.parse(raw); state = Object.assign(blankState(), d.state); stepIndex = d.stepIndex||0; }
   else { state = blankState(); stepIndex = 0; }
+  normalizeExchange();
+}
+// Backfills any exchange sub-tables missing from an older saved state (new fields added after the first save).
+function normalizeExchange(){
+  PROGRAMS.forEach(p=>{
+    const ex = state.exchange[p.id] = state.exchange[p.id] || {};
+    if(!Array.isArray(ex.irRows)) ex.irRows = [];
+    if(p.table==='project_ir' && !Array.isArray(ex.projectRows)){
+      ex.projectRows = FOCUS_PROJECTS.map(([name,sdg])=>({name,sdg,apd:''}));
+    }
+    if(p.table==='opportunities' && !Array.isArray(ex.oppRows)) ex.oppRows = [];
+  });
 }
 
 /* ================= START SCREEN ================= */
@@ -398,7 +454,7 @@ function setPath(path, val){
 }
 function bindInputs(container){
   container.querySelectorAll('input[data-path], textarea[data-path]').forEach(el=>{
-    el.addEventListener('input', ()=>{ setPath(el.dataset.path, el.value); save(); renderSteps(); updateLiveNumbers(); });
+    el.addEventListener('input', ()=>{ setPath(el.dataset.path, el.value); save(); renderSteps(); updateLiveNumbers(); recomputeExchangeCalcs(container); });
   });
   container.querySelectorAll('.chip[data-check]').forEach(el=>{
     el.addEventListener('click', ()=>{
@@ -426,7 +482,7 @@ function renderPanel(){
   bindNav();
   updateLiveNumbers();
   if(s.id==='hr') bindDeptTabs();
-  if(s.id==='exchange') bindProgramTabs();
+  if(s.id==='exchange'){ bindProgramTabs(); bindExchangeTables(panel); }
   if(s.id==='wrapup') bindWrapupExtras();
 }
 
@@ -626,6 +682,9 @@ function exchangeView(){
       ${numField('Realised','exchange.'+p.id+'.realised')}
     </div>
     <div class="conv-row"><div class="conv-pill">Lead → Realised <b data-conv="exchange.${p.id}.realised|exchange.${p.id}.leads">—</b></div></div>
+    ${p.table==='project_ir' ? projectTableHTML(p) : ''}
+    ${(p.table==='project_ir' || p.table==='ir') ? irTableHTML(p) : ''}
+    ${p.table==='opportunities' ? oppTableHTML(p) : ''}
     <div class="block">${journalField('One comment on '+p.name+'\'s term','exchange.'+p.id+'.comment')}</div>
     ${navRow()}
   `;
@@ -634,6 +693,155 @@ function bindProgramTabs(){
   document.querySelectorAll('.subtab[data-sub]').forEach(btn=>{
     btn.addEventListener('click', ()=>{ subtabIndex = parseInt(btn.dataset.sub); renderPanel(); });
   });
+}
+
+/* ---- Focus project × SDG table (oGV only) ---- */
+function projectTableHTML(p){
+  const rows = state.exchange[p.id].projectRows;
+  const body = rows.map((r,i)=>`<tr>
+      <td class="t-name">${esc(r.name)}</td>
+      <td class="t-sdg">${esc(r.sdg)}</td>
+      <td><input type="number" inputmode="numeric" placeholder="0" data-path="exchange.${p.id}.projectRows.${i}.apd" value="${r.apd}" class="t-input"></td>
+      <td class="t-calc" data-calc="proj-pct:${p.id}:${i}">—</td>
+    </tr>`).join('');
+  return `<div class="block">
+    <div class="block-title">Focus projects × SDG — #APD per project</div>
+    <p class="intro" style="margin-top:-4px;">Fixed project list from the master sheet. Drop in how many approvals (#APD) each project brought this term — contribution % is calculated for you.</p>
+    <div class="mini-table-wrap">
+      <table class="mini-table">
+        <thead><tr><th>Project</th><th>SDG</th><th>#APD</th><th>% of total</th></tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot><tr><td colspan="2">Total approvals</td><td class="t-total" data-calc="proj-total:${p.id}">0</td><td></td></tr></tfoot>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ---- IR partner distribution table (oGV, oGTa, oGTe) ---- */
+function irTableHTML(p){
+  const rows = state.exchange[p.id].irRows;
+  const body = rows.map((r,i)=>`<tr>
+      <td><input type="text" placeholder="Entity" data-path="exchange.${p.id}.irRows.${i}.entity" value="${esc(r.entity)}" class="t-input t-wide"></td>
+      <td><input type="text" placeholder="LC" data-path="exchange.${p.id}.irRows.${i}.lc" value="${esc(r.lc)}" class="t-input"></td>
+      <td><input type="number" inputmode="numeric" placeholder="0" data-path="exchange.${p.id}.irRows.${i}.approvals" value="${r.approvals}" class="t-input t-num"></td>
+      <td class="t-calc" data-calc="ir-pctapd:${p.id}:${i}">—</td>
+      <td><input type="number" inputmode="numeric" placeholder="0" data-path="exchange.${p.id}.irRows.${i}.realisations" value="${r.realisations}" class="t-input t-num"></td>
+      <td class="t-calc" data-calc="ir-pctrea:${p.id}:${i}">—</td>
+      <td class="t-calc" data-calc="ir-cr:${p.id}:${i}">—</td>
+      <td>
+        <select data-path="exchange.${p.id}.irRows.${i}.partner" class="t-select">
+          <option value="" ${!r.partner?'selected':''}>—</option>
+          <option value="yes" ${r.partner==='yes'?'selected':''}>Current partner</option>
+          <option value="no" ${r.partner==='no'?'selected':''}>Not yet</option>
+        </select>
+      </td>
+      <td><button type="button" class="row-del" data-remove-ir="${p.id}:${i}" title="Remove entity">✕</button></td>
+    </tr>`).join('');
+  return `<div class="block">
+    <div class="block-title">IR distribution — partner entities</div>
+    <p class="intro" style="margin-top:-4px;">One row per partner organisation you exchanged with this term.</p>
+    <div class="mini-table-wrap">
+      <table class="mini-table">
+        <thead><tr><th>Entity</th><th>LC</th><th>Approvals</th><th>% APD</th><th>Realised</th><th>% Rea</th><th>%CR</th><th>Partner?</th><th></th></tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot><tr><td colspan="2">Totals</td><td class="t-total" data-calc="ir-totalapd:${p.id}">0</td><td></td><td class="t-total" data-calc="ir-totalrea:${p.id}">0</td><td colspan="3"></td></tr></tfoot>
+      </table>
+    </div>
+    <button type="button" class="btn btn-ghost add-row" data-add-ir="${p.id}" style="margin-top:12px;">+ Add partner entity</button>
+  </div>`;
+}
+
+/* ---- Opportunities table (iGV) ---- */
+function oppTableHTML(p){
+  const rows = state.exchange[p.id].oppRows;
+  const body = rows.map((r,i)=>`<tr>
+      <td><input type="text" placeholder="Opportunity" data-path="exchange.${p.id}.oppRows.${i}.name" value="${esc(r.name)}" class="t-input t-wide"></td>
+      <td><input type="text" placeholder="Partner" data-path="exchange.${p.id}.oppRows.${i}.partner" value="${esc(r.partner)}" class="t-input t-wide"></td>
+      <td><input type="text" placeholder="SDG" data-path="exchange.${p.id}.oppRows.${i}.sdg" value="${esc(r.sdg)}" class="t-input"></td>
+      <td><input type="number" inputmode="numeric" placeholder="0" data-path="exchange.${p.id}.oppRows.${i}.opens" value="${r.opens}" class="t-input t-num"></td>
+      <td><input type="number" inputmode="numeric" placeholder="0" data-path="exchange.${p.id}.oppRows.${i}.matched" value="${r.matched}" class="t-input t-num"></td>
+      <td class="t-calc" data-calc="opp-match:${p.id}:${i}">—</td>
+      <td><button type="button" class="row-del" data-remove-opp="${p.id}:${i}" title="Remove">✕</button></td>
+    </tr>`).join('');
+  return `<div class="block">
+    <div class="block-title">Opportunities — per partner, per SDG</div>
+    <p class="intro" style="margin-top:-4px;">One row per opportunity: who it's with, which SDG it serves, how many openings got matched.</p>
+    <div class="mini-table-wrap">
+      <table class="mini-table">
+        <thead><tr><th>Opportunity</th><th>Partner</th><th>SDG</th><th>Opens</th><th>Matched</th><th>% matched</th><th></th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+    <button type="button" class="btn btn-ghost add-row" data-add-opp="${p.id}" style="margin-top:12px;">+ Add opportunity</button>
+  </div>`;
+}
+
+/* Recomputes every [data-calc] cell from current state, without touching any input — safe to call on every keystroke. */
+function recomputeExchangeCalcs(container){
+  const cells = container.querySelectorAll('[data-calc]');
+  if(!cells.length) return;
+  // pre-compute totals once per program referenced
+  const totals = {};
+  function totalsFor(pid){
+    if(totals[pid]) return totals[pid];
+    const ex = state.exchange[pid];
+    const t = {
+      proj: (ex.projectRows||[]).reduce((s,r)=>s+num(r.apd),0),
+      irApd: (ex.irRows||[]).reduce((s,r)=>s+num(r.approvals),0),
+      irRea: (ex.irRows||[]).reduce((s,r)=>s+num(r.realisations),0),
+    };
+    totals[pid] = t; return t;
+  }
+  const pctStr = (a,b)=> b ? (Math.round(a/b*1000)/10)+'%' : '—';
+  cells.forEach(cell=>{
+    const [kind, pid, idxStr] = cell.dataset.calc.split(':');
+    const i = idxStr!==undefined ? parseInt(idxStr) : null;
+    const t = pid ? totalsFor(pid) : null;
+    const ex = pid ? state.exchange[pid] : null;
+    switch(kind){
+      case 'proj-pct': cell.textContent = pctStr(num(ex.projectRows[i].apd), t.proj); break;
+      case 'proj-total': cell.textContent = t.proj; break;
+      case 'ir-pctapd': cell.textContent = pctStr(num(ex.irRows[i].approvals), t.irApd); break;
+      case 'ir-pctrea': cell.textContent = pctStr(num(ex.irRows[i].realisations), t.irRea); break;
+      case 'ir-cr': { const r = ex.irRows[i]; cell.textContent = pctStr(num(r.realisations), num(r.approvals)); break; }
+      case 'ir-totalapd': cell.textContent = t.irApd; break;
+      case 'ir-totalrea': cell.textContent = t.irRea; break;
+      case 'opp-match': { const r = ex.oppRows[i]; cell.textContent = pctStr(num(r.matched), num(r.opens)); break; }
+    }
+  });
+}
+
+function bindExchangeTables(container){
+  container.querySelectorAll('[data-add-ir]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.exchange[btn.dataset.addIr].irRows.push({entity:'',lc:'',approvals:'',realisations:'',partner:''});
+      save(); renderPanel();
+    });
+  });
+  container.querySelectorAll('[data-remove-ir]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const [pid,idx] = btn.dataset.removeIr.split(':');
+      state.exchange[pid].irRows.splice(parseInt(idx),1);
+      save(); renderPanel();
+    });
+  });
+  container.querySelectorAll('[data-add-opp]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.exchange[btn.dataset.addOpp].oppRows.push({name:'',partner:'',sdg:'',opens:'',matched:''});
+      save(); renderPanel();
+    });
+  });
+  container.querySelectorAll('[data-remove-opp]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const [pid,idx] = btn.dataset.removeOpp.split(':');
+      state.exchange[pid].oppRows.splice(parseInt(idx),1);
+      save(); renderPanel();
+    });
+  });
+  container.querySelectorAll('.mini-table select[data-path]').forEach(el=>{
+    el.addEventListener('change', ()=>{ setPath(el.dataset.path, el.value); save(); renderSteps(); });
+  });
+  recomputeExchangeCalcs(container);
 }
 
 function wrapupView(){
