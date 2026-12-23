@@ -375,6 +375,39 @@ button.subtab:focus-visible, .plan-tab:focus-visible, .map-card:focus-visible, .
   .fw-trio, .ewa-grid{grid-template-columns:1fr;}
 }
 @media print{ .topbar, .plan-tabs{display:none !important;} }
+
+/* strategy tab, HAKI "My focuses" style */
+.sp-card{border:1px solid var(--red-line); border-radius:18px; background:rgba(26,18,18,0.7); padding:20px 22px; margin-bottom:18px; box-shadow:inset 0 1px 0 rgba(255,60,60,0.12);}
+.sp-k{font-size:12px; font-weight:800; color:var(--paper-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px;}
+.sp-src{font-size:12.5px; color:var(--paper-faint); margin:-4px 0 14px; line-height:1.45;}
+.sp-src b{color:var(--paper-dim);}
+.sp-grid{display:grid; grid-template-columns:1fr 1.15fr 0.85fr; gap:12px;}
+.sp-grid label{display:flex; flex-direction:column; gap:7px;}
+.sp-grid label span{font-size:11px; font-weight:800; color:var(--paper-faint); text-transform:uppercase; letter-spacing:0.05em;}
+.sp-grid .fw-input{padding:12px 14px; font-size:14px;}
+.sp-name{font-weight:800; font-size:15px !important;}
+.map.map-single{display:block; padding:22px 18px;}
+.map-single .map-row{padding-left:0;}
+.map-single .map-row::before, .map-single .map-row::after{display:none;}
+.map-pill.is-done{border-left-color:var(--good); color:#bdf5e3;}
+.sp-head{display:flex; justify-content:space-between; align-items:baseline;}
+.sp-count{font-size:13px; font-weight:800; color:var(--paper-dim);}
+.tt-row{display:grid; grid-template-columns:1fr 1fr 1fr 0.9fr 1.05fr; gap:10px; align-items:start; margin-bottom:10px;}
+.tt-headrow span{font-size:11px; font-weight:800; color:var(--paper-faint); text-transform:uppercase; letter-spacing:0.05em;}
+.tt-row .fw-input{min-height:40px;}
+.tt-status{display:flex; gap:6px; align-items:center;}
+.tt-status select{flex:1;}
+.tt-status select.st-done{border-color:rgba(46,230,166,0.45); color:#bdf5e3;}
+.tt-status select.st-doing{border-color:rgba(255,176,32,0.45); color:#ffd88a;}
+.tt-new{padding-top:12px; border-top:1px dashed rgba(255,255,255,0.1); margin-bottom:0;}
+.tt-new .btn{min-height:40px; white-space:nowrap;}
+.fw-input.need{border-color:var(--red) !important;}
+input[type=date].fw-input{color-scheme:dark;}
+@media (max-width:880px){
+  .sp-grid, .tt-row{grid-template-columns:1fr;}
+  .tt-headrow{display:none;}
+  .tt-row:not(.tt-new){padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.06);}
+}
 </style>
 </head>
 <body>
@@ -391,8 +424,8 @@ button.subtab:focus-visible, .plan-tab:focus-visible, .map-card:focus-visible, .
 
 <div class="topbar">
   <div class="tb-tabs">
-    <a class="tb-tab" href="../transition/?v4">🔁 EB to EB transition</a>
-    <a class="tb-tab active" href="./?v4">🧭 Pre-planning</a>
+    <a class="tb-tab" href="../transition/?v5">🔁 EB to EB transition</a>
+    <a class="tb-tab active" href="./?v5">🧭 Pre-planning</a>
   </div>
   <div class="tb-lc"><span id="tbLcLabel">LC —</span><button id="tbSwitchLc">switch LC</button></div>
 </div>
@@ -530,9 +563,21 @@ function lcSlug(){ return (lc||'lc').toLowerCase().replace(/[^a-z0-9]+/g,'-').re
 function storageKey(r){ return 'prep2728v2:'+lcSlug()+':'+r; }
 function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){} }
 
-function blankStrategy(){
-  return { name:'', lags:blanks(3), desc:'', whyImpact:'', whyOrg:'', whyDisrupt:'',
-    tactics:[0,1,2].map(()=>({name:'', leads:blanks(3), steps:[{what:'',ddl:''}]})) };
+function blankStrategy(){ return { name:'', objective:'', target:'', tactics:[] }; }
+function migrateStrategy(st){
+  // older saves used the long 4DX form (LAGs, description, fixed tactics with lead KPIs and steps)
+  if(st && st.objective===undefined){
+    const old = st;
+    const tactics = (old.tactics||[]).filter(t=>t && hasContent(t)).map(t=>({
+      name:t.name||'',
+      steps:(t.steps||[]).filter(x=>hasContent(x)).map(x=>x.what+(x.ddl?` (${x.ddl})`:'')).join('\n'),
+      kpi:(t.leads||[]).filter(x=>!isBlank(x)).join(', '),
+      ddl:'', status:''
+    }));
+    return { name:old.name||'', objective:old.desc||'', target:(old.lags||[]).filter(x=>!isBlank(x)).join(', '), tactics };
+  }
+  if(!Array.isArray(st.tactics)) st.tactics = [];
+  return st;
 }
 function blankState(r){
   const s = { journal:{}, misc:{}, plan:{wig:blanks(3), strategies:[blankStrategy(),blankStrategy(),blankStrategy()]} };
@@ -590,7 +635,10 @@ function deepFill(target, fresh){
 function load(r){
   let s = null;
   try{ const raw = localStorage.getItem(storageKey(r)); if(raw) s = JSON.parse(raw); }catch(e){}
-  return s ? deepFill(s, blankState(r)) : blankState(r);
+  if(!s) return blankState(r);
+  deepFill(s, blankState(r));
+  s.plan.strategies = [0,1,2].map(k=>migrateStrategy(s.plan.strategies[k] || blankStrategy()));
+  return s;
 }
 
 /* ================= field builders ================= */
@@ -1229,34 +1277,33 @@ function sourceOf(i){
 }
 function planProgress(){
   let total = 0, done = 0;
-  state.plan.strategies.forEach(s=>{
-    const checks = [s.name, s.lags, s.desc, [s.whyImpact,s.whyOrg,s.whyDisrupt]];
-    s.tactics.forEach(t=>{ checks.push(t.name, t.leads, t.steps); });
-    checks.forEach(c=>{ total++; if(hasContent(c)) done++; });
+  state.plan.strategies.forEach(st=>{
+    [st.name, st.objective, st.target].forEach(c=>{ total++; if(!isBlank(c)) done++; });
+    total++; if(st.tactics.some(t=>!isBlank(t.name))) done++;
   });
   return total ? Math.round(done/total*100) : 0;
 }
 function planTab(){ const t = state.misc.planTab; return (t==='0'||t==='1'||t==='2') ? t : 'map'; }
 
+function mapRowHTML(i, interactive){
+  const st = state.plan.strategies[i];
+  const set = !isBlank(st.name);
+  const tactics = st.tactics.filter(t=>!isBlank(t.name));
+  const pills = tactics.length
+    ? tactics.map(t=>`<div class="map-pill ${t.status==='done'?'is-done':''}">${t.status==='done'?'✓ ':''}${esc(t.name)}</div>`).join('')
+    : `<div class="map-pill empty">Add tactics in the Strategy ${i+1} tab</div>`;
+  return `<div class="map-row">
+    <div class="map-card ${set?'set':''}" ${interactive?`data-plan-tab="${i}" role="button" tabindex="0"`:''}>
+      <div class="mc-k">Strategy ${i+1}</div>
+      <div class="mc-v">${set ? esc(st.name) : '+ Set this strategy'}</div>
+      ${!isBlank(st.target)?`<div class="mc-src">${esc(st.target)}</div>`:''}
+    </div>
+    <div class="map-link"></div>
+    <div class="map-tactics">${pills}</div>
+  </div>`;
+}
 function mapHTML(interactive){
   const pctv = planProgress();
-  const rows = state.plan.strategies.map((s,i)=>{
-    const src = sourceOf(i);
-    const set = !isBlank(s.name);
-    const tactics = s.tactics.filter(t=>!isBlank(t.name));
-    const pills = tactics.length
-      ? tactics.map(t=>`<div class="map-pill">${esc(t.name)}</div>`).join('')
-      : `<div class="map-pill empty">Add tactics in the Strategy ${i+1} tab</div>`;
-    return `<div class="map-row">
-      <div class="map-card ${set?'set':''}" ${interactive?`data-plan-tab="${i}" role="button" tabindex="0"`:''}>
-        <div class="mc-k">Strategy ${i+1}</div>
-        <div class="mc-v">${set ? esc(s.name) : '+ Set this strategy'}</div>
-        ${!isBlank(src.text)?`<div class="mc-src">Answers: ${esc(src.text)}</div>`:''}
-      </div>
-      <div class="map-link"></div>
-      <div class="map-tactics">${pills}</div>
-    </div>`;
-  }).join('');
   return `<div class="map">
     <div class="map-root">
       <div class="avatar">${esc(ROLE_SHORT[role])}</div>
@@ -1264,7 +1311,7 @@ function mapHTML(interactive){
       <div class="mr-sub">AIESEC in ${esc(lc||'')}</div>
       <div class="mr-bar"><div class="mr-track"><span data-calc="planbar" style="width:${pctv}%"></span></div><em data-calc="planpct">${pctv}%</em></div>
     </div>
-    <div class="map-rows">${rows}</div>
+    <div class="map-rows">${[0,1,2].map(i=>mapRowHTML(i, interactive)).join('')}</div>
   </div>`;
 }
 
@@ -1277,34 +1324,52 @@ function fwInput(path, placeholder){
 function fwText(path, placeholder){
   return `<textarea class="fw-input" rows="2" data-path="${path}" placeholder="${esc(placeholder||'')}">${esc(getPath(state,path))}</textarea>`;
 }
+const TACTIC_STATUS = [['todo','Not started'],['doing','In progress'],['done','Done']];
 function strategyForm(i){
-  const s = state.plan.strategies[i];
+  const st = state.plan.strategies[i];
   const base = `plan.strategies.${i}`;
   const src = sourceOf(i);
-  const tactics = s.tactics.map((t,ti)=>{
-    const steps = t.steps.map((st,k)=>`<div class="fw-step">
-        <input type="text" class="fw-input" data-path="${base}.tactics.${ti}.steps.${k}.what" value="${esc(st.what)}" placeholder="Specific action step (the what)">
-        <input type="text" class="fw-input fw-ddl" data-path="${base}.tactics.${ti}.steps.${k}.ddl" value="${esc(st.ddl)}" placeholder="Deadline">
-        <button type="button" class="row-del" data-del-step="${i}|${ti}|${k}" aria-label="Remove step">✕</button>
-      </div>`).join('');
-    return `<div class="fw-tactic">
-      ${fwRow(`Tactic ${ti+1}`, fwInput(`${base}.tactics.${ti}.name`, 'Name the tactic'))}
-      ${fwRow('Lead KPIs', `<div class="fw-trio">${[0,1,2].map(k=>fwInput(`${base}.tactics.${ti}.leads.${k}`, `Lead KPI ${k+1}`)).join('')}</div>`, 'Tracks if you\'re executing')}
-      ${fwRow('Action steps', `${steps}<button type="button" class="btn btn-ghost add-row" data-add-step="${i}|${ti}">+ Add action step</button>`)}
+  const doneN = st.tactics.filter(t=>t.status==='done').length;
+  const rows = st.tactics.map((t,k)=>`<div class="tt-row">
+      <input type="text" class="fw-input" data-path="${base}.tactics.${k}.name" value="${esc(t.name)}" placeholder="Tactic">
+      <textarea class="fw-input" rows="2" data-path="${base}.tactics.${k}.steps" placeholder="Action steps">${esc(t.steps)}</textarea>
+      <input type="text" class="fw-input" data-path="${base}.tactics.${k}.kpi" value="${esc(t.kpi)}" placeholder="KPI">
+      <input type="date" class="fw-input" data-path="${base}.tactics.${k}.ddl" value="${esc(t.ddl)}">
+      <div class="tt-status">
+        <select class="fw-input st-${esc(t.status||'todo')}" data-path="${base}.tactics.${k}.status" data-rerender="1">
+          ${TACTIC_STATUS.map(([v,l])=>`<option value="${v}" ${(t.status||'todo')===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+        <button type="button" class="row-del" data-del-tactic="${i}|${k}" aria-label="Remove tactic">✕</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="sp-card">
+      <div class="sp-k">Strategy ${i+1}</div>
+      <div class="sp-src">${isBlank(src.text)
+        ? `Answers <b>${esc(src.label)}</b>, not written yet. Set it in ${esc(src.where)} first.`
+        : `Answers <b>${esc(src.label)}</b>: ${esc(src.text)}`}</div>
+      <div class="sp-grid">
+        <label><span>Strategy</span><input type="text" class="fw-input sp-name" data-path="${base}.name" value="${esc(st.name)}" placeholder="Name your strategy" data-live="map"></label>
+        <label><span>Objective</span><input type="text" class="fw-input" data-path="${base}.objective" value="${esc(st.objective)}" placeholder="What does success look like?"></label>
+        <label><span>KPI / target</span><input type="text" class="fw-input" data-path="${base}.target" value="${esc(st.target)}" placeholder="e.g. 40 APDs by July 2027" data-live="map"></label>
+      </div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-k">🗺️ Map: Strategy ${i+1}</div>
+      <div class="map map-single" id="singleMap">${mapRowHTML(i, false)}</div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-head"><div class="sp-k">⚔️ Tactics</div><div class="sp-count">${doneN}/${st.tactics.length} done</div></div>
+      <div class="tt-row tt-headrow"><span>Tactic</span><span>Action steps</span><span>KPI</span><span>Deadline</span><span>Status</span></div>
+      ${rows}
+      <div class="tt-row tt-new">
+        <input type="text" class="fw-input" id="ntName" placeholder="New tactic…">
+        <textarea class="fw-input" rows="2" id="ntSteps" placeholder="Action steps (optional)"></textarea>
+        <input type="text" class="fw-input" id="ntKpi" placeholder="KPI">
+        <input type="date" class="fw-input" id="ntDdl">
+        <button type="button" class="btn btn-primary" data-add-tactic="${i}">+ Add tactic</button>
+      </div>
     </div>`;
-  }).join('');
-  return `<div class="fw">
-    <div class="fw-source">${isBlank(src.text)
-      ? `This strategy answers <b>${esc(src.label)}</b>, which you haven't written yet. Set it in ${esc(src.where)} first.`
-      : `This strategy answers <b>${esc(src.label)}</b>: ${esc(src.text)}`}</div>
-    ${fwRow('Strategy', fwInput(`${base}.name`, 'Give the strategy a name'))}
-    ${fwRow('LAGs', `<div class="fw-trio">${[0,1,2].map(k=>fwInput(`${base}.lags.${k}`, `LAG ${k+1}`)).join('')}</div>`, 'Tracks if the strategy succeeds')}
-    ${fwRow('Description of strategy', fwText(`${base}.desc`))}
-    ${fwRow('Why it matters for Endless impact', fwText(`${base}.whyImpact`))}
-    ${fwRow('Why it matters for an Effective organization', fwText(`${base}.whyOrg`))}
-    ${fwRow('Why it matters for Disrupt the map', fwText(`${base}.whyDisrupt`))}
-    ${tactics}
-  </div>`;
 }
 function viewPlan(){
   const tab = planTab();
@@ -1318,8 +1383,8 @@ function viewPlan(){
     ${[0,1,2].map(i=>`<button type="button" class="plan-tab ${tab===String(i)?'active':''}" data-plan-tab="${i}"><span class="pt-n">${i+1}</span>Strategy ${i+1}</button>`).join('')}
   </div>`;
   const intro = role==='lcp'
-    ? 'Your 3 battles become 3 strategies, in the same framework the MC plans with: strategy, LAGs, tactics, lead KPIs and action steps.'
-    : 'Your 3 priorities become 3 strategies, in the same framework the MC plans with: strategy, LAGs, tactics, lead KPIs and action steps.';
+    ? 'Each of your 3 battles becomes one strategy: name it, say what success looks like and how you\'ll measure it, then add the tactics that get you there.'
+    : 'Each of your 3 priorities becomes one strategy: name it, say what success looks like and how you\'ll measure it, then add the tactics that get you there.';
   return `${head('🗺️', role==='lcp' ? 'Turn your 3 battles into 3 strategies.' : 'Turn your priorities into 3 strategies.', intro)}
     ${wig}
     ${tabs}
@@ -1329,18 +1394,17 @@ function viewPlan(){
 
 /* ================= recap ================= */
 function rv(k, v){ return isBlank(v) ? '' : `<div class="r-section"><div class="r-k">${esc(k)}</div><div class="r-v">${esc(v)}</div></div>`; }
-function recapStrategy(s, i){
-  if(!hasContent(s)) return '';
-  const lags = s.lags.filter(x=>!isBlank(x)).join(' · ');
-  const tactics = s.tactics.filter(t=>hasContent(t)).map((t,ti)=>{
-    const leads = t.leads.filter(x=>!isBlank(x)).join(' · ');
-    const steps = t.steps.filter(st=>hasContent(st)).map(st=>`<li>${esc(st.what)}${isBlank(st.ddl)?'':` <span class="r-ddl">${esc(st.ddl)}</span>`}</li>`).join('');
-    return `<div class="r-tactic"><b>${esc(t.name||'Unnamed tactic')}</b>${leads?`<div class="r-k">Lead KPIs: ${esc(leads)}</div>`:''}${steps?`<ul>${steps}</ul>`:''}</div>`;
-  }).join('');
+function recapStrategy(st, i){
+  if(!hasContent(st)) return '';
+  const label = Object.fromEntries(TACTIC_STATUS);
+  const tactics = st.tactics.filter(t=>hasContent(t)).map(t=>`<div class="r-tactic">
+      <b>${esc(t.name||'Unnamed tactic')}</b>${t.status?` <span class="r-ddl">${esc(label[t.status]||'')}</span>`:''}
+      ${!isBlank(t.kpi)||!isBlank(t.ddl)?`<div class="r-k">${[t.kpi?'KPI: '+esc(t.kpi):'', t.ddl?'Deadline: '+esc(t.ddl):''].filter(Boolean).join(' · ')}</div>`:''}
+      ${!isBlank(t.steps)?`<div class="r-v">${esc(t.steps)}</div>`:''}
+    </div>`).join('');
   return `<div class="r-strategy">
-    <h3>Strategy ${i+1}: ${esc(s.name||'unnamed')}</h3>
-    ${lags?`<div class="r-k">LAGs: ${esc(lags)}</div>`:''}
-    ${rv('Description', s.desc)}${rv('Endless impact', s.whyImpact)}${rv('Effective organization', s.whyOrg)}${rv('Disrupt the map', s.whyDisrupt)}
+    <h3>Strategy ${i+1}: ${esc(st.name||'unnamed')}</h3>
+    ${rv('Objective', st.objective)}${rv('KPI / target', st.target)}
     ${tactics}
   </div>`;
 }
@@ -1471,6 +1535,11 @@ function bindPanel(panel){
     el.addEventListener(ev, ()=>{
       setPath(state, el.dataset.path, el.value);
       save(); recomputeCalcs(panel); renderSteps();
+      if(el.dataset.rerender){ renderPanel(); return; }
+      const sm = panel.querySelector('#singleMap');
+      if(sm && /^plan\.strategies\.\d+\.(name|target|tactics\.\d+\.name)$/.test(el.dataset.path)){
+        sm.innerHTML = mapRowHTML(parseInt(el.dataset.path.split('.')[2]), false);
+      }
     });
   });
   panel.querySelectorAll('[data-add-row]').forEach(btn=>btn.addEventListener('click', ()=>{
@@ -1482,14 +1551,19 @@ function bindPanel(panel){
     const [path, idx] = btn.dataset.removeRow.split('|');
     getPath(state, path).splice(parseInt(idx),1); rerender();
   }));
-  panel.querySelectorAll('[data-add-step]').forEach(btn=>btn.addEventListener('click', ()=>{
-    const [i,t] = btn.dataset.addStep.split('|').map(Number);
-    state.plan.strategies[i].tactics[t].steps.push({what:'',ddl:''}); rerender();
+  panel.querySelectorAll('[data-add-tactic]').forEach(btn=>btn.addEventListener('click', ()=>{
+    const i = parseInt(btn.dataset.addTactic);
+    const v = id => (panel.querySelector('#'+id)||{}).value || '';
+    if(isBlank(v('ntName'))){ const f = panel.querySelector('#ntName'); f.focus(); f.classList.add('need'); return; }
+    state.plan.strategies[i].tactics.push({name:v('ntName'), steps:v('ntSteps'), kpi:v('ntKpi'), ddl:v('ntDdl'), status:'todo'});
+    rerender(); const f = document.getElementById('ntName'); if(f) f.focus();
   }));
-  panel.querySelectorAll('[data-del-step]').forEach(btn=>btn.addEventListener('click', ()=>{
-    const [i,t,k] = btn.dataset.delStep.split('|').map(Number);
-    const steps = state.plan.strategies[i].tactics[t].steps;
-    steps.splice(k,1); if(!steps.length) steps.push({what:'',ddl:''}); rerender();
+  panel.querySelectorAll('#ntName').forEach(el=>el.addEventListener('keydown', e=>{
+    if(e.key==='Enter'){ e.preventDefault(); panel.querySelector('[data-add-tactic]').click(); }
+  }));
+  panel.querySelectorAll('[data-del-tactic]').forEach(btn=>btn.addEventListener('click', ()=>{
+    const [i,k] = btn.dataset.delTactic.split('|').map(Number);
+    state.plan.strategies[i].tactics.splice(k,1); rerender();
   }));
   panel.querySelectorAll('[data-plan-tab]').forEach(el=>{
     const go = ()=>{ state.misc.planTab = el.dataset.planTab; rerender(); };
