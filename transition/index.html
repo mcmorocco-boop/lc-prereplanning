@@ -238,8 +238,8 @@ a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);
 
 <div class="topbar">
   <div class="tb-tabs">
-    <a class="tb-tab active" href="./?v5">🔁 EB to EB transition</a>
-    <a class="tb-tab" href="../preplanning/?v5">🧭 Pre-planning</a>
+    <a class="tb-tab active" href="./?v6">🔁 EB to EB transition</a>
+    <a class="tb-tab" href="../preplanning/?v6">🧭 Pre-planning</a>
   </div>
   <div class="tb-lc"><span id="tbLcLabel">LC —</span><button id="tbSwitchLc">switch LC</button></div>
 </div>
@@ -281,6 +281,7 @@ a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);
   </main>
 </div>
 
+<script src="../sync.js?v6"></script>
 <script>
 /* ================= DATA ================= */
 const ROLES = [
@@ -652,7 +653,11 @@ function blankState(r){
   const topics = TOPICS[r] || [];
   return { done: topics.map(()=>false), answers: blankAnswers(topics) };
 }
-function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){} }
+function save(){
+  state.__savedAt = Date.now();
+  try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){}
+  if(window.EB) EB.queueSave('transition', role, state);
+}
 function load(r){
   const topics = TOPICS[r] || [];
   let s = null;
@@ -690,9 +695,23 @@ ROLES.forEach(r=>{
 });
 startBtn.addEventListener('click', ()=> startRole(pickedRole));
 
-function startRole(r){
+const serverLC = (window.EB && EB.enabled) ? EB.loadLC('transition').catch(()=>null) : Promise.resolve(null);
+async function startRole(r){
+  startBtn.disabled = true;
   role = r;
   load(role);
+  const server = await serverLC;
+  if(server && server.ok){
+    const mine = (server.sections||[]).find(x=>x.role===r);
+    const localAt = state.__savedAt || 0, serverAt = mine && mine.data ? (mine.data.__savedAt || 0) : -1;
+    if(mine && mine.data && serverAt >= localAt){
+      try{ localStorage.setItem(storageKey(r), JSON.stringify(mine.data)); }catch(e){}
+      load(role);
+    } else if(state.done.some(Boolean) || state.answers.some(row=>row.some(x=>x && x.trim())) || state.swot){
+      EB.queueSave('transition', r, state);
+    }
+  }
+  startBtn.disabled = false;
   document.getElementById('startScreen').style.display='none';
   document.getElementById('appShell').style.display='flex';
   document.getElementById('roleLabel').textContent = ROLES.find(x=>x.id===role).name;
@@ -805,7 +824,7 @@ function recapHTML(){
       <div class="export-row">
         <button class="btn btn-ghost" id="exportBtn">Export as JSON</button>
         <button class="btn btn-ghost" id="printBtn">Save / print PDF</button>
-        <a class="btn btn-primary" href="../preplanning/?v5">Continue to pre-planning →</a>
+        <a class="btn btn-primary" href="../preplanning/?v6">Continue to pre-planning →</a>
       </div>
     </div>
   `;

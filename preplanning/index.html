@@ -424,8 +424,8 @@ input[type=date].fw-input{color-scheme:dark;}
 
 <div class="topbar">
   <div class="tb-tabs">
-    <a class="tb-tab" href="../transition/?v5">🔁 EB to EB transition</a>
-    <a class="tb-tab active" href="./?v5">🧭 Pre-planning</a>
+    <a class="tb-tab" href="../transition/?v6">🔁 EB to EB transition</a>
+    <a class="tb-tab active" href="./?v6">🧭 Pre-planning</a>
   </div>
   <div class="tb-lc"><span id="tbLcLabel">LC —</span><button id="tbSwitchLc">switch LC</button></div>
 </div>
@@ -461,6 +461,7 @@ input[type=date].fw-input{color-scheme:dark;}
   <main><div class="panel" id="panel"></div></main>
 </div>
 
+<script src="../sync.js?v6"></script>
 <script>
 /* ================= data ================= */
 const MONTHS = ['Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26','Jan 27'];
@@ -561,7 +562,11 @@ function blanks(n){ return Array.from({length:n}, ()=>''); }
 let role = null, state = null, stepIndex = 0, lc = null, STEPS = [];
 function lcSlug(){ return (lc||'lc').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
 function storageKey(r){ return 'prep2728v2:'+lcSlug()+':'+r; }
-function save(){ try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){} }
+function save(){
+  state.__savedAt = Date.now();
+  try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){}
+  if(window.EB) EB.queueSave('preplanning', role, state);
+}
 
 function blankStrategy(){ return { name:'', objective:'', target:'', tactics:[] }; }
 function migrateStrategy(st){
@@ -631,6 +636,11 @@ function deepFill(target, fresh){
     else if(fresh[k] && typeof fresh[k]==='object' && !Array.isArray(fresh[k]) && target[k] && typeof target[k]==='object') deepFill(target[k], fresh[k]);
   });
   return target;
+}
+function hydrate(s, r){
+  deepFill(s, blankState(r));
+  s.plan.strategies = [0,1,2].map(k=>migrateStrategy(s.plan.strategies[k] || blankStrategy()));
+  return s;
 }
 function load(r){
   let s = null;
@@ -1638,8 +1648,24 @@ function updateStartBtn(){
   if(lc && selectedRole){ btn.disabled = false; btn.textContent = `Start as ${ROLES.find(r=>r.id===selectedRole).name}`; }
   else { btn.disabled = true; btn.textContent = 'Pick a role to start'; }
 }
-function startRole(r){
-  role = r; state = load(r); STEPS = buildStepsForRole(r); stepIndex = 0;
+// the MC sheet copy of every section of this LC, fetched once per page load
+const serverLC = (window.EB && EB.enabled) ? EB.loadLC('preplanning').catch(()=>null) : Promise.resolve(null);
+async function startRole(r){
+  const btn = document.getElementById('startBtn'); btn.disabled = true; btn.textContent = 'Loading…';
+  role = r; state = load(r);
+  const server = await serverLC;
+  if(server && server.ok){
+    const mine = (server.sections||[]).find(x=>x.role===r);
+    const localAt = state.__savedAt || 0, serverAt = mine && mine.data ? (mine.data.__savedAt || 0) : -1;
+    if(mine && mine.data && serverAt >= localAt){
+      state = hydrate(mine.data, r);
+      try{ localStorage.setItem(storageKey(r), JSON.stringify(state)); }catch(e){}
+    } else if(hasContent(Object.assign({}, state, {misc:null}))){
+      EB.queueSave('preplanning', r, state);   // first sync: upload what was typed before the sheet existed
+    }
+  }
+  updateStartBtn();
+  STEPS = buildStepsForRole(r); stepIndex = 0;
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('appShell').style.display = 'flex';
   document.getElementById('rolePillLabel').textContent = roleLabel();

@@ -74,6 +74,8 @@ a{color:inherit;}
   display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; padding:8px 14px; margin-top:18px;
   border-radius:999px; background:rgba(255,45,45,0.08); border:1px solid var(--red-line); color:var(--paper-dim);
 }
+.mc-pick{display:flex; gap:10px; align-items:center; justify-content:center; margin:-6px 0 22px; font-size:13px; color:var(--paper-dim);}
+.mc-pick select{background:var(--ink-2); color:#fff; border:1px solid var(--red-line); border-radius:10px; padding:8px 12px; font:inherit;}
 .lc-badge button{background:none; border:none; color:var(--red-bright); font-size:11.5px; font-weight:800; padding:0;}
 .path-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:34px; text-align:left;}
 .path-card{
@@ -110,14 +112,18 @@ a{color:inherit;}
     <h1>Welcome, EB member.</h1>
     <p class="tag">Two things happen before 27.28 S1: you hand over or step into your role, and you plan what's next. Pick where you're starting.</p>
     <div class="lc-badge"><span id="lcBadgeLabel">LC —</span><button id="switchLcBtn">switch LC</button></div>
+    <div class="mc-pick" id="mcPick" style="display:none;">
+      <label for="mcLcSelect">You're signed in as the MC. Open an LC:</label>
+      <select id="mcLcSelect"></select>
+    </div>
     <div class="path-grid">
-      <a class="path-card" href="transition/?v5" id="goTransition">
+      <a class="path-card" href="transition/?v6" id="goTransition">
         <div class="path-emoji">🔁</div>
         <h2>EB to EB transition</h2>
-        <p>The fundamentals every LCVP (and now the LCP, via the DLBS model) needs before touching pre-planning — condensed from the national VP2VP framework, role by role.</p>
+        <p>The fundamentals every LCVP needs before pre-planning, condensed from the national VP2VP framework, role by role.</p>
         <span class="path-go">Start the transition →</span>
       </a>
-      <a class="path-card" href="preplanning/?v5" id="goPrePlanning">
+      <a class="path-card" href="preplanning/?v6" id="goPrePlanning">
         <div class="path-emoji">🧭</div>
         <h2>Pre-planning</h2>
         <p>Your monthly funnel, what's breaking, and 3 strategies for 27.28 in the MC planning framework. Each EB member plans alone, in their own section.</p>
@@ -127,6 +133,7 @@ a{color:inherit;}
   </div>
 </div>
 
+<script src="sync.js?v6"></script>
 <script>
 /* Soft gate only — this is a static site with no backend, so these passwords
    keep casual visitors out, not a determined one. Edit this list to change
@@ -147,8 +154,8 @@ const AUTH_KEY = 'ebGateAuth';
 function readAuth(){
   try{ const raw = localStorage.getItem(AUTH_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
 }
-function writeAuth(lc){
-  try{ localStorage.setItem(AUTH_KEY, JSON.stringify({lc, ts:Date.now()})); }catch(e){}
+function writeAuth(lc, extra){
+  try{ localStorage.setItem(AUTH_KEY, JSON.stringify(Object.assign({lc, ts:Date.now()}, extra||{}))); }catch(e){}
 }
 function clearAuth(){
   try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
@@ -170,20 +177,42 @@ function showGate(){
   document.getElementById('gateErr').textContent = '';
   document.getElementById('gatePw').focus();
 }
-function showModes(lc){
+function showModes(auth){
   document.getElementById('gateScreen').style.display = 'none';
   document.getElementById('modeScreen').style.display = 'flex';
-  document.getElementById('lcBadgeLabel').textContent = 'LC ' + lc;
-}
-
-function tryGate(){
-  const lc = matchLc(document.getElementById('gatePw').value);
-  if(lc){
-    writeAuth(lc);
-    showModes(lc);
-  } else {
-    document.getElementById('gateErr').textContent = "That password doesn't match any LC — check with your MCVP OD&TM.";
+  const isMc = auth.kind === 'mc';
+  document.getElementById('mcPick').style.display = isMc ? 'flex' : 'none';
+  document.getElementById('lcBadgeLabel').textContent = isMc ? ('MC · viewing ' + (auth.lc || '—')) : ('LC ' + auth.lc);
+  document.getElementById('switchLcBtn').textContent = isMc ? 'sign out' : 'switch LC';
+  if(isMc){
+    const sel = document.getElementById('mcLcSelect');
+    sel.innerHTML = Object.keys(LC_PASSWORDS).map(l=>`<option ${l===auth.lc?'selected':''}>${l}</option>`).join('');
+    if(!auth.lc){ auth.lc = sel.value; writeAuth(auth.lc, {kind:'mc', token:auth.token}); }
+    document.getElementById('lcBadgeLabel').textContent = 'MC · viewing ' + auth.lc;
   }
+  document.querySelectorAll('.path-card').forEach(a=>a.classList.toggle('disabled', isMc && !auth.lc));
+}
+document.getElementById('mcLcSelect').addEventListener('change', e=>{
+  const a = readAuth(); writeAuth(e.target.value, {kind:'mc', token:a && a.token}); showModes(readAuth());
+});
+
+async function tryGate(){
+  const pw = document.getElementById('gatePw').value;
+  const err = document.getElementById('gateErr');
+  if(window.EB && EB.enabled){
+    const btn = document.getElementById('gateBtn');
+    btn.disabled = true; err.textContent = 'Checking…';
+    try{
+      const out = await EB.login(pw);
+      if(out.ok){ writeAuth(out.lc, {kind:out.kind, token:out.token}); err.textContent=''; showModes(readAuth()); }
+      else err.textContent = "That password doesn't match any LC. Check with your MCVP OD&TM.";
+    }catch(e){ err.textContent = "Couldn't reach the server. Check your connection and try again."; }
+    btn.disabled = false;
+    return;
+  }
+  const lc = matchLc(pw);
+  if(lc){ writeAuth(lc, {kind:'lc'}); showModes(readAuth()); }
+  else err.textContent = "That password doesn't match any LC. Check with your MCVP OD&TM.";
 }
 document.getElementById('gateBtn').addEventListener('click', tryGate);
 document.getElementById('gatePw').addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryGate(); });
@@ -191,8 +220,9 @@ document.getElementById('switchLcBtn').addEventListener('click', ()=>{ clearAuth
 
 (function boot(){
   const auth = readAuth();
-  if(auth && auth.lc && LC_PASSWORDS[auth.lc]) showModes(auth.lc);
-  else showGate();
+  const valid = auth && (window.EB && EB.enabled ? !!auth.token : (auth.lc && LC_PASSWORDS[auth.lc]));
+  if(valid) showModes(auth);
+  else { clearAuth(); showGate(); }
 })();
 </script>
 </body>
