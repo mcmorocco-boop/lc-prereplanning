@@ -146,6 +146,14 @@ h2{font-size:26px; font-weight:800; margin-bottom:28px; max-width:520px; line-he
 }
 .journal textarea::placeholder{color:var(--paper-faint);}
 
+.eb-list-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.eb-list-input{
+  width:100%; background:var(--ink-1); border:1px solid rgba(255,255,255,0.07); border-radius:var(--radius-md);
+  padding:12px 14px; color:#fff; font-size:14px; outline:none;
+}
+.eb-list-input::placeholder{color:var(--paper-faint);}
+@media (max-width:760px){ .eb-list-grid{grid-template-columns:1fr;} }
+
 /* fillable mini-tables */
 .mini-table-wrap{overflow-x:auto; border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); -webkit-overflow-scrolling:touch;}
 table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-size:12.5px;}
@@ -560,12 +568,31 @@ function setPath(obj, path, value){
 function blanks(n){ return Array.from({length:n}, ()=>''); }
 
 let role = null, state = null, stepIndex = 0, lc = null, STEPS = [];
+// Shared, whole-EB section (name · stand · values · behaviours): one document per LC,
+// readable and writable by whichever LCVP is logged in — not scoped to a single role.
+// Stored under the pseudo-role "eb_identity"; the backend keys sections by (tool, lc, role)
+// with no per-role write restriction, so this just rides the same save/load plumbing.
+let ebState = null;
 function lcSlug(){ return (lc||'lc').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
 function storageKey(r){ return 'prep2728v2:'+lcSlug()+':'+r; }
 function save(){
   state.__savedAt = Date.now();
   try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){}
   if(window.EB) EB.queueSave('preplanning', role, state);
+}
+const EB_IDENTITY_ROLE = 'eb_identity';
+function blankEBState(){ return { name:'', stand:'', values:blanks(5), behaviours:blanks(5) }; }
+function hydrateEB(s){ deepFill(s, blankEBState()); return s; }
+function loadEBIdentity(){
+  let s = null;
+  try{ const raw = localStorage.getItem(storageKey(EB_IDENTITY_ROLE)); if(raw) s = JSON.parse(raw); }catch(e){}
+  if(!s) return blankEBState();
+  return hydrateEB(s);
+}
+function saveEB(){
+  ebState.__savedAt = Date.now();
+  try{ localStorage.setItem(storageKey(EB_IDENTITY_ROLE), JSON.stringify(ebState)); }catch(e){}
+  if(window.EB) EB.queueSave('preplanning', EB_IDENTITY_ROLE, ebState);
 }
 
 function blankStrategy(){ return { name:'', objective:'', target:'', tactics:[] }; }
@@ -729,7 +756,8 @@ function head(emoji, title, intro){
 }
 
 /* ================= steps per role ================= */
-function buildStepsForRole(r){
+function buildStepsForRole(r){ return [{id:'eb_identity', emoji:'🧬', label:'EB Identity'}, ...buildOwnSteps(r)]; }
+function buildOwnSteps(r){
   const tail = [{id:'plan', emoji:'🗺️', label:'Strategy setting'},{id:'recap', emoji:'📄', label:'Recap & export'}];
   const opsHead = [{id:'jd', emoji:'📋', label:'Your JD'},{id:'funnel', emoji:'📊', label:'Funnel'},{id:'diag', emoji:'🧱', label:'Bottleneck'},{id:'audit', emoji:'🧩', label:'Strategy audit'}];
   if(r==='lcp') return [
@@ -967,6 +995,30 @@ function viewAudit(){
 }
 
 /* ================= LCP: DLBS ================= */
+function ebField(label, key, placeholder){
+  const v = getPath(ebState, key) || '';
+  return `<div class="journal">
+    <label>${esc(label)}</label>
+    <textarea data-ebpath="${esc(key)}" placeholder="${esc(placeholder||'Type your answer…')}">${esc(v)}</textarea>
+  </div>`;
+}
+function ebListField(label, key, hint){
+  const arr = getPath(ebState, key) || [];
+  const rows = arr.map((v,i)=>`<input type="text" class="eb-list-input" data-ebpath="${esc(key)}.${i}"
+    placeholder="${esc(hint||'')} ${i+1}" value="${esc(v)}">`).join('');
+  return `<div class="block">
+    <div class="block-title">${esc(label)}</div>
+    <div class="eb-list-grid">${rows}</div>
+  </div>`;
+}
+function viewEBIdentity(){
+  return `${head('🧬','EB Identity','One shared page the whole EB builds together \u2014 whoever is logged in can fill it in. Not tied to any single LCVP, and separate from the LCP\'s own Dream \u00b7 Lead \u00b7 Build \u00b7 Scale reflection.')}
+    ${ebField('Our EB\'s name for this term','name','e.g. a name the EB picks together')}
+    ${ebField('What we stand for, in one or two sentences','stand','What does this EB exist to do / defend / change?')}
+    ${ebListField('Our values','values','Value')}
+    ${ebListField('The behaviours that bring those values to life','behaviours','Behaviour')}
+    ${navRow()}`;
+}
 function viewLCP(s){
   if(s==='lookback') return `${head('👀','Feb 2026 – Jan 2027, through your eyes.','Draft this alone, after reading every LCVP\'s pre-planning.')}
     ${journalField('What should the LC keep?','journal.keep')}
@@ -1514,7 +1566,8 @@ function renderPanel(){
   const panel = document.getElementById('panel');
   const s = STEPS[stepIndex].id;
   let html = '';
-  if(s==='jd') html = viewJD();
+  if(s==='eb_identity') html = viewEBIdentity();
+  else if(s==='jd') html = viewJD();
   else if(s==='funnel') html = viewFunnel();
   else if(s==='diag') html = viewDiag();
   else if(s==='audit') html = viewAudit();
@@ -1540,6 +1593,13 @@ function renderPanel(){
 function rerender(){ save(); renderPanel(); renderSteps(); }
 
 function bindPanel(panel){
+  panel.querySelectorAll('[data-ebpath]').forEach(el=>{
+    const ev = el.tagName==='SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, ()=>{
+      setPath(ebState, el.dataset.ebpath, el.value);
+      saveEB(); renderSteps();
+    });
+  });
   panel.querySelectorAll('[data-path]').forEach(el=>{
     const ev = el.tagName==='SELECT' ? 'change' : 'input';
     el.addEventListener(ev, ()=>{
@@ -1605,6 +1665,7 @@ function stepData(id){
     lead:['leadKind','leadDifferent','leadDecision','leadFear'], scale:['scaleValues','scaleCulture','scalePractices','scaleComms','scaleSuccession','scaleLegacy']};
   if(lcpMap[id]) return lcpMap[id].map(k=>j[k]);
   const m = {
+    eb_identity:()=>ebState,
     jd:()=>state.jdReflection, funnel:()=>state.funnel, diag:()=>state.diag, audit:()=>state.audit, plan:()=>state.plan, recap:()=>state.plan,
     build:()=>state.misc.battles, market:()=>state.market, sdg:()=>state.uniRows,
     membership:()=>[state.tm.depts, state.tm.turnover, state.tm.exp], members:()=>state.tm.mx, recruit:()=>state.tm.recruit, icomm:()=>state.tm.icomm,
@@ -1653,6 +1714,7 @@ const serverLC = (window.EB && EB.enabled) ? EB.loadLC('preplanning').catch(()=>
 async function startRole(r){
   const btn = document.getElementById('startBtn'); btn.disabled = true; btn.textContent = 'Loading…';
   role = r; state = load(r);
+  ebState = loadEBIdentity();
   const server = await serverLC;
   if(server && server.ok){
     const mine = (server.sections||[]).find(x=>x.role===r);
@@ -1662,6 +1724,16 @@ async function startRole(r){
       try{ localStorage.setItem(storageKey(r), JSON.stringify(state)); }catch(e){}
     } else if(hasContent(Object.assign({}, state, {misc:null}))){
       EB.queueSave('preplanning', r, state);   // first sync: upload what was typed before the sheet existed
+    }
+    // the shared EB Identity page: whoever has the newer copy (this device vs. the sheet) wins,
+    // same freshness rule as a role's own section, since any LCVP may have edited it last
+    const ebSection = (server.sections||[]).find(x=>x.role===EB_IDENTITY_ROLE);
+    const ebLocalAt = ebState.__savedAt || 0, ebServerAt = ebSection && ebSection.data ? (ebSection.data.__savedAt || 0) : -1;
+    if(ebSection && ebSection.data && ebServerAt >= ebLocalAt){
+      ebState = hydrateEB(ebSection.data);
+      try{ localStorage.setItem(storageKey(EB_IDENTITY_ROLE), JSON.stringify(ebState)); }catch(e){}
+    } else if(hasContent(ebState)){
+      EB.queueSave('preplanning', EB_IDENTITY_ROLE, ebState);
     }
   }
   updateStartBtn();
