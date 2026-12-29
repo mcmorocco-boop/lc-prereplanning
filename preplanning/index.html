@@ -27,7 +27,8 @@ body{
   background:var(--ink-0);
   background-image:
     radial-gradient(ellipse 700px 560px at -8% 0%, rgba(161,13,20,0.35), transparent 60%),
-    radial-gradient(ellipse 620px 520px at 108% 10%, rgba(161,13,20,0.22), transparent 62%);
+    radial-gradient(ellipse 620px 520px at 108% 10%, rgba(161,13,20,0.22), transparent 62%),
+    radial-gradient(ellipse 540px 420px at 50% 115%, rgba(232,169,58,0.08), transparent 65%);
   background-attachment:fixed;
   color:var(--paper);
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
@@ -65,20 +66,33 @@ a{color:inherit;}
   display:flex; align-items:center; gap:11px; padding:10px 10px; border-radius:var(--radius-sm);
   font-size:13px; font-weight:600; color:var(--paper-dim); cursor:pointer;
 }
-.step:hover{background:rgba(255,255,255,0.03);}
+.step{transition:background 0.15s ease, transform 0.15s ease;}
+.step:hover{background:rgba(255,255,255,0.045); transform:translateX(2px);}
 .step .n{
   width:22px; height:22px; border-radius:50%; background:var(--ink-2); border:1px solid rgba(255,255,255,0.12);
   display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:var(--paper-faint); flex:none;
+  transition:background 0.15s ease, box-shadow 0.15s ease;
 }
-.step.active{background:rgba(255,45,45,0.12); color:#fff;}
+.step.active{background:linear-gradient(90deg,rgba(255,45,45,0.22),rgba(255,45,45,0.06)); color:#fff; box-shadow:inset 2px 0 0 var(--red-bright);}
 .step.active .n{background:var(--red); border-color:var(--red); color:#fff;}
-.step.done .n{background:var(--good); border-color:var(--good); color:#06261c;}
+.step.done .n{background:var(--good); border-color:var(--good); color:#06261c; box-shadow:0 0 6px rgba(46,230,166,0.6);}
 .step .emoji{font-size:14px;}
 
 .progress-wrap{margin-top:auto;}
 .progress-label{font-size:11px; color:var(--paper-faint); margin-bottom:6px;}
-.progress-bar{height:5px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;}
-.progress-fill{height:100%; background:linear-gradient(90deg,var(--red-dim),var(--red)); border-radius:999px; transition:width .3s ease;}
+.progress-bar{height:6px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;}
+.progress-fill{height:100%; border-radius:999px; transition:width .5s cubic-bezier(.22,1,.36,1);
+  background:linear-gradient(90deg,var(--red-dim),var(--red-bright),#ffb648,var(--red-bright),var(--red-dim));
+  background-size:260% 100%; animation:progressShimmer 4.5s linear infinite;}
+@keyframes progressShimmer{ 0%{background-position:0% 0;} 100%{background-position:-260% 0;} }
+
+/* product logos */
+.product-logo{width:38px; height:38px; border-radius:11px; object-fit:contain; flex:none; box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+.product-logo-sm{width:24px; height:24px; border-radius:7px; vertical-align:middle; margin-right:8px; box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+.product-logo-xs{width:16px; height:16px; border-radius:5px; margin-right:6px; vertical-align:middle; box-shadow:none;}
+.product-logo-row{display:flex; gap:6px; margin-bottom:10px;}
+.product-title{display:flex; align-items:center;}
+.subtab{display:inline-flex; align-items:center;}
 
 main{flex:1; min-width:0; display:flex; justify-content:center; padding:56px 32px 100px;}
 .panel{width:100%; max-width:660px;}
@@ -184,12 +198,13 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 
 .btn{
   border-radius:999px; padding:13px 24px; font-size:14px; font-weight:800; border:none;
-  display:inline-flex; align-items:center; gap:8px;
+  display:inline-flex; align-items:center; gap:8px; transition:transform 0.15s ease, filter 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 .btn-primary{background:var(--red); color:#fff; box-shadow:0 8px 22px -8px rgba(255,30,30,0.6);}
-.btn-primary:hover{background:var(--red-bright);}
+.btn-primary:hover{background:var(--red-bright); transform:translateY(-1px); box-shadow:0 10px 26px -6px rgba(255,30,30,0.7);}
+.btn-primary:active{transform:translateY(0);}
 .btn-ghost{background:rgba(255,255,255,0.05); color:var(--paper-dim); border:1px solid rgba(255,255,255,0.1);}
-.btn-ghost:hover{background:rgba(255,255,255,0.09);}
+.btn-ghost:hover{background:rgba(255,255,255,0.09); border-color:var(--red-line); color:#fff;}
 .nav-btns{display:flex; justify-content:space-between; gap:12px; margin-top:40px;}
 
 /* SWOT */
@@ -216,7 +231,8 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 .cta-fields .cta-action{font-weight:700;}
 
 /* Battles */
-.battle-card{border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); padding:16px; margin-bottom:14px; background:var(--ink-1);}
+.battle-card{border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); padding:16px; margin-bottom:14px; background:var(--ink-1); transition:border-color .15s ease;}
+.battle-card:hover{border-color:var(--red-line);}
 .battle-card .b-head{font-size:11.5px; font-weight:800; color:var(--red-bright); margin-bottom:10px;}
 .battle-card label{display:block; font-size:12px; color:var(--paper-faint); margin:10px 0 4px;}
 .battle-card label:first-of-type{margin-top:0;}
@@ -241,10 +257,10 @@ table.mini-table{border-collapse:collapse; width:100%; min-width:560px; font-siz
 .role-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; text-align:left; margin-bottom:10px;}
 .role-card{
   background:var(--ink-1); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md);
-  padding:16px 18px; cursor:pointer; transition:border-color .15s, background .15s;
+  padding:16px 18px; cursor:pointer; transition:border-color .15s, background .15s, transform .15s ease, box-shadow .15s ease;
 }
-.role-card:hover{border-color:var(--red-line); background:var(--ink-2);}
-.role-card.sel{border-color:var(--red); background:rgba(255,45,45,0.08);}
+.role-card:hover{border-color:var(--red-line); background:var(--ink-2); transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,0.35);}
+.role-card.sel{border-color:var(--red); background:rgba(255,45,45,0.08); box-shadow:0 0 0 1px var(--red-line);}
 .role-card .r-emoji{font-size:20px; margin-bottom:8px; display:block;}
 .role-card .r-name{font-weight:800; font-size:14.5px; margin-bottom:3px;}
 .role-card .r-desc{font-size:12px; color:var(--paper-faint); line-height:1.4;}
@@ -532,14 +548,24 @@ const EWA_PRODUCTS = [
 
 const ROLES = [
   {id:'lcp', name:'LCP', emoji:'🧭', desc:'Dream · Lead · Build · Scale, then your 3 strategies.'},
-  {id:'ogv', name:'LCVP oGV', emoji:'🌍', desc:'Monthly oGV funnel, bottleneck diagnosis, 3 strategies.'},
-  {id:'ogt', name:'LCVP oGT', emoji:'💼', desc:'oGTa and oGTe funnels analysed separately, diagnosis, 3 strategies.'},
-  {id:'icx', name:'LCVP iCX', emoji:'🤝', desc:'iGV, iGTa and iGTe funnels, diagnosis, 3 strategies.'},
+  {id:'ogv', name:'LCVP oGV', emoji:'🌍', products:['ogv'], desc:'Monthly oGV funnel, bottleneck diagnosis, 3 strategies.'},
+  {id:'ogt', name:'LCVP oGT', emoji:'💼', products:['ogta','ogte'], desc:'oGTa and oGTe funnels analysed separately, diagnosis, 3 strategies.'},
+  {id:'icx', name:'LCVP iCX', emoji:'🤝', products:['igv','igta','igte'], desc:'iGV, iGTa and iGTe funnels, diagnosis, 3 strategies.'},
   {id:'mkt', name:'LCVP MKT', emoji:'📣', desc:'SU funnel per product, SUs needed per approval, 3 strategies.'},
   {id:'tm', name:'LCVP TM', emoji:'👥', desc:'Membership, experiences, MX plan, ICOMM, 3 strategies.'},
   {id:'fnl', name:'LCVP F&L', emoji:'💰', desc:'Financial situation, equity growth, conferences, 3 strategies.'},
   {id:'bd', name:'LCVP BD & EwA', emoji:'🔗', desc:'Partners by focus, your EwA event, EwA → ELD, 3 strategies.'},
 ];
+function productLogoImg(code, cls){
+  const img = document.createElement('img');
+  img.src = '../logos/products/'+code+'.svg'; img.alt = code.toUpperCase()+' logo'; img.className = cls||'product-logo';
+  img.addEventListener('error', ()=>{ img.style.display='none'; }, {once:true});
+  return img;
+}
+function productLogosHtml(codes, cls){
+  if(!codes || !codes.length) return '';
+  return `<div class="product-logo-row">${codes.map(c=>`<img src="../logos/products/${c}.svg" alt="${c.toUpperCase()} logo" class="${cls||'product-logo'}" onerror="this.style.display='none'">`).join('')}</div>`;
+}
 
 /* ================= generic helpers ================= */
 function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
@@ -903,7 +929,7 @@ function viewFunnel(){
       <td class="t-calc t-total" data-calc="conv|${tab}|${a}|${b}|T">—</td>
     </tr>`).join('');
   const tabs = def.products.length>1 ? `<div class="subtabs">${def.products.map(p=>
-    `<button type="button" class="subtab ${p.id===tab?'active':''}" data-funnel-tab="${p.id}">${esc(p.label)}</button>`).join('')}</div>` : '';
+    `<button type="button" class="subtab ${p.id===tab?'active':''}" data-funnel-tab="${p.id}"><img src="../logos/products/${p.id}.svg" alt="" class="product-logo product-logo-xs" onerror="this.style.display='none'">${esc(p.label)}</button>`).join('')}</div>` : '';
   const introByRole = {
     ogv:'Enter your oGV numbers month by month from EXPA, February 2026 to January 2027. Conversion rates between every stage calculate themselves underneath.',
     ogt:'oGTa and oGTe are two different products with two different funnels. Fill and read each one on its own: switch between them with the tabs.',
@@ -914,7 +940,7 @@ function viewFunnel(){
   return `${head('📊', role==='mkt' ? 'Your sign-up funnel, month by month.' : 'Your funnel, month by month.', introByRole[role])}
     ${tabs}
     <div class="block">
-      <div class="block-title">${esc(prod.label)} funnel · Feb 2026 – Jan 2027</div>
+      <div class="block-title product-title"><img src="../logos/products/${tab}.svg" alt="" class="product-logo product-logo-sm" onerror="this.style.display='none'">${esc(prod.label)} funnel · Feb 2026 – Jan 2027</div>
       <div class="mini-table-wrap"><table class="mini-table funnel-table">
         <thead><tr><th class="t-sticky">Stage</th>${monthHead}<th>Total</th></tr></thead>
         <tbody>${rows}</tbody>
@@ -1694,7 +1720,7 @@ let selectedRole = null;
 function renderRoleGrid(){
   const grid = document.getElementById('roleGrid');
   grid.innerHTML = ROLES.map(r=>`<div class="role-card ${selectedRole===r.id?'sel':''}" data-role="${r.id}" role="button" tabindex="0">
-    <span class="r-emoji">${r.emoji}</span>
+    ${r.products ? productLogosHtml(r.products,'product-logo product-logo-sm') : `<span class="r-emoji">${r.emoji}</span>`}
     <div class="r-name">${esc(r.name)}</div>
     <div class="r-desc">${esc(r.desc)}</div>
   </div>`).join('');
