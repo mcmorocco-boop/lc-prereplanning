@@ -87,9 +87,11 @@ a{color:inherit;}
 @keyframes progressShimmer{ 0%{background-position:0% 0;} 100%{background-position:-260% 0;} }
 
 /* product logos */
-.product-logo{width:38px; height:38px; border-radius:11px; object-fit:contain; flex:none; box-shadow:0 4px 14px rgba(0,0,0,0.35);}
-.product-logo-sm{width:24px; height:24px; border-radius:7px; vertical-align:middle; margin-right:8px; box-shadow:0 2px 8px rgba(0,0,0,0.3);}
-.product-logo-xs{width:16px; height:16px; border-radius:5px; margin-right:6px; vertical-align:middle; box-shadow:none;}
+/* Official AIESEC program marks are horizontal wordmarks (white ink, transparent
+   background) — size by height and let width follow, don't force a square crop. */
+.product-logo{height:28px; width:auto; max-width:130px; object-fit:contain; flex:none; filter:drop-shadow(0 3px 10px rgba(0,0,0,0.35));}
+.product-logo-sm{height:18px; width:auto; max-width:90px; vertical-align:middle; margin-right:8px; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.3));}
+.product-logo-xs{height:14px; width:auto; max-width:66px; margin-right:6px; vertical-align:middle; filter:none;}
 .product-logo-row{display:flex; gap:6px; margin-bottom:10px;}
 .product-title{display:flex; align-items:center;}
 .subtab{display:inline-flex; align-items:center;}
@@ -556,15 +558,18 @@ const ROLES = [
   {id:'fnl', name:'LCVP F&L', emoji:'💰', desc:'Financial situation, equity growth, conferences, 3 strategies.'},
   {id:'bd', name:'LCVP BD & EwA', emoji:'🔗', desc:'Partners by focus, your EwA event, EwA → ELD, 3 strategies.'},
 ];
+// Official AIESEC program marks (from logos.aiesec.org) for everything but iCX,
+// which has no official global mark and stays a drawn icon (.svg).
+function productLogoExt(code){ return code==='icx' ? 'svg' : 'png'; }
 function productLogoImg(code, cls){
   const img = document.createElement('img');
-  img.src = '../logos/products/'+code+'.svg'; img.alt = code.toUpperCase()+' logo'; img.className = cls||'product-logo';
+  img.src = '../logos/products/'+code+'.'+productLogoExt(code); img.alt = code.toUpperCase()+' logo'; img.className = cls||'product-logo';
   img.addEventListener('error', ()=>{ img.style.display='none'; }, {once:true});
   return img;
 }
 function productLogosHtml(codes, cls){
   if(!codes || !codes.length) return '';
-  return `<div class="product-logo-row">${codes.map(c=>`<img src="../logos/products/${c}.svg" alt="${c.toUpperCase()} logo" class="${cls||'product-logo'}" onerror="this.style.display='none'">`).join('')}</div>`;
+  return `<div class="product-logo-row">${codes.map(c=>`<img src="../logos/products/${c}.${productLogoExt(c)}" alt="${c.toUpperCase()} logo" class="${cls||'product-logo'}" onerror="this.style.display='none'">`).join('')}</div>`;
 }
 
 /* ================= generic helpers ================= */
@@ -929,7 +934,7 @@ function viewFunnel(){
       <td class="t-calc t-total" data-calc="conv|${tab}|${a}|${b}|T">—</td>
     </tr>`).join('');
   const tabs = def.products.length>1 ? `<div class="subtabs">${def.products.map(p=>
-    `<button type="button" class="subtab ${p.id===tab?'active':''}" data-funnel-tab="${p.id}"><img src="../logos/products/${p.id}.svg" alt="" class="product-logo product-logo-xs" onerror="this.style.display='none'">${esc(p.label)}</button>`).join('')}</div>` : '';
+    `<button type="button" class="subtab ${p.id===tab?'active':''}" data-funnel-tab="${p.id}"><img src="../logos/products/${p.id}.${productLogoExt(p.id)}" alt="" class="product-logo product-logo-xs" onerror="this.style.display='none'">${esc(p.label)}</button>`).join('')}</div>` : '';
   const introByRole = {
     ogv:'Enter your oGV numbers month by month from EXPA, February 2026 to January 2027. Conversion rates between every stage calculate themselves underneath.',
     ogt:'oGTa and oGTe are two different products with two different funnels. Fill and read each one on its own: switch between them with the tabs.',
@@ -940,7 +945,7 @@ function viewFunnel(){
   return `${head('📊', role==='mkt' ? 'Your sign-up funnel, month by month.' : 'Your funnel, month by month.', introByRole[role])}
     ${tabs}
     <div class="block">
-      <div class="block-title product-title"><img src="../logos/products/${tab}.svg" alt="" class="product-logo product-logo-sm" onerror="this.style.display='none'">${esc(prod.label)} funnel · Feb 2026 – Jan 2027</div>
+      <div class="block-title product-title"><img src="../logos/products/${tab}.${productLogoExt(tab)}" alt="" class="product-logo product-logo-sm" onerror="this.style.display='none'">${esc(prod.label)} funnel · Feb 2026 – Jan 2027</div>
       <div class="mini-table-wrap"><table class="mini-table funnel-table">
         <thead><tr><th class="t-sticky">Stage</th>${monthHead}<th>Total</th></tr></thead>
         <tbody>${rows}</tbody>
