@@ -436,6 +436,18 @@ input[type=date].fw-input{color-scheme:dark;}
 }
 </style>
 <link rel="stylesheet" href="../neon.css?v2">
+<link rel="stylesheet" href="../transition/handover.css?v2">
+<style>
+.pp-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;}
+.pp-banner span{color:var(--paper-dim);font-size:13.5px;flex:1;}
+.pp-seats{margin:4px 0 18px;display:grid;gap:6px;}
+.pp-seat{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:13px;}
+.pp-dot{width:9px;height:9px;border-radius:50%;background:#6b5a5a;flex:none;}
+.pp-seat.done .pp-dot{background:#2ee6a6;box-shadow:0 0 8px #2ee6a6;}
+.pp-seat.vac{opacity:.55;}
+.pp-st{color:var(--paper-faint);flex:1;}
+.pp-vac{font-size:12px;color:var(--paper-faint);display:flex;gap:5px;align-items:center;}
+</style>
 </head>
 <body>
 <script>
@@ -489,6 +501,8 @@ input[type=date].fw-input{color-scheme:dark;}
 </div>
 
 <script src="../sync.js?v8"></script>
+<script src="../haki-output.js?v1"></script>
+<script src="submit.js?v1"></script>
 <script>
 /* ================= data ================= */
 const MONTHS = ['Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26','Jan 27'];
@@ -611,6 +625,7 @@ function save(){
   state.__savedAt = Date.now();
   try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){}
   if(window.EB) EB.queueSave('preplanning', role, state);
+  if(window.PPSubmit) PPSubmit.queue(role, state);
 }
 const EB_IDENTITY_ROLE = 'eb_identity';
 function blankEBState(){ return { name:'', stand:'', values:blanks(5), behaviours:blanks(5) }; }
@@ -625,6 +640,7 @@ function saveEB(){
   ebState.__savedAt = Date.now();
   try{ localStorage.setItem(storageKey(EB_IDENTITY_ROLE), JSON.stringify(ebState)); }catch(e){}
   if(window.EB) EB.queueSave('preplanning', EB_IDENTITY_ROLE, ebState);
+  if(window.PPSubmit) PPSubmit.queue(EB_IDENTITY_ROLE, ebState);
 }
 
 function blankStrategy(){ return { name:'', objective:'', target:'', tactics:[] }; }
@@ -1617,10 +1633,16 @@ function renderPanel(){
   else if(s==='conferences') html = viewFnlConferences();
   else if(s==='pipeline') html = viewBdPipeline();
   else if(s==='ewa') html = viewBdEwa();
+  if(window.PPSubmit){
+    html = PPSubmit.top(role, state, s) + html;
+    if(s==='recap') html = html.replace(/(<div class="nav-btns">)/, PPSubmit.submitHTML(role, state) + '$1');
+  }
   panel.className = 'panel' + (['funnel','plan','recap'].includes(s) ? ' wide' : '');
   panel.innerHTML = html;
   bindPanel(panel);
   recomputeCalcs(panel);
+  if(window.PPSubmit) PPSubmit.bind(panel, role, state, save, ()=>{ const y=window.scrollY; renderPanel(); renderSteps(); window.scrollTo({top:y}); },
+    ()=>{ stepIndex = STEPS.length-1; renderPanel(); renderSteps(); window.scrollTo({top:0}); });
 }
 function rerender(){ save(); renderPanel(); renderSteps(); }
 
@@ -1768,8 +1790,18 @@ async function startRole(r){
       EB.queueSave('preplanning', EB_IDENTITY_ROLE, ebState);
     }
   }
+  if(window.PPSubmit){
+    const pp = await PPSubmit.boot(r);
+    if(pp){
+      if(pp.data && (pp.data.__savedAt||0) >= (state.__savedAt||0)){ state = hydrate(pp.data, r); try{ localStorage.setItem(storageKey(r), JSON.stringify(state)); }catch(e){} }
+      else if(hasContent(Object.assign({}, state, {misc:null}))) PPSubmit.queue(r, state);
+      if(pp.eb && (pp.eb.__savedAt||0) >= (ebState.__savedAt||0)){ ebState = hydrateEB(pp.eb); try{ localStorage.setItem(storageKey(EB_IDENTITY_ROLE), JSON.stringify(ebState)); }catch(e){} }
+      else if(hasContent(ebState)) PPSubmit.queue(EB_IDENTITY_ROLE, ebState);
+    }
+  }
   updateStartBtn();
   STEPS = buildStepsForRole(r); stepIndex = 0;
+  if(window.PPSubmit && PPSubmit.locked()){ stepIndex = STEPS.length-1; PPSubmit.startPolling(r, ()=>{ const y=window.scrollY; renderPanel(); renderSteps(); window.scrollTo({top:y}); }); }
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('appShell').style.display = 'flex';
   document.getElementById('rolePillLabel').textContent = roleLabel();

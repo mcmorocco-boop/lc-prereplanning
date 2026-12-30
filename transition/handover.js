@@ -4,7 +4,6 @@
  * written by an hourly Claude run into the TransitionOutputs tab of that Sheet. */
 (function(){
   const TR_API = 'https://script.google.com/macros/s/AKfycbwtxG4Ot7q6QlEq2wcSr-JliOQ1R8itiKzTIyONJ8OAqMAevead6nyZM_GFg-GxGwzc/exec';
-  const WAIT_MIN = 60;          // the analysis run is hourly
   const OPS = ['ogv','ogt','igv','mkt'];
   const FN_LABEL = {ogv:'oGV', ogt:'oGT', igv:'iCX', mkt:'Marketing', tm:'TM', fnl:'F&L'};
 
@@ -51,7 +50,9 @@
     H.pollTimer = setInterval(async ()=>{
       try{
         const out = await call('tr_load', {role});
-        if(out.ok && out.output){ H.server = out; clearInterval(H.pollTimer); rerender(); }
+        if(!out.ok) return;
+        H.server = out; if(out.output) clearInterval(H.pollTimer);
+        rerender();   // refreshes the countdown, or shows the infographic
       }catch(e){}
     }, 60000);
   }
@@ -64,7 +65,7 @@
   /* ---------- section: last term's strategies + reflection ---------- */
   H.topHTML = function(role){
     if(H.needPw) return pwBox();
-    if(H.locked()) return H.server.output ? outputHTML(role) : waitingCard();
+    if(H.locked()) return H.server.output ? HakiOutput.render(H.server.output, {title: OPS.indexOf(role)>=0 ? FN_LABEL[role]+' transition analysis' : 'LC overall analysis · '+FN_LABEL[role]+' lens', outputAt:H.server.outputAt, id:'ho-output'}) : HakiOutput.waiting({doneAt:H.server.doneAt});
     return '';
   };
   H.html = function(role, state){
@@ -139,74 +140,6 @@
       </div></div>`;
   }
 
-  /* ---------- waiting ---------- */
-  function minutesLeft(){
-    const t = H.server && H.server.doneAt ? new Date(H.server.doneAt).getTime() : Date.now();
-    return Math.max(5, Math.ceil(WAIT_MIN - (Date.now()-t)/60000));
-  }
-  function waitingCard(){
-    const left = minutesLeft(); const pct = Math.min(95, Math.round(100*(WAIT_MIN-left)/WAIT_MIN));
-    return `<div class="ho-card ho-wait-card">
-      <div class="ho-chip">✓ Transition submitted</div>
-      <h3>Your analysis is being prepared</h3>
-      <p class="ho-lead">Ready in about <b>${left} minutes</b>. It will appear right here; this page checks every minute.</p>
-      <div class="ho-bar"><i style="width:${pct}%"></i></div></div>`;
-  }
-  H.showWaitOverlay = function(role){
-    const fn = FN_LABEL[role]; const lc = window.__EB_LC;
-    const el = document.createElement('div'); el.className = 'ho-overlay';
-    el.innerHTML = `<div class="ho-ov-card">
-      <img src="../haki-logo.svg" alt="HAKI" class="ho-ov-logo">
-      <div class="ho-chip">✓ Transition submitted</div>
-      <h2>Your transition analysis is on its way</h2>
-      <p>We're reading your answers, checking LC ${esc(lc)}'s numbers on EXPA and Essence, and comparing them nationally, regionally and globally.</p>
-      <div class="ho-ov-time"><b>~${WAIT_MIN}</b><span>minutes</span></div>
-      <div class="ho-bar"><i style="width:8%"></i></div>
-      <div class="ho-steps"><div class="ok">✓ Answers &amp; checkout photo received</div><div class="on">● Checking EXPA &amp; Essence</div><div>○ Building your infographic</div></div>
-      <p class="ho-ov-note">You can close this page. Your ${esc(fn)} infographic will appear right here, in the EB to EB transition, as soon as it's ready.</p>
-      <button class="btn btn-ghost" id="hoOvClose">Got it</button></div>`;
-    document.body.appendChild(el);
-    el.querySelector('#hoOvClose').addEventListener('click', ()=>el.remove());
-  };
-
-  /* ---------- output infographic ---------- */
-  function outputHTML(role){
-    const o = H.server.output || {};
-    const isOps = OPS.indexOf(role) >= 0;
-    const title = isOps ? `${FN_LABEL[role]} transition analysis` : `LC overall analysis · ${FN_LABEL[role]} lens`;
-    const comps = (o.comparisons||[]).map(compHTML).join('');
-    const kpis = (o.kpis||[]).map(k=>`<div class="io-kpi"><div class="io-kv">${esc(k.value)}</div><div class="io-kl">${esc(k.label)}</div>${k.note?`<div class="io-kn">${esc(k.note)}</div>`:''}</div>`).join('');
-    const list = (arr,cls)=> (arr||[]).length ? `<ul class="io-list ${cls}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '';
-    const focus = (o.focus||[]).map((f,i)=>`<div class="io-focus"><div class="io-fn">${i+1}</div><div><div class="io-ft">${esc(f.title)}</div>
-      ${f.why?`<p>${esc(f.why)}</p>`:''}${f.firstStep?`<p class="io-step"><b>First step:</b> ${esc(f.firstStep)}</p>`:''}${f.kpi?`<span class="io-tag">KPI · ${esc(f.kpi)}</span>`:''}</div></div>`).join('');
-    const strat = (o.strategies||[]).map(s=>`<div class="io-sv"><span class="io-badge ${esc(s.verdict)}">${esc(s.verdict||'')}</span><div><b>${esc(s.name)}</b>${s.note?`<p>${esc(s.note)}</p>`:''}</div></div>`).join('');
-    const src = (o.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(' · ');
-    return `<section class="io" id="ho-output">
-      <div class="io-hero">
-        <div><div class="io-eyebrow">LC ${esc(window.__EB_LC)} · ${esc(title)}</div>
-        <h2 class="io-headline">${esc(o.headline||'Your transition analysis')}</h2>
-        ${o.summary?`<p class="io-summary">${esc(o.summary)}</p>`:''}</div>
-        <img src="../haki-logo.svg" alt="" class="io-mark">
-      </div>
-      ${kpis?`<div class="io-kpis">${kpis}</div>`:''}
-      ${comps?`<div class="io-block"><div class="io-h">Where the LC stands</div><div class="io-comps">${comps}</div></div>`:''}
-      ${focus?`<div class="io-block"><div class="io-h">What to focus on</div>${focus}</div>`:''}
-      ${(o.strengths||o.gaps)?`<div class="io-two"><div class="io-block"><div class="io-h good">Build on</div>${list(o.strengths,'good')}</div><div class="io-block"><div class="io-h bad">Fix first</div>${list(o.gaps,'bad')}</div></div>`:''}
-      ${strat?`<div class="io-block"><div class="io-h">Last term's strategies</div>${strat}</div>`:''}
-      <div class="io-foot">Prepared ${H.server.outputAt?new Date(H.server.outputAt).toLocaleString():''}${src?` · Sources: ${src}`:''}</div>
-    </section>`;
-  }
-  // one comparison = a metric with the LC and its reference points (national / regional / global)
-  function compHTML(c){
-    const rows = [{scope:'LC '+(window.__EB_LC||''), value:c.lc, me:true}].concat(c.rows||[]);
-    const max = Math.max.apply(null, rows.map(r=>+r.value||0).concat([1]));
-    return `<div class="io-comp"><div class="io-ct">${esc(c.label)}${c.period?` <small>${esc(c.period)}</small>`:''}</div>
-      ${rows.map(r=>`<div class="io-row ${r.me?'me':''}"><span class="io-rs">${esc(r.scope)}</span>
-        <span class="io-track"><i style="width:${Math.max(2,100*(+r.value||0)/max)}%"></i></span>
-        <span class="io-rv">${esc(r.display||r.value)}${r.rank?` <small>#${esc(r.rank)}${r.of?'/'+esc(r.of):''}</small>`:''}</span></div>`).join('')}
-      ${c.note?`<div class="io-cn">${esc(c.note)}</div>`:''}</div>`;
-  }
-
   /* ---------- binding ---------- */
   H.bind = function(role, state, save, rerender){
     const h = hs(state);
@@ -249,7 +182,7 @@
         const out = await call('tr_done', {role, data:state});
         if(!out.ok) throw new Error(out.error==='photo_required' ? 'upload the checkout photo first' : out.error);
         H.server.status = out.status; H.server.doneAt = out.doneAt;
-        rerender(); window.scrollTo({top:0}); H.showWaitOverlay(role); startPolling(role, state, rerender);
+        rerender(); window.scrollTo({top:0}); HakiOutput.overlay({what:'transition', fn:FN_LABEL[role]}); startPolling(role, state, rerender);
       }catch(e){ err.textContent = "Couldn't submit: "+(e.message||'network')+'.'; done.disabled = false; }
     });
   };
