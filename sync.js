@@ -29,7 +29,7 @@
     pill.className = 'eb-sync';
     pill.setAttribute('role','status');
     pill.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:50;font:600 12px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;'+
-      'padding:8px 12px;border-radius:999px;background:rgba(20,16,56,0.92);border:1px solid rgba(255,255,255,0.12);color:#cfc6c6;'+
+      'padding:8px 12px;border-radius:999px;background:rgba(16,10,10,0.94);border:1px solid rgba(255,255,255,0.12);color:#cfc6c6;'+
       'box-shadow:0 6px 20px rgba(0,0,0,0.4);pointer-events:none;transition:opacity .3s;';
     document.body.appendChild(pill);
     return pill;
