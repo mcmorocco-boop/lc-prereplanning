@@ -223,6 +223,7 @@ a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);
 @media (max-width:760px){ .swot-grid{grid-template-columns:1fr;} }
 </style>
 <link rel="stylesheet" href="../neon.css?v2">
+<link rel="stylesheet" href="handover.css?v1">
 </head>
 <body>
 <script>
@@ -283,6 +284,8 @@ a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);
 </div>
 
 <script src="../sync.js?v8"></script>
+<script src="last-strategies.js?v1"></script>
+<script src="handover.js?v1"></script>
 <script>
 /* ================= DATA ================= */
 const ROLES = [
@@ -658,6 +661,7 @@ function save(){
   state.__savedAt = Date.now();
   try{ localStorage.setItem(storageKey(role), JSON.stringify(state)); }catch(e){}
   if(window.EB) EB.queueSave('transition', role, state);
+  if(window.Handover) Handover.queue(role, state);
 }
 function load(r){
   const topics = TOPICS[r] || [];
@@ -712,6 +716,7 @@ async function startRole(r){
       EB.queueSave('transition', r, state);
     }
   }
+  if(window.Handover) await Handover.boot(role, state, rerender);
   startBtn.disabled = false;
   document.getElementById('startScreen').style.display='none';
   document.getElementById('appShell').style.display='flex';
@@ -758,6 +763,7 @@ function renderPanel(){
     <div class="eyebrow">EB to EB transition — ${esc(roleInfo.name)}</div>
     <h2>What you need to know before pre-planning</h2>
     <p class="intro">Condensed from the national VP2VP transition framework — the fundamentals, not the full curriculum. Go through each one with your predecessor or MCVP, mark it once you actually understand it (not just read it), and flag anything that still needs a conversation.</p>
+    ${window.Handover ? Handover.topHTML(role) : ''}
     ${topExtrasHTML(role)}
     ${jdHTML(role)}
   `;
@@ -795,11 +801,20 @@ function renderPanel(){
       </div>
     `;
   });
+  html += window.Handover ? Handover.html(role, state) : '';
   html += recapHTML();
   document.getElementById('panel').innerHTML = html;
+  if(window.Handover && Handover.locked()) document.querySelectorAll('#panel .topic-table textarea, #panel .swot-cell textarea').forEach(t=>t.readOnly=true);
   bindPanel();
 }
 
+// re-render, keeping the given section (or the scroll position) in view
+function rerender(anchor){
+  const y = window.scrollY;
+  renderTopicsList(); renderPanel();
+  if(anchor && document.getElementById(anchor)) document.getElementById(anchor).scrollIntoView({block:'nearest'});
+  else window.scrollTo({top:y});
+}
 function swotHTML(i){
   const sw = (state.swot && state.swot[i]) || {};
   const cell = (k, cls, label, ph) => `<div class="swot-cell ${cls}"><span class="sw-label">${label}</span><textarea data-swot="${i}|${k}" placeholder="${ph}">${esc(sw[k]||'')}</textarea></div>`;
@@ -834,6 +849,7 @@ function recapHTML(){
 function bindPanel(){
   document.querySelectorAll('.done-toggle').forEach(btn=>{
     btn.addEventListener('click', ()=>{
+      if(window.Handover && Handover.locked()) return;
       const i = parseInt(btn.dataset.i);
       state.done[i] = !state.done[i];
       save();
@@ -872,6 +888,7 @@ function bindPanel(){
     a.download = `eb-to-eb-transition-${role}.json`;
     a.click();
   });
+  if(window.Handover) Handover.bind(role, state, save, rerender);
   const printBtn = document.getElementById('printBtn');
   if(printBtn) printBtn.addEventListener('click', ()=> window.print());
 }

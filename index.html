@@ -212,7 +212,7 @@ async function tryGate(){
     return;
   }
   const lc = matchLc(pw);
-  if(lc){ writeAuth(lc, {kind:'lc'}); showModes(readAuth()); }
+  if(lc){ writeAuth(lc, {kind:'lc', pw: pw.trim().toLowerCase()}); showModes(readAuth()); }
   else err.textContent = "That password doesn't match any LC. Check with your MCVP OD&TM.";
 }
 document.getElementById('gateBtn').addEventListener('click', tryGate);
