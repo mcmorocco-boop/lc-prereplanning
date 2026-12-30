@@ -102,6 +102,6 @@
 @media (max-width:700px){ .io-two{grid-template-columns:1fr;} .io-headline{font-size:24px;} .io-mark{display:none;} }
 .io-list{margin:0; padding-left:18px; font-size:13px; line-height:1.6; color:var(--paper-dim);}
 .io-sv{display:flex; gap:12px; padding:8px 0; font-size:13px;} .io-sv p{margin:2px 0 0; color:var(--paper-dim);}
-.io-badge{flex:none; font:800 10.5px/1 inherit; text-transform:uppercase; letter-spacing:.08em; padding:6px 9px; border-radius:6px; background:rgba(255,255,255,0.08); height:fit-content;}
+.io-badge{flex:none; min-width:52px; text-align:center; font:800 10.5px/1 inherit; text-transform:uppercase; letter-spacing:.08em; padding:6px 9px; border-radius:6px; background:rgba(255,255,255,0.08); height:fit-content;}
 .io-badge.keep{background:rgba(46,230,166,0.15); color:#2ee6a6;} .io-badge.fix{background:rgba(255,176,32,0.15); color:#ffb020;} .io-badge.drop{background:rgba(255,60,60,0.15); color:#ff5a52;}
 .io-foot{padding:14px 28px; font-size:11.5px; color:var(--paper-faint);} .io-foot a{color:#ffa29c;}
