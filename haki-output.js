@@ -68,7 +68,7 @@
     const src = (o.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(' · ');
     return `<section class="io" id="${esc(opts.id||'haki-output')}">
       <div class="io-hero">
-        <div><div class="io-eyebrow">LC ${esc(lcName())} · ${esc(opts.title||'Analysis')}</div>
+        <div><div class="io-eyebrow">${opts.scope?esc(opts.scope):'LC '+esc(lcName())} · ${esc(opts.title||'Analysis')}</div>
         <h2 class="io-headline">${esc(o.headline||'Your analysis')}</h2>
         ${o.summary?`<p class="io-summary">${esc(o.summary)}</p>`:''}</div>
         <img src="${root}haki-logo.svg" alt="" class="io-mark">
@@ -77,13 +77,13 @@
       ${comps?`<div class="io-block"><div class="io-h">Where the LC stands</div><div class="io-comps">${comps}</div></div>`:''}
       ${focus?`<div class="io-block"><div class="io-h">What to focus on</div>${focus}</div>`:''}
       ${(o.strengths||o.gaps)?`<div class="io-two"><div class="io-block"><div class="io-h good">Build on</div>${list(o.strengths)}</div><div class="io-block"><div class="io-h bad">Fix first</div>${list(o.gaps)}</div></div>`:''}
-      ${seats?`<div class="io-block"><div class="io-h">Seat by seat</div>${seats}</div>`:''}
+      ${seats?`<div class="io-block"><div class="io-h">${esc(opts.seatsTitle||'Seat by seat')}</div>${seats}</div>`:''}
       ${strat?`<div class="io-block"><div class="io-h">Strategies</div>${strat}</div>`:''}
       <div class="io-foot">Prepared ${opts.outputAt?new Date(opts.outputAt).toLocaleString():''}${src?` · Sources: ${src}`:''}</div>
     </section>`;
   }
   function compHTML(c){
-    const rows = [{scope:'LC '+lcName(), value:c.lc, display:c.lcDisplay, me:true}].concat(c.rows||[]);
+    const rows = [{scope:c.lcLabel||('LC '+lcName()), value:c.lc, display:c.lcDisplay, me:true}].concat(c.rows||[]);
     const max = Math.max.apply(null, rows.map(r=>+r.value||0).concat([1]));
     return `<div class="io-comp"><div class="io-ct">${esc(c.label)}${c.period?` <small>${esc(c.period)}</small>`:''}</div>
       ${rows.map(r=>`<div class="io-row ${r.me?'me':''}"><span class="io-rs">${esc(r.scope)}</span>

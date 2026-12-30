@@ -151,6 +151,7 @@ const LC_PASSWORDS = {
   'Tangier': 'tangier2728',
 };
 const AUTH_KEY = 'ebGateAuth';
+const MC_API = 'https://script.google.com/macros/s/AKfycbwtxG4Ot7q6QlEq2wcSr-JliOQ1R8itiKzTIyONJ8OAqMAevead6nyZM_GFg-GxGwzc/exec';
 
 function readAuth(){
   try{ const raw = localStorage.getItem(AUTH_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
@@ -212,8 +213,15 @@ async function tryGate(){
     return;
   }
   const lc = matchLc(pw);
-  if(lc){ writeAuth(lc, {kind:'lc', pw: pw.trim().toLowerCase()}); showModes(readAuth()); }
-  else err.textContent = "That password doesn't match any LC. Check with your MCVP OD&TM.";
+  if(lc){ writeAuth(lc, {kind:'lc', pw: pw.trim().toLowerCase()}); showModes(readAuth()); return; }
+  // not an LC password: maybe the MC password (checked by the MC sheet)
+  err.textContent = 'Checking…';
+  try{
+    const res = await fetch(MC_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'mc_check', pw: pw.trim().toLowerCase()})});
+    const out = await res.json();
+    if(out.ok){ writeAuth(null, {kind:'mc', pw: pw.trim().toLowerCase()}); window.location.href = 'mc/'; return; }
+  }catch(e){}
+  err.textContent = "That password doesn't match any LC. Check with your MCVP OD&TM.";
 }
 document.getElementById('gateBtn').addEventListener('click', tryGate);
 document.getElementById('gatePw').addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryGate(); });
@@ -221,6 +229,7 @@ document.getElementById('switchLcBtn').addEventListener('click', ()=>{ clearAuth
 
 (function boot(){
   const auth = readAuth();
+  if(auth && auth.kind==='mc' && auth.pw){ window.location.href = 'mc/'; return; }
   const valid = auth && (window.EB && EB.enabled ? !!auth.token : (auth.lc && LC_PASSWORDS[auth.lc]));
   if(valid) showModes(auth);
   else { clearAuth(); showGate(); }

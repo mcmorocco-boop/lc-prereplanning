@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Overview · Transition & Pre-Planning · AIESEC in Morocco</title>
+<meta name="theme-color" content="#070505">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../favicon.png">
+<style>
+:root{
+  --ink-0:#0b0808; --ink-1:#140e0e; --ink-2:#1e1414; --ink-3:#2b1b1b;
+  --paper:#f6f1f1; --paper-dim:#cdb9b9; --paper-faint:#8b7474;
+  --red:#ff2d2d; --red-bright:#ff5a52; --red-dim:#a10d14; --red-line:rgba(255,60,60,0.22);
+  --good:#2ee6a6; --warn:#ffb020; --radius-lg:22px; --radius-md:14px; --radius-sm:9px;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--ink-0); color:var(--paper); font-family:'Plus Jakarta Sans',system-ui,sans-serif; -webkit-font-smoothing:antialiased;}
+h1,h2,h3{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif; letter-spacing:-0.01em; margin:0;}
+button,select{font-family:inherit; cursor:pointer;}
+.topbar{position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 22px; background:rgba(7,5,5,0.86); backdrop-filter:blur(10px); border-bottom:1px solid rgba(255,255,255,0.06);}
+.brand{display:flex; align-items:center; gap:10px;} .brand img{width:40px; height:40px;}
+.brand b{display:block; font-size:15px;} .brand span{font-size:11px; color:var(--paper-faint);}
+.tabs{display:flex; gap:6px;}
+.tab{background:transparent; border:1px solid rgba(255,255,255,0.1); color:var(--paper-dim); padding:9px 16px; border-radius:999px; font-weight:700; font-size:13px;}
+.tab.on{background:rgba(255,45,45,0.12); border-color:rgba(255,60,60,0.6); color:var(--paper); box-shadow:0 0 18px rgba(255,45,45,0.25);}
+.out{background:none; border:none; color:var(--red-bright); font-weight:800; font-size:12px;}
+main{max-width:1180px; margin:0 auto; padding:30px 22px 80px;}
+.eyebrow{font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--red-bright); margin-bottom:8px;}
+h1{font-size:34px; margin-bottom:6px;} .lead{color:var(--paper-dim); font-size:14px; line-height:1.6; max-width:70ch; margin:0 0 22px;}
+.card{background:var(--ink-1); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); padding:20px 22px; margin-bottom:18px;}
+.card h3{font-size:17px; margin-bottom:12px;}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:18px;}
+.stat{background:var(--ink-1); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); padding:16px 18px;}
+.stat b{display:block; font-size:28px; font-family:'Bricolage Grotesque',sans-serif;} .stat span{font-size:12px; color:var(--paper-dim);}
+.matrix-wrap{overflow-x:auto;}
+table.matrix{border-collapse:separate; border-spacing:4px; width:100%; font-size:12px;}
+.matrix th{color:var(--paper-faint); font-weight:700; text-align:center; padding:4px 6px; white-space:nowrap;}
+.matrix th.lc{text-align:left;}
+.matrix td.lc{font-weight:800; white-space:nowrap; padding-right:10px; cursor:pointer;}
+.matrix td.lc:hover{color:var(--red-bright);}
+.chip{display:block; text-align:center; padding:7px 4px; border-radius:7px; font-weight:700; font-size:11px; cursor:pointer; border:1px solid transparent; white-space:nowrap;}
+.chip.none{background:rgba(255,255,255,0.03); color:#5c4c4c;}
+.chip.draft{background:rgba(255,176,32,0.1); color:#ffcf7a; border-color:rgba(255,176,32,0.25);}
+.chip.done{background:rgba(255,90,82,0.14); color:#ffb0ab; border-color:rgba(255,90,82,0.35);}
+.chip.analysed{background:rgba(46,230,166,0.13); color:#a8f0d6; border-color:rgba(46,230,166,0.35);}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--paper-dim); margin-top:10px;}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px;}
+.empty{color:var(--paper-faint); font-size:13.5px; line-height:1.6;}
+.lcbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:36px 0 14px;}
+.lcbar h2{font-size:26px; flex:1;}
+select{background:var(--ink-2); color:var(--paper); border:1px solid rgba(255,90,82,0.4); border-radius:10px; padding:9px 12px; font-size:14px; font-weight:700;}
+.seats{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px;}
+.seat{background:var(--ink-1); border:1px solid rgba(255,255,255,0.1); color:var(--paper-dim); padding:8px 13px; border-radius:999px; font-size:12.5px; font-weight:700; display:flex; gap:7px; align-items:center;}
+.seat.on{border-color:var(--red-bright); color:var(--paper); background:rgba(255,45,45,0.1);}
+.dot{width:8px; height:8px; border-radius:50%; background:#5c4c4c;} .dot.draft{background:var(--warn);} .dot.done{background:var(--red-bright);} .dot.analysed{background:var(--good);}
+.meta{display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:12.5px; color:var(--paper-dim); margin-bottom:14px;}
+.pill{border:1px solid rgba(255,255,255,0.12); border-radius:999px; padding:5px 11px;}
+.btn{background:rgba(255,255,255,0.05); color:var(--paper); border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:8px 13px; font-weight:700; font-size:12.5px;}
+.btn.red{background:linear-gradient(135deg,#a10d14,#ff2d2d); border-color:transparent;}
+.photo img{max-width:100%; max-height:420px; border-radius:12px; display:block; margin-top:10px;}
+/* the record of answers */
+.rec h4{font-size:14px; margin:18px 0 8px; color:var(--paper);} .rec h4:first-child{margin-top:0;}
+.rec .qa{display:grid; grid-template-columns:minmax(180px,38%) 1fr; gap:4px 16px; padding:8px 0; border-top:1px solid rgba(255,255,255,0.05); font-size:13px; line-height:1.55;}
+.rec .q{color:var(--paper-faint);} .rec .a{color:var(--paper); white-space:pre-wrap;}
+.rec .a.blank{color:#5c4c4c; font-style:italic;}
+.rec .tick{color:var(--good); font-weight:800; font-size:11px; margin-left:6px;}
+.rec .block{border-left:2px solid rgba(255,90,82,0.4); padding-left:12px; margin:8px 0;}
+.rec table{border-collapse:collapse; width:100%; font-size:12px; margin:6px 0;}
+.rec td,.rec th{border:1px solid rgba(255,255,255,0.08); padding:5px 7px; text-align:left; vertical-align:top;}
+.rec th{color:var(--paper-faint); font-weight:700;}
+details.rec-wrap > summary{cursor:pointer; font-weight:800; font-size:15px; list-style:none;}
+details.rec-wrap > summary::before{content:'▸ '; color:var(--red-bright);} details.rec-wrap[open] > summary::before{content:'▾ ';}
+.gate{max-width:420px; margin:12vh auto; text-align:center;}
+.gate input{width:100%; background:rgba(255,236,236,0.085); border:1px solid rgba(255,110,110,0.38); border-radius:10px; color:var(--paper); padding:12px; font:inherit; margin:16px 0 10px;}
+.err{color:#ffb0ab; font-size:13px; min-height:18px;}
+@media (max-width:700px){ .rec .qa{grid-template-columns:1fr;} .topbar{flex-wrap:wrap;} h1{font-size:26px;} }
+</style>
+<link rel="stylesheet" href="../neon.css?v2">
+<link rel="stylesheet" href="../transition/handover.css?v3">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><img src="../haki-logo.svg" alt=""><div><b>MC Overview</b><span>EB to EB transition · Pre-Planning 27.28</span></div></div>
+  <div class="tabs"><button class="tab" data-tool="transition">🔁 EB to EB transition</button><button class="tab" data-tool="preplanning">🧭 Pre-planning</button></div>
+  <button class="out" id="signOut">sign out</button>
+</div>
+<main id="main"><p class="empty">Loading…</p></main>
+
+<script src="../transition/topics.js?v1"></script>
+<script src="../transition/last-strategies.js?v1"></script>
+<script src="../haki-output.js?v2"></script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwtxG4Ot7q6QlEq2wcSr-JliOQ1R8itiKzTIyONJ8OAqMAevead6nyZM_GFg-GxGwzc/exec';
+const SEATS = {
+  transition: [['ogv','oGV'],['ogt','oGT'],['igv','iCX'],['mkt','MKT'],['tm','TM'],['fnl','F&L']],
+  preplanning: [['lcp','LCP'],['ogv','oGV'],['ogt','oGT'],['icx','iCX'],['mkt','MKT'],['tm','TM'],['fnl','F&L'],['bd','BD & EwA']],
+};
+const OPS = ['ogv','ogt','igv','icx','mkt'];
+const esc = s => (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function auth(){ try{ return JSON.parse(localStorage.getItem('ebGateAuth')||'null')||{}; }catch(e){ return {}; } }
+async function call(action, payload){
+  const res = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, pw:auth().pw||''}, payload||{}))});
+  return res.json();
+}
+let TOOL = (location.hash.slice(1)==='preplanning') ? 'preplanning' : 'transition';
+let DATA = {}, LC = null, SEAT = null;
+
+/* ---------- load ---------- */
+async function load(tool, force){
+  if(DATA[tool] && !force) return DATA[tool];
+  const out = await call('mc_data', {tool});
+  if(!out.ok){ if(out.error==='not_logged_in') return showGate(); throw new Error(out.error); }
+  DATA[tool] = out; return out;
+}
+function rowOf(d, lc, role){ return d.rows.find(r=>r.lc===lc && r.role===role); }
+function outOf(d, lc, role){ return d.outputs.find(o=>o.lc===lc && o.role===role); }
+function statusOf(d, lc, role){ const r = rowOf(d, lc, role); return r ? (r.status==='shared'?'draft':r.status) : 'none'; }
+const ST_LABEL = {none:'—', draft:'In progress', done:'Waiting for analysis', analysed:'Analysed'};
+const ST_SHORT = {none:'—', draft:'Draft', done:'Done', analysed:'✓ Ready'};
+
+async function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tool===TOOL));
+  const main = document.getElementById('main');
+  main.innerHTML = '<p class="empty">Loading…</p>';
+  let d; try{ d = await load(TOOL); }catch(e){ main.innerHTML = `<p class="err">Couldn't load the MC sheet (${esc(e.message)}). Reload to try again.</p>`; return; }
+  if(!d) return;
+  const seats = SEATS[TOOL];
+  if(!LC || d.lcs.indexOf(LC)<0) LC = (d.rows[0] && d.rows[0].lc) || d.lcs[0];
+  if(!SEAT || !seats.find(s=>s[0]===SEAT)) SEAT = seats[0][0];
+  const isPP = TOOL==='preplanning';
+  const all = d.lcs.flatMap(lc=>seats.map(([id])=>statusOf(d, lc, id)));
+  const n = k => all.filter(x=>x===k).length;
+  let html = `<div class="eyebrow">National overview</div>
+    <h1>${isPP ? 'Pre-Planning 27.28' : 'EB to EB transition'}</h1>
+    <p class="lead">Every LC at once. Click any square to open that LC and seat below. ${isPP ? 'LCVP analyses arrive one by one; the LCP analysis covers the whole LC once every seat is done.' : ''}</p>
+    <div class="stats">
+      <div class="stat"><b>${n('analysed')}</b><span>Analysed</span></div>
+      <div class="stat"><b>${n('done')}</b><span>Done, analysis on its way</span></div>
+      <div class="stat"><b>${n('draft')}</b><span>In progress</span></div>
+      <div class="stat"><b>${n('none')}</b><span>Not started</span></div>
+      <div class="stat"><b>${d.photos.length}</b><span>${isPP ? 'EB photos' : 'Checkout photos'}</span></div>
+    </div>
+    <div class="card"><h3>Progress by LC</h3><div class="matrix-wrap"><table class="matrix">
+      <tr><th class="lc">LC</th>${seats.map(s=>`<th>${esc(s[1])}</th>`).join('')}</tr>
+      ${d.lcs.map(lc=>`<tr><td class="lc" data-lc="${esc(lc)}">${esc(lc)}</td>${seats.map(([id])=>{ const st = statusOf(d, lc, id);
+        return `<td><span class="chip ${st}" data-lc="${esc(lc)}" data-seat="${id}" title="${esc(lc)} · ${esc(ST_LABEL[st])}">${ST_SHORT[st]}</span></td>`; }).join('')}</tr>`).join('')}
+    </table></div>
+    <div class="legend"><span><i style="background:#2ee6a6"></i>Analysed</span><span><i style="background:#ff5a52"></i>Done, waiting for analysis</span><span><i style="background:#ffb020"></i>In progress</span><span><i style="background:#3a2c2c"></i>Not started</span></div></div>`;
+  html += d.national
+    ? HakiOutput.render(d.national, {scope:'Morocco', title: isPP ? 'National pre-planning analysis' : 'National transition analysis', outputAt:d.nationalAt, id:'national', seatsTitle:'LC by LC'})
+    : `<div class="card"><h3>National analysis</h3><p class="empty">Appears here after the first analyses are written. Each hourly run then updates it from every LC's analysis.</p></div>`;
+  html += lcSection(d);
+  html += `<div style="margin-top:28px; display:flex; gap:10px; flex-wrap:wrap"><button class="btn" id="dl">Download everything (JSON)</button><button class="btn" id="refresh">Refresh</button></div>`;
+  main.innerHTML = html;
+  bind(d);
+}
+
+function lcSection(d){
+  const seats = SEATS[TOOL], isPP = TOOL==='preplanning';
+  const photoKey = isPP ? ('pp|'+LC+'|eb') : (LC+'|'+SEAT);
+  const photo = d.photos.find(p=>p.key===photoKey);
+  const r = rowOf(d, LC, SEAT), o = outOf(d, LC, SEAT), st = statusOf(d, LC, SEAT);
+  const seatName = seats.find(s=>s[0]===SEAT)[1];
+  let h = `<div class="lcbar" id="lcView"><h2>LC ${esc(LC)}</h2>
+    <select id="lcSel">${d.lcs.map(l=>`<option ${l===LC?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+    <div class="seats">${seats.map(([id,name])=>`<button class="seat ${id===SEAT?'on':''}" data-seat="${id}"><span class="dot ${statusOf(d,LC,id)}"></span>${esc(name)}</button>`).join('')}</div>
+    <div class="meta"><span class="pill">${esc(seatName)} · ${esc(ST_LABEL[st])}</span>
+      ${r && r.updated ? `<span>Last saved ${new Date(r.updated).toLocaleString()}</span>` : ''}
+      ${r && r.doneAt ? `<span>Done ${new Date(r.doneAt).toLocaleString()}</span>` : ''}
+      ${photo ? `<button class="btn" id="photoBtn" data-key="${esc(photoKey)}">📷 ${isPP?'EB photo':'Checkout photo'}</button>` : `<span>${isPP?'No EB photo yet':'No checkout photo yet'}</span>`}</div>
+    <div class="photo" id="photoBox"></div>`;
+  if(o && o.output){
+    const title = isPP ? (SEAT==='lcp' ? 'LC-wide pre-planning analysis' : seatName+' pre-planning analysis')
+                       : (OPS.indexOf(SEAT)>=0 ? seatName+' transition analysis' : 'LC overall analysis · '+seatName+' lens');
+    h += HakiOutput.render(o.output, {scope:'LC '+LC, title, outputAt:o.created, id:'seatOut'});
+  } else {
+    h += `<div class="card"><p class="empty">${st==='done' ? 'Submitted. The analysis is written on the next hourly run (your computer must be on with Chrome signed into EXPA).' : st==='draft' ? 'Still being filled in. The analysis comes after they click Done.' : 'Nothing written yet for this seat.'}${isPP && SEAT==='lcp' ? ' The LCP analysis waits until every seat of the LC is done.' : ''}</p></div>`;
+  }
+  h += `<div class="card"><details class="rec-wrap" open><summary>Everything ${esc(seatName)} wrote</summary><div class="rec" style="margin-top:14px">${
+    r && r.data ? (isPP ? recordPP(r.data) : recordTR(r.data, SEAT)) : '<p class="empty">Nothing saved yet.</p>'}</div></details></div>`;
+  if(isPP){
+    const eb = rowOf(d, LC, 'eb_identity');
+    h += `<div class="card"><details class="rec-wrap"><summary>EB Identity (shared by the whole EB)</summary><div class="rec" style="margin-top:14px">${eb && eb.data ? recordPP(eb.data) : '<p class="empty">Not written yet.</p>'}</div></details></div>`;
+  }
+  return h;
+}
+
+/* ---------- records: everything they wrote ---------- */
+function qa(q, a){ const blank = a==null || String(a).trim()===''; return `<div class="qa"><div class="q">${q}</div><div class="a ${blank?'blank':''}">${blank?'not filled':esc(a)}</div></div>`; }
+function recordTR(data, role){
+  const topics = (window.TR_TOPICS||{})[role] || [];
+  let h = '';
+  const ho = data.handover || {};
+  const strats = ((window.LAST_STRATEGIES||{})[LC]||{})[role] || [];
+  h += `<h4>Handover</h4>`;
+  strats.forEach((s,i)=>{ const v = (ho.verdicts||{})[i]; h += qa(esc(s.name) + (v?` <span class="tick">${esc(v.toUpperCase())}</span>`:''), (ho.notes||{})[i]); });
+  if(!strats.length) h += qa("Last term's strategies (from memory)", ho.fromMemory);
+  h += qa('Main positive inferences', ho.pos) + qa('Main negative inferences', ho.neg) + qa('Main changes for next term', ho.changes);
+  topics.forEach((tp,i)=>{
+    const row = (data.answers||[])[i] || [];
+    h += `<h4>${i+1}. ${esc(tp.t)}${(data.done||[])[i] ? '<span class="tick">✓ UNDERSTOOD</span>' : ''}</h4>`;
+    tp.b.forEach((b,j)=>{ h += qa(esc(b), row[j]); });
+    if(row[tp.b.length]) h += qa('<em>Flag for predecessor / MCVP</em>', row[tp.b.length]);
+    const sw = data.swot && data.swot[i];
+    if(sw) h += qa('SWOT · Strengths', sw.s) + qa('SWOT · Weaknesses', sw.w) + qa('SWOT · Opportunities', sw.o) + qa('SWOT · Threats', sw.t);
+  });
+  return h;
+}
+const SKIP = {__savedAt:1, planTab:1};
+const nice = k => String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ').replace(/^./, c=>c.toUpperCase());
+function filled(v){
+  if(v==null) return false;
+  if(typeof v==='object') return Object.keys(v).some(k=>!SKIP[k] && filled(v[k]));
+  return String(v).trim()!=='';
+}
+function recordPP(v, depth){
+  depth = depth||0;
+  if(!filled(v)) return depth ? '' : '<p class="empty">Nothing filled yet.</p>';
+  if(Array.isArray(v)){
+    if(v.every(x=>x==null || typeof x!=='object')){
+      const short = v.every(x=>x==null || String(x).length<16);
+      return `<div class="a">${short ? v.map(x=>x==null||x===''?'·':esc(x)).join('  ·  ') : v.filter(filled).map(esc).join('\n')}</div>`;
+    }
+    const objs = v.filter(filled);
+    const keys = [...new Set(objs.flatMap(o=>Object.keys(o).filter(k=>!SKIP[k])))];
+    const flat = objs.every(o=>keys.every(k=>o[k]==null || typeof o[k]!=='object'));
+    if(flat && keys.length<=10) return `<table><tr>${keys.map(k=>`<th>${esc(nice(k))}</th>`).join('')}</tr>${objs.map(o=>`<tr>${keys.map(k=>`<td>${esc(o[k]==null?'':o[k])}</td>`).join('')}</tr>`).join('')}</table>`;
+    return objs.map((o,i)=>`<div class="block"><b>#${i+1}</b>${recordPP(o, depth+1)}</div>`).join('');
+  }
+  if(typeof v==='object'){
+    return Object.keys(v).filter(k=>!SKIP[k] && filled(v[k])).map(k=>{
+      const x = v[k];
+      if(x==null || typeof x!=='object') return qa(esc(nice(k)), x);
+      return depth===0 ? `<h4>${esc(nice(k))}</h4>${recordPP(x, depth+1)}` : `<div class="qa"><div class="q">${esc(nice(k))}</div><div>${recordPP(x, depth+1)}</div></div>`;
+    }).join('');
+  }
+  return esc(v);
+}
+
+/* ---------- events ---------- */
+function bind(d){
+  document.querySelectorAll('[data-lc]').forEach(el=>el.addEventListener('click', ()=>{
+    LC = el.dataset.lc; if(el.dataset.seat) SEAT = el.dataset.seat; render().then(()=>document.getElementById('lcView').scrollIntoView({behavior:'smooth'})); }));
+  document.getElementById('lcSel').addEventListener('change', e=>{ LC = e.target.value; render().then(()=>document.getElementById('lcView').scrollIntoView()); });
+  document.querySelectorAll('.seat').forEach(b=>b.addEventListener('click', ()=>{ SEAT = b.dataset.seat; const y = window.scrollY; render().then(()=>window.scrollTo({top:y})); }));
+  const pb = document.getElementById('photoBtn');
+  if(pb) pb.addEventListener('click', async ()=>{
+    const box = document.getElementById('photoBox'); box.innerHTML = '<p class="empty">Loading photo…</p>';
+    const out = await call('mc_photo', {key: pb.dataset.key});
+    box.innerHTML = out.ok && out.image ? `<img src="${out.image}" alt="photo">` : '<p class="err">Couldn\'t load the photo.</p>';
+  });
+  document.getElementById('dl').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(d, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mc-${TOOL}-all-lcs.json`; a.click();
+  });
+  document.getElementById('refresh').addEventListener('click', async ()=>{ await load(TOOL, true); render(); });
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>{ TOOL = t.dataset.tool; history.replaceState(null,'','#'+TOOL); SEAT = null; render(); }));
+document.getElementById('signOut').addEventListener('click', ()=>{ localStorage.removeItem('ebGateAuth'); location.href = '../index.html'; });
+
+function showGate(){
+  document.getElementById('main').innerHTML = `<div class="gate"><img src="../haki-logo.svg" width="96" alt=""><h1>MC Overview</h1>
+    <input type="password" id="pw" placeholder="MC password"><button class="btn red" id="go">Enter</button><div class="err" id="err"></div></div>`;
+  const go = async ()=>{
+    const pw = document.getElementById('pw').value.trim().toLowerCase();
+    const out = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'mc_check',pw})}).then(r=>r.json()).catch(()=>({ok:false}));
+    if(out.ok){ localStorage.setItem('ebGateAuth', JSON.stringify({kind:'mc', pw, ts:Date.now()})); render(); }
+    else document.getElementById('err').textContent = "That isn't the MC password.";
+  };
+  document.getElementById('go').addEventListener('click', go);
+  document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
+  return null;
+}
+if(auth().kind==='mc' && auth().pw) render(); else showGate();
+</script>
+</body>
+</html>
