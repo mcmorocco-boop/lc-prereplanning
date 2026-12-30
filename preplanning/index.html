@@ -561,7 +561,7 @@ const ROLES = [
 ];
 // Official AIESEC program marks (from logos.aiesec.org) for everything but iCX,
 // which has no official global mark and stays a drawn icon (.svg).
-function productLogoExt(code){ return code==='icx' ? 'svg' : 'png'; }
+function productLogoExt(code){ return code==='icx' ? 'svg' : 'png?c2'; } // ?c2 = coloured marks (cache-bust from the white ones)
 function productLogoImg(code, cls){
   const img = document.createElement('img');
   img.src = '../logos/products/'+code+'.'+productLogoExt(code); img.alt = code.toUpperCase()+' logo'; img.className = cls||'product-logo';
