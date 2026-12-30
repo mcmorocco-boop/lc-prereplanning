@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#0b0808">
+<meta name="theme-color" content="#12102e">
 <style>
 :root{
   --ink-0:#0b0808; --ink-1:#140e0e; --ink-2:#1e1414; --ink-3:#2b1b1b;
@@ -89,13 +89,14 @@ a{color:inherit;}
 .path-card .path-go{font-size:12.5px; font-weight:800; color:var(--red-bright); margin-top:16px; display:block;}
 @media (max-width:620px){ .path-grid{grid-template-columns:1fr;} }
 </style>
+<link rel="stylesheet" href="neon.css?v1">
 </head>
 <body>
 
 <!-- ============ GATE SCREEN ============ -->
 <div id="gateScreen" class="gate-screen">
   <div class="gate-card">
-    <img src="mc-logo.jpg" alt="MC HAKI">
+    <img src="haki-logo.svg" alt="MC HAKI">
     <h1>LC Workspace</h1>
     <p class="tag">Enter your LC's password to join — it'll take you straight to your Pre-Planning and EB to EB Transition tools.</p>
     <input type="password" id="gatePw" placeholder="LC password" autocomplete="off">
@@ -108,7 +109,7 @@ a{color:inherit;}
 <!-- ============ MODE SCREEN (post-login) ============ -->
 <div id="modeScreen" class="mode-screen" style="display:none;">
   <div class="mode-wrap">
-    <img src="mc-logo.jpg" alt="MC HAKI">
+    <img src="haki-logo.svg" alt="MC HAKI">
     <h1>Welcome, EB member.</h1>
     <p class="tag">Two things happen before 27.28 S1: you hand over or step into your role, and you plan what's next. Pick where you're starting.</p>
     <div class="lc-badge"><span id="lcBadgeLabel">LC —</span><button id="switchLcBtn">switch LC</button></div>
@@ -133,7 +134,7 @@ a{color:inherit;}
   </div>
 </div>
 
-<script src="sync.js?v6"></script>
+<script src="sync.js?v7"></script>
 <script>
 /* Soft gate only — this is a static site with no backend, so these passwords
    keep casual visitors out, not a determined one. Edit this list to change

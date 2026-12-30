@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<meta name="theme-color" content="#0b0808">
+<meta name="theme-color" content="#12102e">
 <style>
 :root{
   --ink-0:#0b0808; --ink-1:#140e0e; --ink-2:#1e1414; --ink-3:#2b1b1b;
@@ -222,6 +222,7 @@ a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);
 .swot-cell textarea::placeholder{color:var(--paper-faint);}
 @media (max-width:760px){ .swot-grid{grid-template-columns:1fr;} }
 </style>
+<link rel="stylesheet" href="../neon.css?v1">
 </head>
 <body>
 <script>
@@ -247,7 +248,7 @@ a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);
 <!-- ============ START SCREEN ============ -->
 <div id="startScreen" class="start-screen">
   <div class="start-card">
-    <img src="../mc-logo.jpg" alt="MC HAKI">
+    <img src="../haki-logo.svg" alt="MC HAKI">
     <h1>EB to EB Transition</h1>
     <p class="lede">Not the full national VP2VP framework — the fundamentals from it. Pick your role, get the short list of things you need to actually know before you open pre-planning.</p>
     <div class="role-grid" id="roleGrid"></div>
@@ -260,7 +261,7 @@ a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);
 <div class="shell" id="appShell" style="display:none;">
   <aside class="rail">
     <div class="brand">
-      <img src="../mc-logo.jpg" alt="MC HAKI">
+      <img src="../haki-logo.svg" alt="MC HAKI">
       <div>
         <div class="name">EB to EB Transition</div>
         <div class="sub">Fundamentals · 26.27 → 27.28</div>
@@ -281,7 +282,7 @@ a.link-card:hover{border-color:var(--red-line); background:rgba(255,45,45,0.08);
   </main>
 </div>
 
-<script src="../sync.js?v6"></script>
+<script src="../sync.js?v7"></script>
 <script>
 /* ================= DATA ================= */
 const ROLES = [
